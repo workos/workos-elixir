@@ -36,6 +36,17 @@ defmodule WorkOS.Session do
   @jwks_cache_ttl_s 300
   @jwks_refetch_interval_s 30
 
+  # The only JWS algorithms that `authenticate/1` accepts, and the one JWK type
+  # that verifies each of them. The table is fixed: the token, the JWKS and the
+  # caller cannot change it.
+  @jwt_algorithms %{
+    "RS256" => %{"kty" => "RSA"},
+    "ES256" => %{"kty" => "EC", "crv" => "P-256"}
+  }
+  # In a JWS, an ES256 signature is R || S, each 32 bytes (RFC 7518, section 3.4).
+  @es256_signature_size 64
+  @p256_coordinate_size 32
+
   defstruct [:client, :sealed_session, :cookie_password]
 
   @type t :: %__MODULE__{
@@ -107,11 +118,17 @@ defmodule WorkOS.Session do
   Validates the sealed session: unseals the cookie, checks the access token,
   and extracts its JWT claims. See `t:auth_result/0`.
 
-  When the session has a client, the access token's RS256 signature is
-  verified against the client's JWKS (fetched with `WorkOS.JWKS.fetch/1` and
+  When the session has a client, the access token's RS256 or ES256 signature
+  is verified against the client's JWKS (fetched from `WorkOS.JWKS.url/1` and
   cached), and the token must be a user access token. When the client sets
   `:jwt_issuer`, the token's `iss` claim must match one of the accepted
   issuers. Tokens that fail any check return reason `"invalid_jwt"`. Raises if the JWKS cannot be fetched.
+
+  The SDK accepts only the RS256 and ES256 signature algorithms. It verifies an
+  RS256 token only with an RSA key, and an ES256 token only with an EC key on
+  the P-256 curve. The `kid` of the token selects the key. The SDK ignores all
+  other keys in the JWKS. This includes keys of a type that the SDK does not
+  know.
 
   Without a client (deprecated), the claims are read without verifying the
   signature.
@@ -359,9 +376,9 @@ defmodule WorkOS.Session do
   defp claims_for(nil, %{access_token: token}), do: decode_jwt_claims(token)
 
   defp claims_for(client, %{access_token: token}) do
-    with {:ok, kid} <- token_kid(token),
-         {:ok, jwk} <- signing_key(client, kid),
-         {:ok, claims} <- verify_signature(jwk, token) do
+    with {:ok, alg, kid} <- token_header(token),
+         {:ok, jwk} <- signing_key(client, kid, alg),
+         {:ok, claims} <- verify_signature(jwk, alg, token) do
       if user_access_token?(claims) and accepted_issuer?(client, claims),
         do: {:ok, claims},
         else: {:error, :invalid_jwt}
@@ -371,10 +388,17 @@ defmodule WorkOS.Session do
   defp accepted_issuer?(%WorkOS.Client{jwt_issuer: nil}, _claims), do: true
   defp accepted_issuer?(%WorkOS.Client{jwt_issuer: issuers}, claims), do: claims["iss"] in issuers
 
-  defp token_kid(token) do
+  # Reads the algorithm and the key ID from the protected header. The algorithm
+  # must be an exact match of a name in @jwt_algorithms. A `crit` member names
+  # extensions that the verifier must understand (RFC 7515, section 4.1.11).
+  # The SDK understands no extension. Thus it rejects each token that has a
+  # `crit` member.
+  defp token_header(token) do
     with {:ok, header} <- JSON.decode(JOSE.JWS.peek_protected(token)),
-         %{"alg" => "RS256", "kid" => kid} when is_binary(kid) <- header do
-      {:ok, kid}
+         %{"alg" => alg, "kid" => kid}
+         when is_map_key(@jwt_algorithms, alg) and is_binary(kid) <- header,
+         false <- is_map_key(header, "crit") do
+      {:ok, alg, kid}
     else
       _ -> {:error, :invalid_jwt}
     end
@@ -382,14 +406,25 @@ defmodule WorkOS.Session do
     _ -> {:error, :invalid_jwt}
   end
 
-  defp verify_signature(jwk, token) do
-    case JOSE.JWT.verify_strict(jwk, ["RS256"], token) do
-      {true, %JOSE.JWT{fields: claims}, _jws} -> {:ok, claims}
+  # `alg` is the algorithm in the token header. `signing_key/3` gives only a key
+  # that is bound to this algorithm.
+  defp verify_signature(jwk, alg, token) do
+    with true <- signature_size?(alg, token),
+         {true, %JOSE.JWT{fields: claims}, _jws} <- JOSE.JWT.verify_strict(jwk, [alg], token) do
+      {:ok, claims}
+    else
       _ -> {:error, :invalid_jwt}
     end
   rescue
     _ -> {:error, :invalid_jwt}
   end
+
+  # An ES256 signature of another length is not valid. The SDK makes this check
+  # itself. Thus the check does not depend on the jose release.
+  defp signature_size?("ES256", token),
+    do: byte_size(JOSE.JWS.peek_signature(token)) == @es256_signature_size
+
+  defp signature_size?(_alg, _token), do: true
 
   # Other token types signed by the same environment key (agent and widget
   # tokens) carry `sub_profile` or `sub_type`, or lack `sid`/`auth_time`.
@@ -402,36 +437,45 @@ defmodule WorkOS.Session do
   # pick up rotated keys), at most once per @jwks_refetch_interval_s; a failed
   # fetch is re-raised until then. Fetches for a URL are serialized so
   # concurrent callers share one request.
-  defp signing_key(client, kid) do
+  defp signing_key(client, kid, alg) do
     url = WorkOS.JWKS.url(client)
 
-    case cached_signing_key(url, kid) do
-      :miss ->
-        :global.trans(
-          {{__MODULE__, :jwks, url}, self()},
-          fn -> fetch_unless_cached(client, url, kid) end,
-          [node()]
-        )
+    result =
+      case cached_signing_keys(url, kid) do
+        :miss ->
+          :global.trans(
+            {{__MODULE__, :jwks, url}, self()},
+            fn -> fetch_unless_cached(client, url, kid) end,
+            [node()]
+          )
 
-      result ->
-        result
+        result ->
+          result
+      end
+
+    # The `kid` selects the keys. A key verifies only the algorithm that its
+    # type is bound to. Thus a key of another type is not a match.
+    case result do
+      {:ok, %{^alg => jwk}} -> {:ok, jwk}
+      _ -> {:error, :invalid_jwt}
     end
   end
 
   defp fetch_unless_cached(client, url, kid) do
-    case cached_signing_key(url, kid) do
-      :miss -> fetch_signing_key(client, url, kid)
+    case cached_signing_keys(url, kid) do
+      :miss -> fetch_signing_keys(client, url, kid)
       result -> result
     end
   end
 
-  defp cached_signing_key(url, kid) do
+  defp cached_signing_keys(url, kid) do
     now = System.monotonic_time(:second)
     cache = :persistent_term.get({__MODULE__, :jwks, url}, nil)
 
     case cache do
-      %{fetched_at: fetched_at, keys: %{^kid => jwk}} when now - fetched_at < @jwks_cache_ttl_s ->
-        {:ok, jwk}
+      %{fetched_at: fetched_at, keys: %{^kid => by_alg}}
+      when now - fetched_at < @jwks_cache_ttl_s ->
+        {:ok, by_alg}
 
       %{attempted_at: attempted_at, error: error}
       when now - attempted_at < @jwks_refetch_interval_s ->
@@ -442,26 +486,25 @@ defmodule WorkOS.Session do
     end
   end
 
-  defp fetch_signing_key(client, url, kid) do
+  defp fetch_signing_keys(client, url, kid) do
     cache_key = {__MODULE__, :jwks, url}
     now = System.monotonic_time(:second)
 
-    case WorkOS.JWKS.fetch(client) do
-      {:ok, %WorkOS.JwksResponse{keys: keys}} ->
-        jwks =
-          Map.new(List.wrap(keys), fn key ->
-            {key.kid, key |> WorkOS.JwksResponseKeys.to_map() |> JOSE.JWK.from_map()}
-          end)
+    # The verifier reads the raw JWKS document. The `WorkOS.JwksResponse` model
+    # holds RSA members only. Thus it cannot hold a key of another type.
+    case WorkOS.Client.request(client, :get, String.replace_prefix(url, client.base_url, "")) do
+      {:ok, body} ->
+        keys = usable_keys(body)
 
         :persistent_term.put(cache_key, %{
           fetched_at: now,
-          keys: jwks,
+          keys: keys,
           attempted_at: now,
           error: nil
         })
 
-        case jwks do
-          %{^kid => jwk} -> {:ok, jwk}
+        case keys do
+          %{^kid => by_alg} -> {:ok, by_alg}
           _ -> {:error, :invalid_jwt}
         end
 
@@ -471,6 +514,66 @@ defmodule WorkOS.Session do
         raise error
     end
   end
+
+  # Builds `%{kid => %{algorithm => jwk}}` from a raw JWKS document. The
+  # verifier skips a key that it cannot use. Such a key is never an error. Two
+  # keys can share a `kid` when their types are different (RFC 7517, section
+  # 4.5). If two keys have the same `kid` and type, the verifier keeps the first
+  # one.
+  defp usable_keys(%{"keys" => keys}) when is_list(keys) do
+    Enum.reduce(keys, %{}, fn key, acc ->
+      case usable_key(key) do
+        {kid, alg, jwk} -> Map.update(acc, kid, %{alg => jwk}, &Map.put_new(&1, alg, jwk))
+        nil -> acc
+      end
+    end)
+  end
+
+  defp usable_keys(_body), do: %{}
+
+  # Reads one raw JWK. Returns `{kid, algorithm, jwk}`, or nil for a key that
+  # the verifier does not use: an unknown key type or curve, a key that is not
+  # for signatures, a key for another algorithm, or a malformed key. The `use`
+  # and `alg` members are optional.
+  defp usable_key(%{"kid" => kid} = key) when is_binary(kid) do
+    with {alg, _type} <- Enum.find(@jwt_algorithms, &key_type?(key, &1)),
+         true <- key["use"] in [nil, "sig"],
+         true <- key["alg"] in [nil, alg],
+         %{} = public_key <- public_key(key) do
+      {kid, alg, JOSE.JWK.from_map(public_key)}
+    else
+      _ -> nil
+    end
+  rescue
+    _ -> nil
+  end
+
+  defp usable_key(_key), do: nil
+
+  defp key_type?(key, {_alg, type}), do: Map.take(key, Map.keys(type)) == type
+
+  # Returns the public members that the verifier reads, or nil if one of them
+  # is malformed. The verifier ignores all other members (`x5c`, for example).
+  defp public_key(%{"kty" => "RSA", "n" => n, "e" => e}) do
+    if base64url_size(n) > 0 and base64url_size(e) > 0,
+      do: %{"kty" => "RSA", "n" => n, "e" => e}
+  end
+
+  defp public_key(%{"kty" => "EC", "crv" => "P-256", "x" => x, "y" => y}) do
+    if base64url_size(x) == @p256_coordinate_size and base64url_size(y) == @p256_coordinate_size,
+      do: %{"kty" => "EC", "crv" => "P-256", "x" => x, "y" => y}
+  end
+
+  defp public_key(_key), do: nil
+
+  defp base64url_size(value) when is_binary(value) do
+    case Base.url_decode64(value, padding: false) do
+      {:ok, decoded} -> byte_size(decoded)
+      :error -> 0
+    end
+  end
+
+  defp base64url_size(_value), do: 0
 
   # Decodes the payload of a JWT without verifying its signature.
   defp decode_jwt_claims(token) do
