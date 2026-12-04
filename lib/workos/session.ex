@@ -123,7 +123,8 @@ defmodule WorkOS.Session do
 
   def authenticate(%__MODULE__{} = session) do
     with {:ok, data} <- unseal_session(session.sealed_session, session.cookie_password),
-         {:ok, claims} <- claims_for(session.client, data) do
+         {:ok, claims} <- claims_for(session.client, data),
+         :ok <- require_exp(claims) do
       base = %{
         session_id: claims["sid"],
         organization_id: claims["org_id"],
@@ -483,10 +484,12 @@ defmodule WorkOS.Session do
     end
   end
 
-  defp expired?(%{"exp" => exp}) when is_integer(exp),
-    do: System.system_time(:second) >= exp
+  # A token without a numeric `exp` claim is not valid.
+  defp require_exp(%{"exp" => exp}) when is_number(exp), do: :ok
+  defp require_exp(_claims), do: {:error, :invalid_jwt}
 
-  defp expired?(_claims), do: false
+  defp expired?(%{"exp" => exp}) when is_number(exp),
+    do: System.system_time(:second) >= exp
 
   defp do_refresh(session, data, opts) do
     params =
