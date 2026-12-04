@@ -178,7 +178,7 @@ defmodule WorkOS.SSO do
       params
       |> WorkOS.Client.merge_defaults(%{"grant_type" => "authorization_code"})
       |> WorkOS.Client.put_inferred("client_id", client.client_id)
-      |> WorkOS.Client.put_inferred("client_secret", client.api_key)
+      |> WorkOS.Client.put_client_secret(client, "get_profile_and_token")
 
     with {:ok, body} <- WorkOS.Client.request(client, :post, "/sso/token", params, opts) do
       {:ok, WorkOS.Cast.nested(body, &WorkOS.SSOTokenResponse.from_map/1)}

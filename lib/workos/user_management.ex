@@ -53,7 +53,7 @@ defmodule WorkOS.UserManagement do
       params
       |> WorkOS.Client.merge_defaults(%{"grant_type" => "password"})
       |> WorkOS.Client.put_inferred("client_id", client.client_id)
-      |> WorkOS.Client.put_inferred("client_secret", client.api_key)
+      |> WorkOS.Client.put_client_secret(client, "authenticate_with_password")
 
     with {:ok, body} <-
            WorkOS.Client.request(client, :post, "/user_management/authenticate", params, opts) do
@@ -84,7 +84,7 @@ defmodule WorkOS.UserManagement do
       params
       |> WorkOS.Client.merge_defaults(%{"grant_type" => "authorization_code"})
       |> WorkOS.Client.put_inferred("client_id", client.client_id)
-      |> WorkOS.Client.put_inferred("client_secret", client.api_key)
+      |> WorkOS.Client.put_client_secret(client, "authenticate_with_code")
 
     with {:ok, body} <-
            WorkOS.Client.request(client, :post, "/user_management/authenticate", params, opts) do
@@ -115,7 +115,7 @@ defmodule WorkOS.UserManagement do
       params
       |> WorkOS.Client.merge_defaults(%{"grant_type" => "refresh_token"})
       |> WorkOS.Client.put_inferred("client_id", client.client_id)
-      |> WorkOS.Client.put_inferred("client_secret", client.api_key)
+      |> WorkOS.Client.put_client_secret(client, "authenticate_with_refresh_token")
 
     with {:ok, body} <-
            WorkOS.Client.request(client, :post, "/user_management/authenticate", params, opts) do
@@ -148,7 +148,7 @@ defmodule WorkOS.UserManagement do
         "grant_type" => "urn:workos:oauth:grant-type:magic-auth:code"
       })
       |> WorkOS.Client.put_inferred("client_id", client.client_id)
-      |> WorkOS.Client.put_inferred("client_secret", client.api_key)
+      |> WorkOS.Client.put_client_secret(client, "authenticate_with_magic_auth")
 
     with {:ok, body} <-
            WorkOS.Client.request(client, :post, "/user_management/authenticate", params, opts) do
@@ -181,7 +181,7 @@ defmodule WorkOS.UserManagement do
         "grant_type" => "urn:workos:oauth:grant-type:email-verification:code"
       })
       |> WorkOS.Client.put_inferred("client_id", client.client_id)
-      |> WorkOS.Client.put_inferred("client_secret", client.api_key)
+      |> WorkOS.Client.put_client_secret(client, "authenticate_with_email_verification")
 
     with {:ok, body} <-
            WorkOS.Client.request(client, :post, "/user_management/authenticate", params, opts) do
@@ -212,7 +212,7 @@ defmodule WorkOS.UserManagement do
       params
       |> WorkOS.Client.merge_defaults(%{"grant_type" => "urn:workos:oauth:grant-type:mfa-totp"})
       |> WorkOS.Client.put_inferred("client_id", client.client_id)
-      |> WorkOS.Client.put_inferred("client_secret", client.api_key)
+      |> WorkOS.Client.put_client_secret(client, "authenticate_with_totp")
 
     with {:ok, body} <-
            WorkOS.Client.request(client, :post, "/user_management/authenticate", params, opts) do
@@ -245,7 +245,7 @@ defmodule WorkOS.UserManagement do
         "grant_type" => "urn:workos:oauth:grant-type:organization-selection"
       })
       |> WorkOS.Client.put_inferred("client_id", client.client_id)
-      |> WorkOS.Client.put_inferred("client_secret", client.api_key)
+      |> WorkOS.Client.put_client_secret(client, "authenticate_with_organization_selection")
 
     with {:ok, body} <-
            WorkOS.Client.request(client, :post, "/user_management/authenticate", params, opts) do
@@ -310,7 +310,7 @@ defmodule WorkOS.UserManagement do
         "grant_type" => "urn:workos:oauth:grant-type:radar-email-challenge:code"
       })
       |> WorkOS.Client.put_inferred("client_id", client.client_id)
-      |> WorkOS.Client.put_inferred("client_secret", client.api_key)
+      |> WorkOS.Client.put_client_secret(client, "authenticate_with_radar_email_challenge")
 
     with {:ok, body} <-
            WorkOS.Client.request(client, :post, "/user_management/authenticate", params, opts) do
@@ -343,7 +343,7 @@ defmodule WorkOS.UserManagement do
         "grant_type" => "urn:workos:oauth:grant-type:radar-sms-challenge:code"
       })
       |> WorkOS.Client.put_inferred("client_id", client.client_id)
-      |> WorkOS.Client.put_inferred("client_secret", client.api_key)
+      |> WorkOS.Client.put_client_secret(client, "authenticate_with_radar_sms_challenge")
 
     with {:ok, body} <-
            WorkOS.Client.request(client, :post, "/user_management/authenticate", params, opts) do

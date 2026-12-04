@@ -153,6 +153,36 @@ defmodule WorkOS.ClientSecretTest do
     end
   end
 
+  describe "the generated sign-in functions" do
+    test "refuse a workload identity client before any request or token exchange" do
+      {client, credentials} = workload_identity_client()
+
+      assert_raise WorkOS.ConfigurationError, @workload_identity_message, fn ->
+        WorkOS.UserManagement.authenticate_with_password(client, %{
+          "email" => "user@example.com",
+          "password" => "pw"
+        })
+      end
+
+      error =
+        assert_raise WorkOS.ConfigurationError, fn ->
+          WorkOS.SSO.get_profile_and_token(client, %{"code" => "code_123"})
+        end
+
+      assert error.message ==
+               String.replace(
+                 @workload_identity_message,
+                 "authenticate_with_password",
+                 "get_profile_and_token"
+               )
+
+      assert %{token: nil, generation: 0, inflight: nil} = :sys.get_state(credentials)
+      refute_received :provider_invoked
+      refute_received :exchange_requested
+      refute_received {:api_requested, _path, _body}
+    end
+  end
+
   describe "a public client's PKCE code exchange" do
     test "is still sent, for AuthKit and for SSO" do
       client =
