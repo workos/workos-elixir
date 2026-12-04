@@ -36,16 +36,15 @@ defmodule WorkOS.Session do
   @jwks_cache_ttl_s 300
   @jwks_refetch_interval_s 30
 
-  # The only JWS algorithms that `authenticate/1` accepts, and the one JWK type
-  # that verifies each of them. The table is fixed: the token, the JWKS and the
-  # caller cannot change it.
-  @jwt_algorithms %{
-    "RS256" => %{"kty" => "RSA"},
-    "ES256" => %{"kty" => "EC", "crv" => "P-256"}
-  }
-  # In a JWS, an ES256 signature is R || S, each 32 bytes (RFC 7518, section 3.4).
-  @es256_signature_size 64
-  @p256_coordinate_size 32
+  require Record
+
+  # Erlang/OTP keeps an EC private key in this record. `point_size?/2` reads the
+  # public point of a new key from it.
+  Record.defrecordp(
+    :ec_private_key,
+    :ECPrivateKey,
+    Record.extract(:ECPrivateKey, from_lib: "public_key/include/public_key.hrl")
+  )
 
   defstruct [:client, :sealed_session, :cookie_password]
 
@@ -118,17 +117,26 @@ defmodule WorkOS.Session do
   Validates the sealed session: unseals the cookie, checks the access token,
   and extracts its JWT claims. See `t:auth_result/0`.
 
-  When the session has a client, the access token's RS256 or ES256 signature
-  is verified against the client's JWKS (fetched from `WorkOS.JWKS.url/1` and
-  cached), and the token must be a user access token. When the client sets
-  `:jwt_issuer`, the token's `iss` claim must match one of the accepted
-  issuers. Tokens that fail any check return reason `"invalid_jwt"`. Raises if the JWKS cannot be fetched.
+  When the session has a client, the SDK verifies the signature of the access
+  token with the JWKS of the client. The SDK gets the JWKS from
+  `WorkOS.JWKS.url/1` and keeps it in a cache. The token must be a user access
+  token. When the client sets `:jwt_issuer`, the token's `iss` claim must match
+  one of the accepted issuers. Tokens that fail any check return reason
+  `"invalid_jwt"`. Raises if the JWKS cannot be fetched.
 
-  The SDK accepts only the RS256 and ES256 signature algorithms. It verifies an
-  RS256 token only with an RSA key, and an ES256 token only with an EC key on
-  the P-256 curve. The `kid` of the token selects the key. The SDK ignores all
-  other keys in the JWKS. This includes keys of a type that the SDK does not
-  know.
+  The SDK has no list of permitted signature algorithms. WorkOS selects the
+  algorithms when it publishes keys in the JWKS. The `kid` of the token selects
+  the key. The `jose` library gives the algorithms that it verifies with a key
+  of that type and curve. The token must use one of them. If the key has an
+  `alg` member, the token must use that algorithm. Thus a new algorithm needs a
+  newer `jose` or Erlang/OTP release, and no change of the SDK.
+
+  The SDK verifies a token only with a public key from the JWKS. Thus an
+  unsigned token and an HMAC token always return reason `"invalid_jwt"`. A token
+  that the installed `jose` release cannot verify also returns this reason. The
+  SDK ignores each JWKS entry that `jose` cannot read as a public key. This
+  includes a key of a type that `jose` does not know. The SDK also ignores an
+  entry that has a malformed key member.
 
   Without a client (deprecated), the claims are read without verifying the
   signature.
@@ -388,16 +396,15 @@ defmodule WorkOS.Session do
   defp accepted_issuer?(%WorkOS.Client{jwt_issuer: nil}, _claims), do: true
   defp accepted_issuer?(%WorkOS.Client{jwt_issuer: issuers}, claims), do: claims["iss"] in issuers
 
-  # Reads the algorithm and the key ID from the protected header. The algorithm
-  # must be an exact match of a name in @jwt_algorithms. A `crit` member names
-  # extensions that the verifier must understand (RFC 7515, section 4.1.11).
-  # The SDK understands no extension. Thus it rejects each token that has a
-  # `crit` member.
+  # Reads the algorithm and the key ID from the protected header. A `crit`
+  # member names extensions that the verifier must understand (RFC 7515, section
+  # 4.1.11). The SDK understands no extension. Thus it rejects each token that
+  # has a `crit` member.
   defp token_header(token) do
     with {:ok, header} <- JSON.decode(JOSE.JWS.peek_protected(token)),
-         %{"alg" => alg, "kid" => kid}
-         when is_map_key(@jwt_algorithms, alg) and is_binary(kid) <- header,
-         false <- is_map_key(header, "crit") do
+         %{"alg" => alg, "kid" => kid} when is_binary(kid) <- header,
+         false <- is_map_key(header, "crit"),
+         false <- unsigned_or_hmac?(alg) do
       {:ok, alg, kid}
     else
       _ -> {:error, :invalid_jwt}
@@ -406,10 +413,23 @@ defmodule WorkOS.Session do
     _ -> {:error, :invalid_jwt}
   end
 
+  # The SDK has no list of algorithm names. The jose library puts each algorithm
+  # that it knows in a class. It raises for a name that it does not know, and no
+  # key can verify such a token.
+  defp algorithm_class(alg) do
+    %JOSE.JWS{alg: {class, _}} = JOSE.JWS.from_map(%{"alg" => alg})
+    class
+  end
+
+  # The unsigned class and the HMAC class use no public key. Thus no JWKS key
+  # can verify such a token, and the SDK rejects it before it reads the JWKS.
+  defp unsigned_or_hmac?(alg),
+    do: algorithm_class(alg) in [:jose_jws_alg_none, :jose_jws_alg_hmac]
+
   # `alg` is the algorithm in the token header. `signing_key/3` gives only a key
-  # that is bound to this algorithm.
+  # that verifies this algorithm.
   defp verify_signature(jwk, alg, token) do
-    with true <- signature_size?(alg, token),
+    with true <- signature_size?(jwk, alg, token),
          {true, %JOSE.JWT{fields: claims}, _jws} <- JOSE.JWT.verify_strict(jwk, [alg], token) do
       {:ok, claims}
     else
@@ -419,12 +439,18 @@ defmodule WorkOS.Session do
     _ -> {:error, :invalid_jwt}
   end
 
-  # An ES256 signature of another length is not valid. The SDK makes this check
-  # itself. Thus the check does not depend on the jose release.
-  defp signature_size?("ES256", token),
-    do: byte_size(JOSE.JWS.peek_signature(token)) == @es256_signature_size
-
-  defp signature_size?(_alg, _token), do: true
+  # In a JWS, an ECDSA signature is R || S. Each part has the size of a
+  # coordinate of the key (RFC 7518, section 3.4). A jose release before 1.11.13
+  # also accepts parts that have more zero bytes at the start. Thus the SDK
+  # makes this check itself.
+  defp signature_size?(jwk, alg, token) do
+    with :jose_jws_alg_ecdsa <- algorithm_class(alg),
+         {_modules, %{"x" => x, "y" => y}} <- JOSE.JWK.to_map(jwk) do
+      byte_size(JOSE.JWS.peek_signature(token)) == base64url_size(x) + base64url_size(y)
+    else
+      _ -> true
+    end
+  end
 
   # Other token types signed by the same environment key (agent and widget
   # tokens) carry `sub_profile` or `sub_type`, or lack `sid`/`auth_time`.
@@ -453,8 +479,8 @@ defmodule WorkOS.Session do
           result
       end
 
-    # The `kid` selects the keys. A key verifies only the algorithm that its
-    # type is bound to. Thus a key of another type is not a match.
+    # The `kid` selects the keys, and the algorithm of the token selects one of
+    # them. A key that does not verify this algorithm is not a match.
     case result do
       {:ok, %{^alg => jwk}} -> {:ok, jwk}
       _ -> {:error, :invalid_jwt}
@@ -516,14 +542,16 @@ defmodule WorkOS.Session do
   end
 
   # Builds `%{kid => %{algorithm => jwk}}` from a raw JWKS document. The
-  # verifier skips a key that it cannot use. Such a key is never an error. Two
-  # keys can share a `kid` when their types are different (RFC 7517, section
-  # 4.5). If two keys have the same `kid` and type, the verifier keeps the first
-  # one.
+  # verifier skips an entry that `usable_key/1` does not accept. Such an entry
+  # is never an error. Two keys can share a `kid` when their types are different
+  # (RFC 7517, section 4.5). If two keys have the same `kid` and verify the same
+  # algorithm, the verifier keeps the first one. The verifier does not examine
+  # the value of a key. Thus it keeps the first key also when no signature
+  # verifies with that key.
   defp usable_keys(%{"keys" => keys}) when is_list(keys) do
     Enum.reduce(keys, %{}, fn key, acc ->
       case usable_key(key) do
-        {kid, alg, jwk} -> Map.update(acc, kid, %{alg => jwk}, &Map.put_new(&1, alg, jwk))
+        {kid, by_alg} -> Map.update(acc, kid, by_alg, &Map.merge(by_alg, &1))
         nil -> acc
       end
     end)
@@ -531,16 +559,18 @@ defmodule WorkOS.Session do
 
   defp usable_keys(_body), do: %{}
 
-  # Reads one raw JWK. Returns `{kid, algorithm, jwk}`, or nil for a key that
-  # the verifier does not use: an unknown key type or curve, a key that is not
-  # for signatures, a key for another algorithm, or a malformed key. The `use`
-  # and `alg` members are optional.
+  # Reads one raw JWK. Returns `{kid, %{algorithm => jwk}}`, or nil for a key
+  # that the verifier does not use. The verifier does not use a key that the
+  # jose library cannot read as a public key, or a key that is not for
+  # signatures. It does not use a key that has a malformed member. It also does
+  # not use a key that verifies no algorithm. The `use` and `alg` members are
+  # optional.
   defp usable_key(%{"kid" => kid} = key) when is_binary(kid) do
-    with {alg, _type} <- Enum.find(@jwt_algorithms, &key_type?(key, &1)),
-         true <- key["use"] in [nil, "sig"],
-         true <- key["alg"] in [nil, alg],
-         %{} = public_key <- public_key(key) do
-      {kid, alg, JOSE.JWK.from_map(public_key)}
+    with true <- key["use"] in [nil, "sig"],
+         jwk = public_key(key),
+         true <- member_sizes?(key, jwk),
+         [_ | _] = algs <- key_algorithms(key["alg"], jwk) do
+      {kid, Map.from_keys(algs, jwk)}
     else
       _ -> nil
     end
@@ -550,21 +580,59 @@ defmodule WorkOS.Session do
 
   defp usable_key(_key), do: nil
 
-  defp key_type?(key, {_alg, type}), do: Map.take(key, Map.keys(type)) == type
-
-  # Returns the public members that the verifier reads, or nil if one of them
-  # is malformed. The verifier ignores all other members (`x5c`, for example).
-  defp public_key(%{"kty" => "RSA", "n" => n, "e" => e}) do
-    if base64url_size(n) > 0 and base64url_size(e) > 0,
-      do: %{"kty" => "RSA", "n" => n, "e" => e}
+  # Gives the raw JWK to the jose library and returns the public key. The
+  # library raises for a key type or a curve that it does not know. It also
+  # raises for most malformed members. `member_sizes?/2` finds the other
+  # malformed members. An entry of a JWKS is one public key. The library reads a
+  # `d` member as a private key and a `keys` member as a set of keys. Thus it
+  # does not get these two members. `to_public/1` does not return for a set of
+  # keys. It raises for an `oct` key, because a symmetric key has no public key.
+  # The result holds the key only. The SDK reads `use` and `alg` itself, and it
+  # ignores all other members (`x5c`, for example).
+  defp public_key(key) do
+    jwk = key |> Map.drop(["d", "keys"]) |> JOSE.JWK.from_map() |> JOSE.JWK.to_public()
+    %{jwk | fields: %{}}
   end
 
-  defp public_key(%{"kty" => "EC", "crv" => "P-256", "x" => x, "y" => y}) do
-    if base64url_size(x) == @p256_coordinate_size and base64url_size(y) == @p256_coordinate_size,
-      do: %{"kty" => "EC", "crv" => "P-256", "x" => x, "y" => y}
+  # The jose library reads some members that are malformed. It reads an empty
+  # member as the number zero. It reads a member that is a list as text. It
+  # reads the two coordinates of a point as one sequence of bytes. Then it
+  # divides this sequence in the middle. In each case, a member of the key that
+  # the library read has more bytes than the same member of the entry. The SDK
+  # skips such an entry. A member that is a name is the same text in the key
+  # and in the entry.
+  defp member_sizes?(key, jwk) do
+    {_modules, members} = JOSE.JWK.to_map(jwk)
+
+    Enum.all?(members, fn {name, value} ->
+      base64url_size(value) <= base64url_size(key[name])
+    end) and point_size?(jwk, members)
   end
 
-  defp public_key(_key), do: nil
+  # Each coordinate of a point has the size of its curve (RFC 7518, section
+  # 6.2.1.2). The jose library also reads coordinates that have the size of
+  # another curve. The SDK has no table of curves. Thus it compares the key with
+  # a new key that the library makes on the same curve. The public point of the
+  # new key is one byte for its form, and then the two coordinates. The SDK
+  # reads this point from the key record of Erlang/OTP. It does not export the
+  # new key with the library. A jose release before 1.11.11 cannot export an EC
+  # private key that Erlang/OTP 28.0.4 or a later release makes.
+  defp point_size?(jwk, %{"x" => x, "y" => y}) do
+    {_modules, ec_private_key(publicKey: <<_form, point::binary>>)} =
+      jwk |> JOSE.JWK.generate_key() |> JOSE.JWK.to_key()
+
+    size = div(byte_size(point), 2)
+    {base64url_size(x), base64url_size(y)} == {size, size}
+  end
+
+  defp point_size?(_jwk, _members), do: true
+
+  # Returns the algorithms that a key verifies. The jose library gives the
+  # algorithms for the type and the curve of the key. An `alg` member limits the
+  # key to that one algorithm. A key with an `alg` member that does not fit its
+  # type verifies no algorithm.
+  defp key_algorithms(nil, jwk), do: JOSE.JWK.verifier(jwk)
+  defp key_algorithms(alg, jwk), do: Enum.filter(JOSE.JWK.verifier(jwk), &(&1 == alg))
 
   defp base64url_size(value) when is_binary(value) do
     case Base.url_decode64(value, padding: false) do
