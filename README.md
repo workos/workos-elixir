@@ -105,7 +105,7 @@ provider = WorkOS.WorkloadIdentity.GCP.gcp_metadata()
 provider = WorkOS.WorkloadIdentity.AWS.aws_sts(region: "us-east-1")
 ```
 
-You do not set the audience of the identity token. WorkOS sets the audience of a client to `urn:workos:client:<client_id>` and accepts a token for that audience only. The credentials make the same value from the client ID and give it to the provider on every call.
+You do not set the audience of the identity token. WorkOS sets the audience of a client to `urn:workos:client:<client_id>` and accepts a token for that audience only. The credentials make the same value from the client ID and give it to the provider on every call. `WorkOS.WorkloadIdentity.audience/1` returns the value, for a token that a different process makes.
 
 No package is needed when the token is already in a file or an environment variable, or when you fetch it yourself. A provider is any function (or `{module, function, args}` tuple) that returns `{:ok, token}` or `{:error, reason}`. A function that takes one argument gets the audience. A zero-arity function and a tuple are called as they are written, so their token must already be for the audience of the client:
 

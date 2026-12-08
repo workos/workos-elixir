@@ -1524,6 +1524,19 @@ defmodule WorkOS.WorkloadIdentityTest do
     end
   end
 
+  test "audience/1 returns the audience of a client" do
+    assert WorkloadIdentity.audience("client_01HXYZ") == "urn:workos:client:client_01HXYZ"
+
+    # The value that the credentials give to a provider.
+    assert WorkloadIdentity.audience(@client_id) == @audience
+  end
+
+  test "audience/1 refuses a client ID that is empty or is not a string" do
+    Enum.each(["", nil, :client_wif_test], fn client_id ->
+      assert_raise FunctionClauseError, fn -> WorkloadIdentity.audience(client_id) end
+    end)
+  end
+
   test "a provider that takes one argument gets the audience of the client" do
     token_endpoint = token_endpoint()
 

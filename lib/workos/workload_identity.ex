@@ -37,8 +37,8 @@ defmodule WorkOS.WorkloadIdentity do
 
   This module has the two providers that read a token another process has
   already written somewhere: `token_file/1` and `token_env/1`. That process
-  must request the token for the audience of the client. Any function of one
-  of the two shapes works as a custom provider:
+  must request the token for the audience of the client, which `audience/1`
+  returns. Any function of one of the two shapes works as a custom provider:
 
       provider = fn audience -> MyApp.Vault.fetch_jwt(audience) end
       provider = fn -> MyApp.Vault.fetch_jwt() end
@@ -57,6 +57,26 @@ defmodule WorkOS.WorkloadIdentity do
           (-> {:ok, String.t()} | {:error, term()})
           | (audience :: String.t() -> {:ok, String.t()} | {:error, term()})
           | {module(), atom(), [term()]}
+
+  # WorkOS sets the audience of a client to this prefix and the client ID.
+  # The token endpoint accepts an identity token for that audience only.
+  @audience_prefix "urn:workos:client:"
+
+  @doc """
+  Returns the audience of a client: `urn:workos:client:<client_id>`.
+
+  WorkOS sets this value from the client ID, and the token endpoint accepts
+  an identity token for this audience only. The credentials give the same
+  value to a provider that takes one argument, so such a provider does not
+  need this function. Use it when a different process makes the token, for
+  example to tell that process which audience to request.
+
+      WorkOS.WorkloadIdentity.audience("client_01HXYZ")
+      #=> "urn:workos:client:client_01HXYZ"
+  """
+  @spec audience(String.t()) :: String.t()
+  def audience(client_id) when is_binary(client_id) and client_id != "",
+    do: @audience_prefix <> client_id
 
   @doc """
   Returns a provider that reads the token from a file: one that another

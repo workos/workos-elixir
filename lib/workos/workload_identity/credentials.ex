@@ -39,6 +39,7 @@ defmodule WorkOS.WorkloadIdentity.Credentials do
       `WORKOS_CLIENT_ID` environment variable. The audience of the client is
       `urn:workos:client:<client_id>`. WorkOS sets it from the client ID, and
       the credentials do the same. There is no option for it.
+      `WorkOS.WorkloadIdentity.audience/1` returns the value.
     * `:token_url` — the exchange endpoint. Defaults to
       `https://signin.workos.com/oauth2/token`, which serves every
       environment. `nil` and an empty string count as not set. No environment
@@ -112,10 +113,6 @@ defmodule WorkOS.WorkloadIdentity.Credentials do
 
   # The WorkOS token endpoint. One URL serves every environment.
   @default_token_url "https://signin.workos.com/oauth2/token"
-
-  # WorkOS sets the audience of a client to this prefix and the client ID.
-  # The token endpoint accepts an identity token for that audience only.
-  @audience_prefix "urn:workos:client:"
   @exchange_deadline_ms 30_000
 
   # The limit of one exchange attempt: to connect, and for each wait on the
@@ -209,7 +206,7 @@ defmodule WorkOS.WorkloadIdentity.Credentials do
        %{
          client_id: client_id,
          # A provider that takes one argument gets this value on every call.
-         audience: @audience_prefix <> client_id,
+         audience: WorkOS.WorkloadIdentity.audience(client_id),
          token_url: token_url,
          # Optional, and only from the caller: no environment variable is read.
          environment_id: present(opts[:environment_id]),
