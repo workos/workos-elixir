@@ -300,6 +300,56 @@ defmodule WorkOS.SessionTest do
       assert result.session_id == "session_123"
     end
 
+    test "rejects an access token that has no exp claim" do
+      token = claims() |> Map.delete("exp") |> jwt()
+      {:ok, sealed} = WorkOS.Session.seal_session(%{access_token: token}, @cookie_password)
+
+      result = authenticate(sealed)
+
+      refute result.authenticated
+      refute result.needs_refresh
+      assert result.reason == "invalid_jwt"
+      assert result.session_id == nil
+    end
+
+    test "rejects an access token that has a null exp claim" do
+      result = authenticate(sealed_session(%{"exp" => nil}))
+
+      refute result.authenticated
+      refute result.needs_refresh
+      assert result.reason == "invalid_jwt"
+      assert result.session_id == nil
+    end
+
+    test "rejects an access token when the exp claim is not a number" do
+      exp = Integer.to_string(System.system_time(:second) + 3600)
+      result = authenticate(sealed_session(%{"exp" => exp}))
+
+      refute result.authenticated
+      refute result.needs_refresh
+      assert result.reason == "invalid_jwt"
+      assert result.session_id == nil
+    end
+
+    test "authenticates an access token that has an exp claim in the future" do
+      result = authenticate(sealed_session(%{"exp" => System.system_time(:second) + 60}))
+
+      assert result.authenticated
+      refute result.needs_refresh
+      assert result.reason == nil
+      assert result.session_id == "session_123"
+    end
+
+    test "reports session_expired for a fractional exp claim in the past" do
+      expired = sealed_session(%{"exp" => System.system_time(:second) - 60.5})
+      result = authenticate(expired)
+
+      refute result.authenticated
+      assert result.needs_refresh
+      assert result.reason == "session_expired"
+      assert result.session_id == "session_123"
+    end
+
     test "reports a missing cookie" do
       result = authenticate(nil)
 
@@ -1555,6 +1605,19 @@ defmodule WorkOS.SessionTest do
 
       assert result.authenticated
       assert result.session_id == "session_123"
+    end
+
+    test "rejects an access token that has no exp claim" do
+      token = claims() |> Map.delete("exp") |> jwt()
+      {:ok, sealed} = WorkOS.Session.seal_session(%{access_token: token}, @cookie_password)
+
+      result =
+        nil |> WorkOS.Session.new(sealed, @cookie_password) |> WorkOS.Session.authenticate()
+
+      refute result.authenticated
+      refute result.needs_refresh
+      assert result.reason == "invalid_jwt"
+      assert result.session_id == nil
     end
   end
 
