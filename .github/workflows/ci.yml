@@ -96,6 +96,51 @@ jobs:
     - name: Run tests
       run: mix test
 
+  # mix.exs allows Req 0.5 and later, and mix.lock holds the newest release,
+  # so the job above tests Req 0.7 only. The client authorizes a request in a
+  # different way on Req 0.5 and 0.6 (see `put_credentials/3` in
+  # lib/workos/client.ex). Every client goes through that code, API-key
+  # clients included. This job runs the tests on the newest release of each
+  # of those two series.
+  req:
+    name: Test (Req ${{ matrix.req }})
+
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        req: ['0.5', '0.6']
+
+    env:
+      REQ_SERIES: ${{ matrix.req }}
+
+    steps:
+    - name: Check out this repository
+      uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+
+    - name: Set up Elixir and Erlang/OTP
+      uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1.24.1
+      with:
+        elixir-version: '1.20'
+        otp-version: '28'
+
+    # The requirement and the lock change in this job only. Nothing is
+    # cached, because the other jobs key their cache on a lock that does not
+    # match this job. Finch is unlocked too, because the newest Req 0.5
+    # release does not allow the Finch release in mix.lock. The `grep` lines
+    # fail the job if mix.exs no longer has the line that `sed` replaces, or
+    # if Mix installs a Req release from another series.
+    - name: Install dependencies with Req ${{ matrix.req }}
+      run: |
+        sed -i "s/{:req, \"~> 0.5\"}/{:req, \"~> ${REQ_SERIES}.0\"}/" mix.exs
+        grep -F "{:req, \"~> ${REQ_SERIES}.0\"}" mix.exs
+        mix deps.unlock req finch
+        mix deps.get
+        grep -E "\"req\": \{:hex, :req, \"${REQ_SERIES}\." mix.lock
+
+    - name: Run tests
+      run: mix test
+
   # Each workload identity provider package is its own Mix project with its
   # own release, so each is built and tested on its own, on the same version
   # pairs as the SDK.
