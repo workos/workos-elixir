@@ -4,21 +4,24 @@ defmodule WorkOS.WorkloadIdentity.GitHubActions do
   @moduledoc """
   Identity token provider for GitHub Actions.
 
-  `github_actions/1` returns a provider: a zero-arity function that asks the
-  runner's OIDC endpoint for a token with the given audience and returns
+  `github_actions/0` returns a provider: a function that takes an audience,
+  asks the runner's OIDC endpoint for a token with that audience and returns
   `{:ok, token}` or `{:error, %WorkOS.WorkloadIdentity.GitHubActions.Error{}}`.
 
   The workflow or job must grant `permissions: id-token: write`.
 
-      provider = WorkOS.WorkloadIdentity.GitHubActions.github_actions("urn:workos:client:client_...")
+      provider = WorkOS.WorkloadIdentity.GitHubActions.github_actions()
 
       {:ok, credentials} =
         WorkOS.WorkloadIdentity.Credentials.start_link(
           client_id: "client_...",
           environment_id: "environment_...",
-          token_url: "https://.../oauth2/token",
           identity_token_provider: provider
         )
+
+  The WorkOS SDK calls the provider with the audience of the client,
+  `urn:workos:client:<client_id>`, which WorkOS sets from the client ID. You
+  do not set the audience.
 
   The provider holds no cache and does not retry; the WorkOS SDK retries it as
   part of the token exchange. The token is never logged and never placed in
@@ -46,21 +49,21 @@ defmodule WorkOS.WorkloadIdentity.GitHubActions do
                               "HTTP header, such as a line break. GitHub Actions sets this " <>
                               "variable; pass it to the program unchanged."
 
-  @type provider :: (-> {:ok, String.t()} | {:error, Error.t()})
+  @type provider :: (audience :: String.t() -> {:ok, String.t()} | {:error, Error.t()})
 
   @doc """
-  Returns an identity token provider for the given audience.
+  Returns an identity token provider.
 
-  The audience is required. Pass the audience of the client,
-  `urn:workos:client:<client_id>`, which WorkOS sets from the client ID.
+  The provider takes the audience of the token as its argument. The audience
+  must be a string that is not empty.
   `ACTIONS_ID_TOKEN_REQUEST_URL` and `ACTIONS_ID_TOKEN_REQUEST_TOKEN` are read
   on every call of the provider, not when it is built. A request token with a
   space, a line break, any other control character or a character outside
   ASCII is refused before any request is made.
   """
-  @spec github_actions(String.t()) :: provider()
-  def github_actions(audience) when is_binary(audience) and audience != "" do
-    fn -> fetch(audience) end
+  @spec github_actions() :: provider()
+  def github_actions do
+    fn audience when is_binary(audience) and audience != "" -> fetch(audience) end
   end
 
   defp fetch(audience) do

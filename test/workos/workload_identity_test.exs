@@ -19,6 +19,11 @@ defmodule WorkOS.WorkloadIdentityTest do
   @environment_id "environment_wif_test"
   @token_url "https://auth.wif.test/oauth2/token"
 
+  # Written out here, not read from the SDK, so that a change of the default
+  # token URL or of the audience fails a test.
+  @default_token_url "https://signin.workos.com/oauth2/token"
+  @audience "urn:workos:client:client_wif_test"
+
   @env_vars ~w(WORKOS_API_KEY WORKOS_CLIENT_ID WORKOS_WIF_TOKEN_URL WORKOS_WIF_SCOPE
                WORKOS_ENVIRONMENT_ID MY_JWT)
 
@@ -87,6 +92,7 @@ defmodule WorkOS.WorkloadIdentityTest do
       step =
         next_step(mock, %{
           method: conn.method,
+          url: Plug.Conn.request_url(conn),
           host: conn.host,
           path: conn.request_path,
           form: conn.body_params,
@@ -1407,13 +1413,14 @@ defmodule WorkOS.WorkloadIdentityTest do
     assert client.api_key == nil
     assert {:ok, _} = get(client)
 
-    # (b) No token URL.
-    options = token_endpoint() |> credentials_options([]) |> Keyword.delete(:token_url)
+    # (b) A token URL that is not `https`.
+    options =
+      credentials_options(token_endpoint(), token_url: "http://auth.wif.test/oauth2/token")
 
     assert {:error, %WorkloadIdentityError{code: "invalid_configuration"} = error} =
              Credentials.start_link(options)
 
-    assert error.description == "token_url is required"
+    assert error.description == "token_url must be an absolute https URL"
 
     # (c) Valid credentials whose exchange fails.
     failing = token_endpoint([{:oauth_error, "invalid_client", "Unknown client."}])
@@ -1426,10 +1433,11 @@ defmodule WorkOS.WorkloadIdentityTest do
   end
 
   test "WIF-20 every required option is checked when the credentials are constructed" do
-    # Only client_id has an environment variable to name.
+    # The client ID and the provider are the two required options. Only
+    # client_id has an environment variable to name.
     for {key, description} <- [
           client_id: "client_id is required (or set WORKOS_CLIENT_ID)",
-          token_url: "token_url is required"
+          identity_token_provider: "identity_token_provider is required"
         ] do
       options = token_endpoint() |> credentials_options([]) |> Keyword.delete(key)
 
@@ -1440,24 +1448,144 @@ defmodule WorkOS.WorkloadIdentityTest do
       assert Exception.message(error) =~ "missing a required setting"
     end
 
-    # A nil or empty token URL is a missing one.
-    for token_url <- [nil, ""] do
-      options = credentials_options(token_endpoint(), token_url: token_url)
+    # A provider that is not a function of arity 0 or 1, and not a tuple.
+    for provider <- ["a string", fn _audience, _other -> {:ok, "assertion-1"} end] do
+      options = credentials_options(token_endpoint(), identity_token_provider: provider)
 
       assert {:error, %WorkloadIdentityError{code: "invalid_configuration"} = error} =
                Credentials.start_link(options)
 
-      assert error.description == "token_url is required"
+      assert error.description ==
+               "identity_token_provider must be a function of arity 0 or 1, " <>
+                 "or a {module, function, args} tuple"
     end
+  end
+
+  # -- the default token URL ---------------------------------------------------------
+  #
+  # WorkOS has one token endpoint for every environment, so the token URL is
+  # optional.
+
+  for {how, change} <- [
+        {"not set", quote(do: &Keyword.delete(&1, :token_url))},
+        {"nil", quote(do: &Keyword.put(&1, :token_url, nil))},
+        {"an empty string", quote(do: &Keyword.put(&1, :token_url, ""))}
+      ] do
+    test "a token URL that is #{how} is the default token URL" do
+      token_endpoint = token_endpoint()
+      api = api()
+      options = unquote(change).(credentials_options(token_endpoint, []))
+
+      assert {:ok, credentials} = Credentials.start_link(options)
+      assert {:ok, _} = credentials |> client(api) |> get()
+
+      assert [%{method: "POST", url: @default_token_url}] = requests(token_endpoint)
+      assert [%{authorization: "Bearer access-1"}] = requests(api)
+    end
+  end
+
+  for {value, what} <- [
+        {123, "a number"},
+        {:signin, "an atom"},
+        {~c"https://auth.wif.test/oauth2/token", "a charlist"}
+      ] do
+    test "a token URL that is #{what} is refused: it does not become the default" do
+      token_endpoint = token_endpoint()
+      options = credentials_options(token_endpoint, token_url: unquote(value))
+
+      assert {:error, %WorkloadIdentityError{code: "invalid_configuration"} = error} =
+               Credentials.start_link(options)
+
+      assert error.description == "token_url must be an absolute https URL"
+      assert requests(token_endpoint) == []
+    end
+  end
+
+  test "a token URL that you set replaces the default" do
+    token_endpoint = token_endpoint()
+
+    assert {:ok, _} = token_endpoint |> start_credentials() |> client(api()) |> get()
+
+    assert [%{url: @token_url}] = requests(token_endpoint)
+  end
+
+  # -- the audience of the client ----------------------------------------------------
+  #
+  # WorkOS sets the audience of a client to `urn:workos:client:<client_id>`
+  # and accepts an identity token for that audience only. The credentials
+  # make the same value and give it to a provider that takes one argument.
+
+  defp audience_provider do
+    test = self()
+
+    fn audience ->
+      send(test, {:provider_audience, audience})
+      {:ok, "assertion-1"}
+    end
+  end
+
+  test "a provider that takes one argument gets the audience of the client" do
+    token_endpoint = token_endpoint()
+
+    assert {:ok, _} =
+             token_endpoint
+             |> start_credentials(identity_token_provider: audience_provider())
+             |> client(api())
+             |> get()
+
+    assert_receive {:provider_audience, @audience}
+    refute_receive {:provider_audience, _again}
+
+    # The audience is for the provider only. The form does not carry it, and
+    # the resource is not the audience.
+    assert [%{form: form}] = requests(token_endpoint)
+    assert form["client_id"] == @client_id
+    assert form["resource"] == "https://api.workos.com"
+    refute Map.has_key?(form, "audience")
+  end
+
+  test "the audience comes from the client ID in WORKOS_CLIENT_ID when no client ID is set" do
+    System.put_env("WORKOS_CLIENT_ID", "client_env")
+    token_endpoint = token_endpoint()
 
     options =
-      token_endpoint() |> credentials_options([]) |> Keyword.delete(:identity_token_provider)
+      token_endpoint
+      |> credentials_options(identity_token_provider: audience_provider())
+      |> Keyword.delete(:client_id)
 
-    assert {:error, %WorkloadIdentityError{code: "invalid_configuration"}} =
-             Credentials.start_link(options)
+    assert {:ok, credentials} = Credentials.start_link(options)
+    assert {:ok, _} = credentials |> client(api()) |> get()
 
-    assert {:error, %WorkloadIdentityError{code: "invalid_configuration"}} =
-             Credentials.start_link(Keyword.put(options, :identity_token_provider, "a string"))
+    assert_receive {:provider_audience, "urn:workos:client:client_env"}
+    assert [%{form: %{"client_id" => "client_env"}}] = requests(token_endpoint)
+  end
+
+  test "the provider gets the audience again on each attempt" do
+    token_endpoint = token_endpoint([{:status, 503, [], ""}, {:status, 503, [], ""}])
+
+    assert {:ok, _} =
+             token_endpoint
+             |> start_credentials(identity_token_provider: audience_provider())
+             |> client(api())
+             |> get()
+
+    for _attempt <- 1..3, do: assert_receive({:provider_audience, @audience})
+    refute_receive {:provider_audience, _again}
+    assert length(requests(token_endpoint)) == 3
+  end
+
+  test "a failure of a provider that takes the audience is a provider error" do
+    token_endpoint = token_endpoint()
+    provider = fn audience -> {:error, "no token for " <> audience} end
+
+    assert {:error, %WorkloadIdentityError{code: "provider_failed"} = error} =
+             token_endpoint
+             |> start_credentials(identity_token_provider: provider)
+             |> client(api())
+             |> get()
+
+    assert error.description == "no token for " <> @audience
+    assert requests(token_endpoint) == []
   end
 
   # -- the token URL must be https --------------------------------------------------
@@ -1667,7 +1795,8 @@ defmodule WorkOS.WorkloadIdentityTest do
 
     assert [%{form: %{"assertion" => "assertion-env"}}] = requests(from_env)
 
-    # (b) a callback, as a function and as a {module, function, args} tuple
+    # (b) a callback, as a function and as a {module, function, args} tuple.
+    # Both are called as they are written: neither gets the audience.
     for provider <- [fn -> {:ok, "assertion-cb"} end, {__MODULE__, :callback_provider, ["cb"]}] do
       from_callback = token_endpoint()
 
@@ -1760,14 +1889,20 @@ defmodule WorkOS.WorkloadIdentityTest do
     assert [exchange] = requests(token_endpoint)
     assert exchange.form["client_id"] == "client_explicit"
 
-    # (e) The same environment, with no token URL.
-    assert {:error, %WorkloadIdentityError{code: "invalid_configuration"} = error} =
+    # (e) The same environment, with no token URL: the exchange goes to the
+    # default token URL. The SDK does not read WORKOS_WIF_TOKEN_URL.
+    token_endpoint = token_endpoint()
+
+    assert {:ok, credentials} =
              Credentials.start_link(
                identity_token_provider: provider,
-               req_options: [plug: token_plug(token_endpoint())]
+               req_options: [plug: token_plug(token_endpoint)]
              )
 
-    assert error.description == "token_url is required"
+    assert {:ok, _} = credentials |> client(api()) |> get()
+
+    assert [%{url: @default_token_url, form: %{"client_id" => "client_env"}}] =
+             requests(token_endpoint)
   end
 
   # -- redirects ----------------------------------------------------------------------

@@ -13,7 +13,6 @@ defmodule WorkOS.WorkloadIdentity.Credentials do
         WorkOS.WorkloadIdentity.Credentials.start_link(
           client_id: "client_...",
           environment_id: "environment_...",
-          token_url: "https://.../oauth2/token",
           identity_token_provider: WorkOS.WorkloadIdentity.token_file("/run/workos/identity-token")
         )
 
@@ -25,7 +24,6 @@ defmodule WorkOS.WorkloadIdentity.Credentials do
       children = [
         {WorkOS.WorkloadIdentity.Credentials,
          name: MyApp.WorkOSCredentials,
-         token_url: "https://.../oauth2/token",
          identity_token_provider: WorkOS.WorkloadIdentity.token_env("MY_IDENTITY_TOKEN")}
       ]
 
@@ -33,19 +31,24 @@ defmodule WorkOS.WorkloadIdentity.Credentials do
 
   ## Options
 
-    * `:identity_token_provider` — required. A zero-arity function or a
-      `{module, function, args}` tuple that returns `{:ok, token}` or
-      `{:error, reason}`. See `WorkOS.WorkloadIdentity`.
+    * `:identity_token_provider` — required. A function, or a
+      `{module, function, args}` tuple, that returns `{:ok, token}` or
+      `{:error, reason}`. A function that takes one argument gets the
+      audience of the client. See `WorkOS.WorkloadIdentity`.
     * `:client_id` — the M2M application's client ID. Falls back to the
-      `WORKOS_CLIENT_ID` environment variable.
-    * `:token_url` — required. The exchange endpoint. It must be an absolute
-      `https` URL with a host, because the request carries the workload's
-      identity token and the response carries the access token. Anything
-      else is refused when the credentials are started: an `http://` URL
-      (`localhost` and loopback addresses included), a URL with no scheme or
-      no host, any other scheme. A URL that carries a user name or a password
-      is refused too. Nothing turns the check off. There is no built-in
-      default, and no environment variable is read for it.
+      `WORKOS_CLIENT_ID` environment variable. The audience of the client is
+      `urn:workos:client:<client_id>`. WorkOS sets it from the client ID, and
+      the credentials do the same. There is no option for it.
+    * `:token_url` — the exchange endpoint. Defaults to
+      `https://signin.workos.com/oauth2/token`, which serves every
+      environment. `nil` and an empty string count as not set. No environment
+      variable is read for it. A URL that you set must be an absolute `https`
+      URL with a host, because the request carries the workload's identity
+      token and the response carries the access token. Anything else is
+      refused when the credentials are started: an `http://` URL (`localhost`
+      and loopback addresses included), a URL with no scheme or no host, any
+      other scheme. A URL that carries a user name or a password is refused
+      too. Nothing turns the check off.
     * `:environment_id` — optional, and set only here: no environment
       variable is read for it. When set, it is sent as the
       `x-url-environment-id` header on every API request. When it is left
@@ -72,7 +75,8 @@ defmodule WorkOS.WorkloadIdentity.Credentials do
   starts. A missing required option, or a token URL that is not an absolute
   `https` URL, makes `start_link/1` return
   `{:error, %WorkOS.WorkloadIdentityError{code: "invalid_configuration"}}`.
-  Its `:description` says which: for example `token_url is required`,
+  Its `:description` says which: for example
+  `identity_token_provider is required`,
   `token_url must be an absolute https URL`, or
   `token_url must not contain a user name or password`.
 
@@ -105,6 +109,13 @@ defmodule WorkOS.WorkloadIdentity.Credentials do
 
   @environment_header "x-url-environment-id"
   @default_resource "https://api.workos.com"
+
+  # The WorkOS token endpoint. One URL serves every environment.
+  @default_token_url "https://signin.workos.com/oauth2/token"
+
+  # WorkOS sets the audience of a client to this prefix and the client ID.
+  # The token endpoint accepts an identity token for that audience only.
+  @audience_prefix "urn:workos:client:"
   @exchange_deadline_ms 30_000
 
   # The limit of one exchange attempt: to connect, and for each wait on the
@@ -192,12 +203,13 @@ defmodule WorkOS.WorkloadIdentity.Credentials do
       ])
 
     with {:ok, client_id} <- required(opts, :client_id, @client_id_env),
-         {:ok, token_url} <- required(opts, :token_url),
-         {:ok, token_url} <- https_url(token_url),
+         {:ok, token_url} <- token_url(opts[:token_url]),
          {:ok, provider} <- provider(opts[:identity_token_provider]) do
       {:ok,
        %{
          client_id: client_id,
+         # A provider that takes one argument gets this value on every call.
+         audience: @audience_prefix <> client_id,
          token_url: token_url,
          # Optional, and only from the caller: no environment variable is read.
          environment_id: present(opts[:environment_id]),
@@ -220,12 +232,12 @@ defmodule WorkOS.WorkloadIdentity.Credentials do
     end
   end
 
-  defp required(opts, key) do
-    case present(opts[key]) do
-      nil -> invalid_configuration("#{key} is required")
-      value -> {:ok, value}
-    end
-  end
+  # A token URL that is not set, `nil` or an empty string is the default one.
+  # A value of any other type is not a URL, so it gets the same answer as a
+  # string that is not an https URL.
+  defp token_url(unset) when unset in [nil, ""], do: {:ok, @default_token_url}
+  defp token_url(token_url) when is_binary(token_url), do: https_url(token_url)
+  defp token_url(_not_a_string), do: not_https()
 
   # https only: the exchange POST carries the workload's identity token and
   # the response carries the access token. `localhost` and loopback addresses
@@ -238,9 +250,11 @@ defmodule WorkOS.WorkloadIdentity.Credentials do
          true <- String.downcase(scheme) == "https" and is_binary(host) and host != "" do
       no_userinfo(uri, token_url)
     else
-      _not_https -> invalid_configuration("token_url must be an absolute https URL")
+      _not_https -> not_https()
     end
   end
+
+  defp not_https, do: invalid_configuration("token_url must be an absolute https URL")
 
   # Req reads a user name and a password in a URL as Basic credentials. The
   # exchange sends no Authorization header: the assertion is the only
@@ -251,7 +265,8 @@ defmodule WorkOS.WorkloadIdentity.Credentials do
   defp no_userinfo(_uri, _token_url),
     do: invalid_configuration("token_url must not contain a user name or password")
 
-  defp provider(provider) when is_function(provider, 0), do: {:ok, provider}
+  defp provider(provider) when is_function(provider, 0) or is_function(provider, 1),
+    do: {:ok, provider}
 
   defp provider({module, function, args} = provider)
        when is_atom(module) and is_atom(function) and is_list(args),
@@ -261,7 +276,8 @@ defmodule WorkOS.WorkloadIdentity.Credentials do
 
   defp provider(_other) do
     invalid_configuration(
-      "identity_token_provider must be a zero-arity function or a {module, function, args} tuple"
+      "identity_token_provider must be a function of arity 0 or 1, " <>
+        "or a {module, function, args} tuple"
     )
   end
 

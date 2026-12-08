@@ -4,8 +4,8 @@ defmodule WorkOS.WorkloadIdentity.AWS do
   @moduledoc """
   Identity token provider for AWS.
 
-  `aws_sts/2` returns a provider: a zero-arity function that calls STS
-  `GetWebIdentityToken` for the given audience, signed with `RS256`, on the
+  `aws_sts/1` returns a provider: a function that takes an audience, calls
+  STS `GetWebIdentityToken` for that audience, signed with `RS256`, on the
   regional STS endpoint, and returns `{:ok, token}` or
   `{:error, %WorkOS.WorkloadIdentity.AWS.Error{}}`.
 
@@ -18,15 +18,18 @@ defmodule WorkOS.WorkloadIdentity.AWS do
   The account must have outbound identity federation enabled, and the caller's
   IAM policy must allow `sts:GetWebIdentityToken`.
 
-      provider = WorkOS.WorkloadIdentity.AWS.aws_sts("urn:workos:client:client_...", "us-east-1")
+      provider = WorkOS.WorkloadIdentity.AWS.aws_sts(region: "us-east-1")
 
       {:ok, credentials} =
         WorkOS.WorkloadIdentity.Credentials.start_link(
           client_id: "client_...",
           environment_id: "environment_...",
-          token_url: "https://.../oauth2/token",
           identity_token_provider: provider
         )
+
+  The WorkOS SDK calls the provider with the audience of the client,
+  `urn:workos:client:<client_id>`, which WorkOS sets from the client ID. You
+  do not set the audience.
 
   The provider holds no cache and does not retry; the WorkOS SDK retries it as
   part of the token exchange. One call of the provider is one request to STS,
@@ -50,49 +53,55 @@ defmodule WorkOS.WorkloadIdentity.AWS do
   @signing_algorithm "RS256"
   @region_envs ["AWS_REGION", "AWS_DEFAULT_REGION"]
 
-  @type provider :: (-> {:ok, String.t()} | {:error, Error.t()})
+  @type provider :: (audience :: String.t() -> {:ok, String.t()} | {:error, Error.t()})
 
   # The one call the provider makes, in the shape of
   # `AWS.STS.get_web_identity_token/2`. Tests replace it.
   @typep sts :: (region :: String.t(), input :: map() -> {:ok, map(), term()} | {:error, term()})
 
   @doc """
-  Returns an identity token provider for the given audience.
+  Returns an identity token provider.
 
-  The audience is required. Pass the audience of the client,
-  `urn:workos:client:<client_id>`, which WorkOS sets from the client ID.
+  The provider takes the audience of the token as its argument. The audience
+  must be a string that is not empty.
 
-  The region is optional when one can be resolved: from `AWS_REGION`, then
-  `AWS_DEFAULT_REGION`, then the region the credential chain reports (for
-  example from the EC2 instance metadata service). When no region is found,
-  this function raises `ArgumentError`. STS is always called on the regional
-  endpoint for that region, never on the global endpoint.
+  ## Options
+
+    * `:region` — the AWS region. It is optional when one can be resolved:
+      from `AWS_REGION`, then `AWS_DEFAULT_REGION`, then the region the
+      credential chain reports (for example from the EC2 instance metadata
+      service). When no region is found, this function raises
+      `ArgumentError`. STS is always called on the regional endpoint for that
+      region, never on the global endpoint.
   """
-  @spec aws_sts(String.t(), String.t() | nil) :: provider()
-  def aws_sts(audience, region \\ nil) do
-    __provider__(audience, region, &get_web_identity_token/2)
+  @spec aws_sts(region: String.t() | nil) :: provider()
+  def aws_sts(opts \\ []) when is_list(opts) do
+    opts = Keyword.validate!(opts, [:region])
+    __provider__(opts[:region], &get_web_identity_token/2)
   end
 
   # The STS call is a test seam. It is not a public option.
   @doc false
-  @spec __provider__(String.t(), String.t() | nil, sts()) :: provider()
-  def __provider__(audience, region, sts)
-      when is_binary(audience) and audience != "" and is_function(sts, 2) do
+  @spec __provider__(String.t() | nil, sts()) :: provider()
+  def __provider__(region, sts) when is_function(sts, 2) do
     region = non_empty(region) || resolve_region()
 
     if is_nil(region) do
       raise ArgumentError,
-            "aws_sts/2 could not find an AWS region. Pass one as the second argument, " <>
+            "aws_sts/1 could not find an AWS region. Pass one as the `:region` option, " <>
               "or set AWS_REGION or AWS_DEFAULT_REGION."
     end
 
-    # `Audience` is a list in the STS API. The AWS query protocol writes list
-    # members as `Audience.member.N`, so the key is spelled out here.
-    # `DurationSeconds` is left unset so STS applies its default.
-    input = %{"Audience.member.1" => audience, "SigningAlgorithm" => @signing_algorithm}
-
-    fn -> request(sts, region, input) end
+    fn audience when is_binary(audience) and audience != "" ->
+      request(sts, region, input(audience))
+    end
   end
+
+  # `Audience` is a list in the STS API. The AWS query protocol writes list
+  # members as `Audience.member.N`, so the key is spelled out here.
+  # `DurationSeconds` is left unset so STS applies its default.
+  defp input(audience),
+    do: %{"Audience.member.1" => audience, "SigningAlgorithm" => @signing_algorithm}
 
   defp request(sts, region, input) do
     case sts.(region, input) do

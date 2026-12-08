@@ -4,23 +4,26 @@ defmodule WorkOS.WorkloadIdentity.GCP do
   @moduledoc """
   Identity token provider for Google Cloud.
 
-  `gcp_metadata/1` returns a provider: a zero-arity function that asks the
-  metadata server for an identity token of the attached service account, with
-  the given audience, and returns `{:ok, token}` or
+  `gcp_metadata/0` returns a provider: a function that takes an audience,
+  asks the metadata server for an identity token of the attached service
+  account with that audience, and returns `{:ok, token}` or
   `{:error, %WorkOS.WorkloadIdentity.GCP.Error{}}`.
 
   It works wherever the metadata server is reachable: Compute Engine, GKE,
   Cloud Run, Cloud Functions and App Engine.
 
-      provider = WorkOS.WorkloadIdentity.GCP.gcp_metadata("urn:workos:client:client_...")
+      provider = WorkOS.WorkloadIdentity.GCP.gcp_metadata()
 
       {:ok, credentials} =
         WorkOS.WorkloadIdentity.Credentials.start_link(
           client_id: "client_...",
           environment_id: "environment_...",
-          token_url: "https://.../oauth2/token",
           identity_token_provider: provider
         )
+
+  The WorkOS SDK calls the provider with the audience of the client,
+  `urn:workos:client:<client_id>`, which WorkOS sets from the client ID. You
+  do not set the audience.
 
   The provider holds no cache and does not retry; the WorkOS SDK retries it as
   part of the token exchange. The token is never logged and never placed in
@@ -52,23 +55,23 @@ defmodule WorkOS.WorkloadIdentity.GCP do
   # profile, so the request always goes direct.
   @httpc_profile :workos_workload_identity_gcp
 
-  @type provider :: (-> {:ok, String.t()} | {:error, Error.t()})
+  @type provider :: (audience :: String.t() -> {:ok, String.t()} | {:error, Error.t()})
 
   @doc """
-  Returns an identity token provider for the given audience.
+  Returns an identity token provider.
 
-  The audience is required. Pass the audience of the client,
-  `urn:workos:client:<client_id>`, which WorkOS sets from the client ID.
+  The provider takes the audience of the token as its argument. The audience
+  must be a string that is not empty.
   """
-  @spec gcp_metadata(String.t()) :: provider()
-  def gcp_metadata(audience), do: __provider__(audience, @metadata_base_url)
+  @spec gcp_metadata() :: provider()
+  def gcp_metadata, do: __provider__(@metadata_base_url)
 
   # The base URL is a test seam. It is not a public option and is not read
   # from the environment.
   @doc false
-  @spec __provider__(String.t(), String.t()) :: provider()
-  def __provider__(audience, base_url) when is_binary(audience) and audience != "" do
-    fn -> fetch(audience, base_url) end
+  @spec __provider__(String.t()) :: provider()
+  def __provider__(base_url) when is_binary(base_url) do
+    fn audience when is_binary(audience) and audience != "" -> fetch(audience, base_url) end
   end
 
   defp fetch(audience, base_url) do

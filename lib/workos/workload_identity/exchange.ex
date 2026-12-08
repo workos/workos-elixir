@@ -68,7 +68,7 @@ defmodule WorkOS.WorkloadIdentity.Exchange do
   end
 
   defp exchange_once(config) do
-    with {:ok, assertion} <- assertion(config.identity_token_provider),
+    with {:ok, assertion} <- assertion(config.identity_token_provider, config.audience),
          {:ok, response} <- post(config, assertion) do
       read(response, assertion)
     end
@@ -76,8 +76,8 @@ defmodule WorkOS.WorkloadIdentity.Exchange do
 
   # -- identity token provider ------------------------------------------------
 
-  defp assertion(provider) do
-    case call(provider) do
+  defp assertion(provider, audience) do
+    case call(provider, audience) do
       {:ok, token} when is_binary(token) and token != "" ->
         {:ok, token}
 
@@ -99,8 +99,13 @@ defmodule WorkOS.WorkloadIdentity.Exchange do
     kind, _value -> provider_failed("the provider stopped with a #{kind}", kind)
   end
 
-  defp call(provider) when is_function(provider, 0), do: provider.()
-  defp call({module, function, args}), do: apply(module, function, args)
+  # A function that takes one argument gets the audience of the client, so it
+  # can request a token for that audience. A zero-arity function and a
+  # `{module, function, args}` tuple are called as they are written: the
+  # source of their token already has an audience.
+  defp call(provider, _audience) when is_function(provider, 0), do: provider.()
+  defp call(provider, audience) when is_function(provider, 1), do: provider.(audience)
+  defp call({module, function, args}, _audience), do: apply(module, function, args)
 
   defp provider_failed(description, reason),
     do: {:retry, WorkloadIdentityError.new("provider_failed", description, reason), nil}

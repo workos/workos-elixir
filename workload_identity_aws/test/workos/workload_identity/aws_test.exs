@@ -108,9 +108,9 @@ defmodule WorkOS.WorkloadIdentity.AWSTest do
   end
 
   test "WIF-AWS-01 calls STS GetWebIdentityToken with the audience and RS256 in the given region" do
-    provider = Provider.__provider__(@audience, "us-east-1", sts_stub(issued("aws-jwt")))
+    provider = Provider.__provider__("us-east-1", sts_stub(issued("aws-jwt")))
 
-    assert provider.() == {:ok, "aws-jwt"}
+    assert provider.(@audience) == {:ok, "aws-jwt"}
 
     assert_receive {:sts, "us-east-1", input}
     assert input == %{"Audience.member.1" => @audience, "SigningAlgorithm" => "RS256"}
@@ -120,7 +120,7 @@ defmodule WorkOS.WorkloadIdentity.AWSTest do
   test "WIF-AWS-01 the request goes to the regional STS endpoint, signed, with no duration" do
     sts = real_sts({:ok, %{status_code: 200, headers: [], body: @success_xml}})
 
-    assert Provider.__provider__(@audience, "us-east-1", sts).() == {:ok, "aws-jwt"}
+    assert Provider.__provider__("us-east-1", sts).(@audience) == {:ok, "aws-jwt"}
 
     assert_receive {:http, request}
     assert request.method == :post
@@ -142,10 +142,10 @@ defmodule WorkOS.WorkloadIdentity.AWSTest do
   end
 
   test "WIF-AWS-01 with no region available, building the provider is an error" do
-    assert_raise ArgumentError, ~r/AWS region/, fn -> Provider.aws_sts(@audience) end
+    assert_raise ArgumentError, ~r/AWS region/, fn -> Provider.aws_sts() end
 
     assert_raise ArgumentError, ~r/AWS region/, fn ->
-      Provider.__provider__(@audience, "", sts_stub(issued("aws-jwt")))
+      Provider.__provider__("", sts_stub(issued("aws-jwt")))
     end
 
     refute_receive {:sts, _region, _input}
@@ -154,29 +154,29 @@ defmodule WorkOS.WorkloadIdentity.AWSTest do
   test "WIF-AWS-01 the region falls back to AWS_REGION, then AWS_DEFAULT_REGION" do
     System.put_env("AWS_DEFAULT_REGION", "eu-west-1")
 
-    assert Provider.__provider__(@audience, nil, sts_stub(issued("aws-jwt"))).() ==
+    assert Provider.__provider__(nil, sts_stub(issued("aws-jwt"))).(@audience) ==
              {:ok, "aws-jwt"}
 
     assert_receive {:sts, "eu-west-1", _input}
 
     System.put_env("AWS_REGION", "ap-southeast-2")
 
-    assert Provider.__provider__(@audience, nil, sts_stub(issued("aws-jwt"))).() ==
+    assert Provider.__provider__(nil, sts_stub(issued("aws-jwt"))).(@audience) ==
              {:ok, "aws-jwt"}
 
     assert_receive {:sts, "ap-southeast-2", _input}
 
     # An explicit region wins over both.
-    assert Provider.__provider__(@audience, "us-west-2", sts_stub(issued("aws-jwt"))).() ==
+    assert Provider.__provider__("us-west-2", sts_stub(issued("aws-jwt"))).(@audience) ==
              {:ok, "aws-jwt"}
 
     assert_receive {:sts, "us-west-2", _input}
   end
 
   test "WIF-AWS-02 an STS error is a provider error that names the call and the AWS error code" do
-    provider = Provider.__provider__(@audience, "us-east-1", sts_stub(access_denied()))
+    provider = Provider.__provider__("us-east-1", sts_stub(access_denied()))
 
-    assert {:error, %Error{message: message}} = provider.()
+    assert {:error, %Error{message: message}} = provider.(@audience)
     assert message =~ "sts:GetWebIdentityToken"
     assert message =~ "AccessDenied"
     assert message =~ "403"
@@ -186,7 +186,7 @@ defmodule WorkOS.WorkloadIdentity.AWSTest do
     sts = real_sts({:ok, %{status_code: 403, headers: [], body: @access_denied_xml}})
 
     assert {:error, %Error{message: message}} =
-             Provider.__provider__(@audience, "us-east-1", sts).()
+             Provider.__provider__("us-east-1", sts).(@audience)
 
     assert message =~ "sts:GetWebIdentityToken"
     assert message =~ "AccessDenied"
@@ -196,7 +196,7 @@ defmodule WorkOS.WorkloadIdentity.AWSTest do
     sts = fn _region, _input -> raise "AccessDenied: SECRET-TOKEN-VALUE" end
 
     assert {:error, %Error{message: message} = error} =
-             Provider.__provider__(@audience, "us-east-1", sts).()
+             Provider.__provider__("us-east-1", sts).(@audience)
 
     assert message =~ "sts:GetWebIdentityToken"
     refute message =~ "SECRET-TOKEN-VALUE"
@@ -210,7 +210,7 @@ defmodule WorkOS.WorkloadIdentity.AWSTest do
     sts = sts_stub({:error, {:unexpected_response, %{status_code: 400, body: body}}})
 
     assert {:error, %Error{message: message} = error} =
-             Provider.__provider__(@audience, "us-east-1", sts).()
+             Provider.__provider__("us-east-1", sts).(@audience)
 
     assert message =~ "Throttling"
     refute inspect(error) =~ "SECRET-TOKEN-VALUE"
@@ -226,9 +226,9 @@ defmodule WorkOS.WorkloadIdentity.AWSTest do
 
     for {status, code} <- failures do
       server = TestServer.start([{status, [], error_xml(code)}])
-      provider = Provider.__provider__(@audience, "us-east-1", local_sts(server.url))
+      provider = Provider.__provider__("us-east-1", local_sts(server.url))
 
-      assert {:error, %Error{message: message}} = provider.()
+      assert {:error, %Error{message: message}} = provider.(@audience)
       assert message =~ "sts:GetWebIdentityToken failed: STS returned #{code} (HTTP #{status})"
 
       # A retry would have been sent before the provider returned.
@@ -247,7 +247,7 @@ defmodule WorkOS.WorkloadIdentity.AWSTest do
     sts = local_sts("http://127.0.0.1:#{port}", timeout_ms: 200)
 
     {microseconds, result} =
-      :timer.tc(fn -> Provider.__provider__(@audience, "us-east-1", sts).() end)
+      :timer.tc(fn -> Provider.__provider__("us-east-1", sts).(@audience) end)
 
     assert {:error, %Error{message: message}} = result
     assert message =~ "sts:GetWebIdentityToken failed: timeout"
@@ -267,22 +267,57 @@ defmodule WorkOS.WorkloadIdentity.AWSTest do
 
   test "a response with no token is an error" do
     for result <- [issued(""), {:ok, %{}, %{status_code: 200}}, {:ok, nil, %{status_code: 200}}] do
-      provider = Provider.__provider__(@audience, "us-east-1", sts_stub(result))
+      provider = Provider.__provider__("us-east-1", sts_stub(result))
 
-      assert {:error, %Error{message: message}} = provider.()
+      assert {:error, %Error{message: message}} = provider.(@audience)
       assert message =~ "sts:GetWebIdentityToken"
     end
   end
 
   test "with no AWS credentials the provider fails without a request" do
     # The test configuration gives the credential chain no providers.
-    assert {:error, %Error{message: message}} = Provider.aws_sts(@audience, "us-east-1").()
+    assert {:error, %Error{message: message}} = Provider.aws_sts(region: "us-east-1").(@audience)
     assert message =~ "sts:GetWebIdentityToken"
     assert message =~ "no AWS credentials"
   end
 
-  test "the audience is required" do
-    assert_raise FunctionClauseError, fn -> Provider.aws_sts("", "us-east-1") end
+  test "aws_sts/1 returns a provider that takes the audience" do
+    assert is_function(Provider.aws_sts(region: "us-east-1"), 1)
+  end
+
+  # The WorkOS SDK gives the audience on every call, so one provider can serve
+  # more than one client.
+  test "the audience of each call goes into the request of that call" do
+    provider = Provider.__provider__("us-east-1", sts_stub(issued("aws-jwt")))
+
+    assert provider.("urn:workos:client:client_a") == {:ok, "aws-jwt"}
+    assert provider.("urn:workos:client:client_b") == {:ok, "aws-jwt"}
+
+    assert_receive {:sts, "us-east-1", %{"Audience.member.1" => "urn:workos:client:client_a"}}
+    assert_receive {:sts, "us-east-1", %{"Audience.member.1" => "urn:workos:client:client_b"}}
+  end
+
+  test "an audience that is empty or is not a string is refused before any request" do
+    provider = Provider.__provider__("us-east-1", sts_stub(issued("aws-jwt")))
+
+    for audience <- ["", nil, :audience] do
+      assert_raise FunctionClauseError, fn -> provider.(audience) end
+    end
+
+    refute_receive {:sts, _region, _input}
+  end
+
+  # The only argument is a list of options. A string is refused when the
+  # provider is built, so an audience or a region that is passed by position
+  # does not become the region of the STS endpoint.
+  test "aws_sts/1 takes options only: a string or an unknown option is refused" do
+    # The compiler already warns about a string that is written in the call.
+    # Thus the values come from a list here.
+    Enum.each(["us-east-1", @audience], fn argument ->
+      assert_raise FunctionClauseError, fn -> Provider.aws_sts(argument) end
+    end)
+
+    assert_raise ArgumentError, ~r/audience/, fn -> Provider.aws_sts(audience: @audience) end
   end
 
   describe "the :httpc adapter" do

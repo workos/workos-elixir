@@ -9,14 +9,23 @@ defmodule WorkOS.WorkloadIdentity do
   for a short-lived WorkOS access token, caches the token, and refreshes it
   before it expires. See `WorkOS.WorkloadIdentity.Credentials` to set it up.
 
-  The exchange endpoint (`:token_url`) must be an `https` URL: the request
-  carries the identity token and the response carries the access token.
+  The exchange endpoint (`:token_url`) defaults to the WorkOS token endpoint,
+  `https://signin.workos.com/oauth2/token`. A URL that you set must be an
+  `https` URL: the request carries the identity token and the response
+  carries the access token.
 
   ## Identity token providers
 
-  A provider is a zero-arity function, or a `{module, function, args}` tuple,
-  that returns `{:ok, token}` or `{:error, reason}`. It is called again for
-  every exchange attempt, so it needs no cache and no retries of its own.
+  A provider is a function, or a `{module, function, args}` tuple, that
+  returns `{:ok, token}` or `{:error, reason}`. It is called again for every
+  exchange attempt, so it needs no cache and no retries of its own.
+
+  WorkOS accepts an identity token only when its audience is the audience of
+  the client, `urn:workos:client:<client_id>`. WorkOS sets that audience from
+  the client ID, and the credentials do the same. A function that takes one
+  argument gets the audience on every call, so it can request a token for
+  it. A zero-arity function and a `{module, function, args}` tuple are called
+  as they are written.
 
   The `reason` a provider returns ends up in the
   `WorkOS.WorkloadIdentityError`: as its `:reason`, and in its message when
@@ -27,21 +36,27 @@ defmodule WorkOS.WorkloadIdentity do
   token.
 
   This module has the two providers that read a token another process has
-  already written somewhere: `token_file/1` and `token_env/1`. Any function of
-  the same shape works as a custom provider:
+  already written somewhere: `token_file/1` and `token_env/1`. That process
+  must request the token for the audience of the client. Any function of one
+  of the two shapes works as a custom provider:
 
+      provider = fn audience -> MyApp.Vault.fetch_jwt(audience) end
       provider = fn -> MyApp.Vault.fetch_jwt() end
 
   Providers for GitHub Actions, Google Cloud and AWS are separate packages:
   `workos_workload_identity_github_actions`, `workos_workload_identity_gcp`
-  and `workos_workload_identity_aws`.
+  and `workos_workload_identity_aws`. Each takes the audience as its argument,
+  so you do not set it.
   """
 
   @typedoc """
-  Returns the workload's identity token.
+  Returns the workload's identity token. A function that takes one argument
+  gets the audience of the client, `urn:workos:client:<client_id>`.
   """
   @type identity_token_provider ::
-          (-> {:ok, String.t()} | {:error, term()}) | {module(), atom(), [term()]}
+          (-> {:ok, String.t()} | {:error, term()})
+          | (audience :: String.t() -> {:ok, String.t()} | {:error, term()})
+          | {module(), atom(), [term()]}
 
   @doc """
   Returns a provider that reads the token from a file: one that another

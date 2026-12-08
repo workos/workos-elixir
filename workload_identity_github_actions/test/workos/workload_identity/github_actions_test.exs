@@ -170,7 +170,7 @@ defmodule WorkOS.WorkloadIdentity.GitHubActionsTest do
   defp refused_by_tls(server) do
     configure(server, "SECRET-REQUEST-TOKEN")
 
-    assert {:error, %Error{} = error} = GitHubActions.github_actions(@audience).()
+    assert {:error, %Error{} = error} = GitHubActions.github_actions().(@audience)
     refute inspect(error) =~ "SECRET-REQUEST-TOKEN"
 
     ref = server.ref
@@ -182,7 +182,7 @@ defmodule WorkOS.WorkloadIdentity.GitHubActionsTest do
     server = TestServer.start([json(%{"value" => "gha-jwt"})])
     configure(server)
 
-    assert GitHubActions.github_actions(@audience).() == {:ok, "gha-jwt"}
+    assert GitHubActions.github_actions().(@audience) == {:ok, "gha-jwt"}
 
     ref = server.ref
     assert_receive {:request, ^ref, request}
@@ -194,19 +194,19 @@ defmodule WorkOS.WorkloadIdentity.GitHubActionsTest do
   end
 
   test "WIF-GHA-01 reads the environment on every call, not when the provider is built" do
-    provider = GitHubActions.github_actions(@audience)
+    provider = GitHubActions.github_actions()
 
     server = TestServer.start([json(%{"value" => "gha-jwt"})])
     configure(server)
 
-    assert provider.() == {:ok, "gha-jwt"}
+    assert provider.(@audience) == {:ok, "gha-jwt"}
   end
 
   test "WIF-GHA-01 percent-encodes an audience that has reserved characters" do
     server = TestServer.start([json(%{"value" => "gha-jwt"})])
     configure(server)
 
-    assert GitHubActions.github_actions("urn:workos:api/v1 test").() == {:ok, "gha-jwt"}
+    assert GitHubActions.github_actions().("urn:workos:api/v1 test") == {:ok, "gha-jwt"}
 
     ref = server.ref
     assert_receive {:request, ^ref, request}
@@ -217,7 +217,7 @@ defmodule WorkOS.WorkloadIdentity.GitHubActionsTest do
     server = TestServer.start([json(%{"value" => "gha-jwt"})])
     System.put_env(@token_env, "gha-request-token")
 
-    assert {:error, %Error{message: message}} = GitHubActions.github_actions(@audience).()
+    assert {:error, %Error{message: message}} = GitHubActions.github_actions().(@audience)
     assert message =~ "permissions: id-token: write"
 
     ref = server.ref
@@ -228,7 +228,7 @@ defmodule WorkOS.WorkloadIdentity.GitHubActionsTest do
     server = TestServer.start([json(%{"value" => "gha-jwt"})])
     System.put_env(@url_env, server.url <> "/token?api-version=2.0")
 
-    assert {:error, %Error{message: message}} = GitHubActions.github_actions(@audience).()
+    assert {:error, %Error{message: message}} = GitHubActions.github_actions().(@audience)
     assert message =~ "permissions: id-token: write"
 
     ref = server.ref
@@ -239,7 +239,7 @@ defmodule WorkOS.WorkloadIdentity.GitHubActionsTest do
     System.put_env(@url_env, "")
     System.put_env(@token_env, "")
 
-    assert {:error, %Error{message: message}} = GitHubActions.github_actions(@audience).()
+    assert {:error, %Error{message: message}} = GitHubActions.github_actions().(@audience)
     assert message =~ "permissions: id-token: write"
   end
 
@@ -247,7 +247,7 @@ defmodule WorkOS.WorkloadIdentity.GitHubActionsTest do
     server = TestServer.start([{404, [], "not found"}])
     configure(server, "SECRET-REQUEST-TOKEN")
 
-    assert {:error, %Error{message: message} = error} = GitHubActions.github_actions(@audience).()
+    assert {:error, %Error{message: message} = error} = GitHubActions.github_actions().(@audience)
     assert message =~ "404"
     refute message =~ "SECRET-REQUEST-TOKEN"
     refute inspect(error) =~ "SECRET-REQUEST-TOKEN"
@@ -258,7 +258,7 @@ defmodule WorkOS.WorkloadIdentity.GitHubActionsTest do
       server = TestServer.start([response])
       configure(server)
 
-      assert {:error, %Error{message: message}} = GitHubActions.github_actions(@audience).()
+      assert {:error, %Error{message: message}} = GitHubActions.github_actions().(@audience)
       assert message =~ "value"
     end
   end
@@ -268,7 +268,7 @@ defmodule WorkOS.WorkloadIdentity.GitHubActionsTest do
     server = TestServer.start([{302, [{"location", elsewhere.url <> "/token"}], ""}])
     configure(server)
 
-    assert {:error, %Error{message: message}} = GitHubActions.github_actions(@audience).()
+    assert {:error, %Error{message: message}} = GitHubActions.github_actions().(@audience)
     assert message =~ "302"
 
     ref = elsewhere.ref
@@ -281,7 +281,7 @@ defmodule WorkOS.WorkloadIdentity.GitHubActionsTest do
     System.put_env(@url_env, String.replace(server.url, ~r/:\d+$/, ":1") <> "/token")
     System.put_env(@token_env, "SECRET-REQUEST-TOKEN")
 
-    assert {:error, %Error{message: message} = error} = GitHubActions.github_actions(@audience).()
+    assert {:error, %Error{message: message} = error} = GitHubActions.github_actions().(@audience)
 
     assert message ==
              "The GitHub Actions OIDC token endpoint at 127.0.0.1:1 could not be reached: " <>
@@ -294,7 +294,7 @@ defmodule WorkOS.WorkloadIdentity.GitHubActionsTest do
     server = closing_server()
     configure(server)
 
-    assert {:error, %Error{message: message}} = GitHubActions.github_actions(@audience).()
+    assert {:error, %Error{message: message}} = GitHubActions.github_actions().(@audience)
 
     assert message ==
              endpoint(server) <>
@@ -305,7 +305,7 @@ defmodule WorkOS.WorkloadIdentity.GitHubActionsTest do
     System.put_env(@url_env, "not-a-url")
     System.put_env(@token_env, "gha-request-token")
 
-    assert {:error, %Error{message: message}} = GitHubActions.github_actions(@audience).()
+    assert {:error, %Error{message: message}} = GitHubActions.github_actions().(@audience)
 
     assert message ==
              "The GitHub Actions OIDC token endpoint could not be reached: the request failed."
@@ -315,7 +315,7 @@ defmodule WorkOS.WorkloadIdentity.GitHubActionsTest do
     System.put_env(@url_env, "http://user:SECRET-USERINFO@127.0.0.1:1/SECRET-PATH?k=SECRET-QUERY")
     System.put_env(@token_env, "gha-request-token")
 
-    assert {:error, %Error{message: message}} = GitHubActions.github_actions(@audience).()
+    assert {:error, %Error{message: message}} = GitHubActions.github_actions().(@audience)
 
     assert message ==
              "The GitHub Actions OIDC token endpoint at 127.0.0.1:1 could not be reached: " <>
@@ -332,7 +332,7 @@ defmodule WorkOS.WorkloadIdentity.GitHubActionsTest do
       server = tls_server(chain)
       configure(server)
 
-      assert GitHubActions.github_actions(@audience).() == {:ok, "gha-jwt"}
+      assert GitHubActions.github_actions().(@audience) == {:ok, "gha-jwt"}
 
       ref = server.ref
       assert_receive {:tls_request, ^ref, request}
@@ -452,7 +452,7 @@ defmodule WorkOS.WorkloadIdentity.GitHubActionsTest do
       configure(server, token)
 
       assert {:error, %Error{message: message} = error} =
-               GitHubActions.github_actions(@audience).()
+               GitHubActions.github_actions().(@audience)
 
       assert message ==
                "ACTIONS_ID_TOKEN_REQUEST_TOKEN contains a character that is not allowed in an " <>
@@ -471,14 +471,43 @@ defmodule WorkOS.WorkloadIdentity.GitHubActionsTest do
     server = TestServer.start([json(%{"value" => "gha-jwt"})])
     configure(server, token)
 
-    assert GitHubActions.github_actions(@audience).() == {:ok, "gha-jwt"}
+    assert GitHubActions.github_actions().(@audience) == {:ok, "gha-jwt"}
 
     ref = server.ref
     assert_receive {:request, ^ref, request}
     assert request.headers["authorization"] == "Bearer " <> token
   end
 
-  test "the audience is required" do
-    assert_raise FunctionClauseError, fn -> GitHubActions.github_actions("") end
+  test "github_actions/0 returns a provider that takes the audience" do
+    assert is_function(GitHubActions.github_actions(), 1)
+  end
+
+  # The WorkOS SDK gives the audience on every call, so one provider can serve
+  # more than one client.
+  test "the audience of each call goes into the request of that call" do
+    server = TestServer.start([json(%{"value" => "gha-jwt"})])
+    configure(server)
+    provider = GitHubActions.github_actions()
+
+    assert provider.("urn:workos:client:client_a") == {:ok, "gha-jwt"}
+    assert provider.("urn:workos:client:client_b") == {:ok, "gha-jwt"}
+
+    ref = server.ref
+    assert_receive {:request, ^ref, first}
+    assert_receive {:request, ^ref, second}
+    assert first.target =~ "audience=urn%3Aworkos%3Aclient%3Aclient_a"
+    assert second.target =~ "audience=urn%3Aworkos%3Aclient%3Aclient_b"
+  end
+
+  test "an audience that is empty or is not a string is refused before any request" do
+    server = TestServer.start([json(%{"value" => "gha-jwt"})])
+    configure(server)
+
+    for audience <- ["", nil, :audience] do
+      assert_raise FunctionClauseError, fn -> GitHubActions.github_actions().(audience) end
+    end
+
+    ref = server.ref
+    refute_receive {:request, ^ref, _request}
   end
 end
