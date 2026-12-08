@@ -12,7 +12,7 @@ defmodule WorkOS.WorkloadIdentity.GCP do
   It works wherever the metadata server is reachable: Compute Engine, GKE,
   Cloud Run, Cloud Functions and App Engine.
 
-      provider = WorkOS.WorkloadIdentity.GCP.gcp_metadata("https://api.workos.com")
+      provider = WorkOS.WorkloadIdentity.GCP.gcp_metadata("urn:workos:client:client_...")
 
       {:ok, credentials} =
         WorkOS.WorkloadIdentity.Credentials.start_link(
@@ -57,7 +57,8 @@ defmodule WorkOS.WorkloadIdentity.GCP do
   @doc """
   Returns an identity token provider for the given audience.
 
-  The audience is required. The conventional value is `https://api.workos.com`.
+  The audience is required. Pass the audience of the client,
+  `urn:workos:client:<client_id>`, which WorkOS sets from the client ID.
   """
   @spec gcp_metadata(String.t()) :: provider()
   def gcp_metadata(audience), do: __provider__(audience, @metadata_base_url)

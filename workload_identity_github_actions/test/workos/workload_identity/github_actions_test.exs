@@ -11,7 +11,7 @@ defmodule WorkOS.WorkloadIdentity.GitHubActionsTest do
 
   @url_env "ACTIONS_ID_TOKEN_REQUEST_URL"
   @token_env "ACTIONS_ID_TOKEN_REQUEST_TOKEN"
-  @audience "https://api.workos.com"
+  @audience "urn:workos:client:client_123"
 
   setup do
     previous = Map.new([@url_env, @token_env], &{&1, System.get_env(&1)})
@@ -187,7 +187,7 @@ defmodule WorkOS.WorkloadIdentity.GitHubActionsTest do
     ref = server.ref
     assert_receive {:request, ^ref, request}
     assert request.method == "GET"
-    assert request.target == "/token?api-version=2.0&audience=https%3A%2F%2Fapi.workos.com"
+    assert request.target == "/token?api-version=2.0&audience=urn%3Aworkos%3Aclient%3Aclient_123"
     assert request.headers["authorization"] == "Bearer gha-request-token"
     assert request.headers["accept"] == "application/json"
     refute_receive {:request, ^ref, _second}

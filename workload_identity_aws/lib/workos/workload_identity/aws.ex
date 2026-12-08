@@ -18,7 +18,7 @@ defmodule WorkOS.WorkloadIdentity.AWS do
   The account must have outbound identity federation enabled, and the caller's
   IAM policy must allow `sts:GetWebIdentityToken`.
 
-      provider = WorkOS.WorkloadIdentity.AWS.aws_sts("https://api.workos.com", "us-east-1")
+      provider = WorkOS.WorkloadIdentity.AWS.aws_sts("urn:workos:client:client_...", "us-east-1")
 
       {:ok, credentials} =
         WorkOS.WorkloadIdentity.Credentials.start_link(
@@ -59,7 +59,8 @@ defmodule WorkOS.WorkloadIdentity.AWS do
   @doc """
   Returns an identity token provider for the given audience.
 
-  The audience is required. The conventional value is `https://api.workos.com`.
+  The audience is required. Pass the audience of the client,
+  `urn:workos:client:<client_id>`, which WorkOS sets from the client ID.
 
   The region is optional when one can be resolved: from `AWS_REGION`, then
   `AWS_DEFAULT_REGION`, then the region the credential chain reports (for

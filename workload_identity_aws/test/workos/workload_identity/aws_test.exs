@@ -11,7 +11,7 @@ defmodule WorkOS.WorkloadIdentity.AWSTest do
   alias WorkOS.WorkloadIdentity.AWS.StubHTTPClient
   alias WorkOS.WorkloadIdentity.TestServer
 
-  @audience "https://api.workos.com"
+  @audience "urn:workos:client:client_123"
   @region_envs ["AWS_REGION", "AWS_DEFAULT_REGION"]
 
   @success_xml """

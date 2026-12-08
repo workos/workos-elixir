@@ -32,10 +32,10 @@ permissions:
     environment_id: "environment_...",
     token_url: "https://.../oauth2/token",
     identity_token_provider:
-      WorkOS.WorkloadIdentity.GitHubActions.github_actions("https://api.workos.com")
+      WorkOS.WorkloadIdentity.GitHubActions.github_actions("urn:workos:client:client_...")
   )
 
 client = WorkOS.Client.new(credentials: credentials)
 ```
 
-`github_actions/1` takes the audience and returns a zero-arity function. Each call reads `ACTIONS_ID_TOKEN_REQUEST_URL` and `ACTIONS_ID_TOKEN_REQUEST_TOKEN`, makes one GET with a 10-second timeout, follows no redirect, and returns `{:ok, token}` or `{:error, %WorkOS.WorkloadIdentity.GitHubActions.Error{}}`.
+`github_actions/1` takes the audience and returns a zero-arity function. The audience is the audience of the client, `urn:workos:client:<client_id>`, which WorkOS sets from the client ID. Each call reads `ACTIONS_ID_TOKEN_REQUEST_URL` and `ACTIONS_ID_TOKEN_REQUEST_TOKEN`, makes one GET with a 10-second timeout, follows no redirect, and returns `{:ok, token}` or `{:error, %WorkOS.WorkloadIdentity.GitHubActions.Error{}}`.

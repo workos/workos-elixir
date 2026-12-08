@@ -67,7 +67,7 @@ client = WorkOS.Client.new(credentials: credentials)
 
 A client built with `credentials:` has no API key, so use a client built with `api_key:` for the calls that send the key as the client secret: `WorkOS.SSO.get_profile_and_token/3`, the `WorkOS.UserManagement.authenticate_with_*` functions other than `authenticate_with_device_code/3`, and the helpers that call them (`WorkOS.AuthKit.pkce_code_exchange/3`, `WorkOS.SSO.PKCE.code_exchange/3`, `WorkOS.Session.refresh/2` and `WorkOS.Session.refresh_session/4`).
 
-`:token_url` must be an absolute `https` URL with a host. The request to it carries the workload's identity token and the response carries the access token, so anything else is refused when the credentials start: an `http://` URL, a URL with no scheme or no host, any other scheme. There is no exception for `localhost` or loopback addresses, and no option or environment variable turns the check off. `start_link/1` then returns `{:error, %WorkOS.WorkloadIdentityError{code: "invalid_configuration"}}` with the description `token_url must be an absolute https URL`.
+`:token_url` must be an absolute `https` URL with a host. The request to it carries the workload's identity token and the response carries the access token, so anything else is refused when the credentials start: an `http://` URL, a URL with no scheme or no host, any other scheme. There is no exception for `localhost` or loopback addresses, and no option or environment variable turns the check off. `start_link/1` then returns `{:error, %WorkOS.WorkloadIdentityError{code: "invalid_configuration"}}` with the description `token_url must be an absolute https URL`. A URL that carries a user name or a password is refused too, with the description `token_url must not contain a user name or password`.
 
 `:environment_id` is optional, and it is set only in code: the SDK reads no environment variable for it. The server binds a workload identity client to exactly one environment, so the `x-url-environment-id` header selects nothing, and the SDK sends it only when an environment ID is set. Setting it is a safety check: a value that names a different environment gets `403 environment_mismatch`.
 
@@ -98,16 +98,16 @@ end
 
 ```elixir
 # GitHub Actions. The workflow or job needs `permissions: id-token: write`.
-provider = WorkOS.WorkloadIdentity.GitHubActions.github_actions("https://api.workos.com")
+provider = WorkOS.WorkloadIdentity.GitHubActions.github_actions("urn:workos:client:client_...")
 
 # Google Cloud: Compute Engine, GKE, Cloud Run, Cloud Functions, App Engine.
-provider = WorkOS.WorkloadIdentity.GCP.gcp_metadata("https://api.workos.com")
+provider = WorkOS.WorkloadIdentity.GCP.gcp_metadata("urn:workos:client:client_...")
 
 # AWS: Lambda, EC2, ECS, EKS. The region is optional when AWS_REGION is set.
-provider = WorkOS.WorkloadIdentity.AWS.aws_sts("https://api.workos.com", "us-east-1")
+provider = WorkOS.WorkloadIdentity.AWS.aws_sts("urn:workos:client:client_...", "us-east-1")
 ```
 
-The argument is the audience the identity token is requested for.
+The argument is the audience the identity token is requested for. That is the audience of the client, `urn:workos:client:<client_id>`, which WorkOS sets from the client ID.
 
 No package is needed when the token is already in a file or an environment variable, or when you fetch it yourself. A provider is any zero-arity function (or `{module, function, args}` tuple) that returns `{:ok, token}` or `{:error, reason}`:
 
@@ -118,7 +118,7 @@ provider = WorkOS.WorkloadIdentity.token_env("MY_IDENTITY_TOKEN")
 provider = fn -> MyApp.Identity.fetch_token() end
 ```
 
-The server accepts an identity token for one exchange. `token_file/1` and `token_env/1` return whatever the file or variable holds, and the SDK exchanges again about every four minutes. If the file or variable still holds the same token at the next exchange, that exchange fails with `invalid_grant`. So use these two for a source that something rewrites before each exchange, or for a job shorter than four minutes. The platform providers (GitHub Actions, GCP, AWS) fetch a new token every time.
+The server accepts an identity token for one exchange. `token_file/1` and `token_env/1` return whatever the file or variable holds, without the whitespace around it, and the SDK exchanges again about every four minutes. If the file or variable still holds the same token at the next exchange, that exchange fails with `invalid_grant`. So use these two for a source that something rewrites before each exchange, or for a job shorter than four minutes. The platform providers (GitHub Actions, GCP, AWS) fetch a new token every time.
 
 When the exchange fails, API functions return `{:error, %WorkOS.WorkloadIdentityError{}}`. Its `:code` is the OAuth error code from the token endpoint (for example `"invalid_grant"`), and its `:hint` says what to check.
 

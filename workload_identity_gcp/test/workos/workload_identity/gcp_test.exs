@@ -7,7 +7,7 @@ defmodule WorkOS.WorkloadIdentity.GCPTest do
   alias WorkOS.WorkloadIdentity.GCP.Error
   alias WorkOS.WorkloadIdentity.TestServer
 
-  @audience "https://api.workos.com"
+  @audience "urn:workos:client:client_123"
   @identity_path "/computeMetadata/v1/instance/service-accounts/default/identity"
 
   # `GCP.__provider__/2` is `gcp_metadata/1` with the metadata base URL
@@ -24,7 +24,7 @@ defmodule WorkOS.WorkloadIdentity.GCPTest do
     assert request.method == "GET"
 
     assert request.target ==
-             @identity_path <> "?audience=https%3A%2F%2Fapi.workos.com&format=full"
+             @identity_path <> "?audience=urn%3Aworkos%3Aclient%3Aclient_123&format=full"
 
     assert request.headers["metadata-flavor"] == "Google"
     refute_receive {:request, ^ref, _second}

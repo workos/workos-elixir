@@ -10,7 +10,7 @@ defmodule WorkOS.WorkloadIdentity.GitHubActions do
 
   The workflow or job must grant `permissions: id-token: write`.
 
-      provider = WorkOS.WorkloadIdentity.GitHubActions.github_actions("https://api.workos.com")
+      provider = WorkOS.WorkloadIdentity.GitHubActions.github_actions("urn:workos:client:client_...")
 
       {:ok, credentials} =
         WorkOS.WorkloadIdentity.Credentials.start_link(
@@ -51,7 +51,8 @@ defmodule WorkOS.WorkloadIdentity.GitHubActions do
   @doc """
   Returns an identity token provider for the given audience.
 
-  The audience is required. The conventional value is `https://api.workos.com`.
+  The audience is required. Pass the audience of the client,
+  `urn:workos:client:<client_id>`, which WorkOS sets from the client ID.
   `ACTIONS_ID_TOKEN_REQUEST_URL` and `ACTIONS_ID_TOKEN_REQUEST_TOKEN` are read
   on every call of the provider, not when it is built. A request token with a
   space, a line break, any other control character or a character outside

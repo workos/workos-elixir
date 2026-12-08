@@ -26,10 +26,10 @@ end
     client_id: "client_...",
     environment_id: "environment_...",
     token_url: "https://.../oauth2/token",
-    identity_token_provider: WorkOS.WorkloadIdentity.GCP.gcp_metadata("https://api.workos.com")
+    identity_token_provider: WorkOS.WorkloadIdentity.GCP.gcp_metadata("urn:workos:client:client_...")
   )
 
 client = WorkOS.Client.new(credentials: credentials)
 ```
 
-`gcp_metadata/1` takes the audience and returns a zero-arity function. Each call makes one GET to the metadata server with a 10-second timeout, follows no redirect, and returns `{:ok, token}` or `{:error, %WorkOS.WorkloadIdentity.GCP.Error{}}`. The request never goes through a proxy, even when the application has given `:httpc` one: the metadata server exists only inside the workload's own VM or container, so a proxy cannot reach it.
+`gcp_metadata/1` takes the audience and returns a zero-arity function. The audience is the audience of the client, `urn:workos:client:<client_id>`, which WorkOS sets from the client ID. Each call makes one GET to the metadata server with a 10-second timeout, follows no redirect, and returns `{:ok, token}` or `{:error, %WorkOS.WorkloadIdentity.GCP.Error{}}`. The request never goes through a proxy, even when the application has given `:httpc` one: the metadata server exists only inside the workload's own VM or container, so a proxy cannot reach it.

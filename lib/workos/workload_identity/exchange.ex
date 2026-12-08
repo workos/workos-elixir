@@ -9,9 +9,13 @@ defmodule WorkOS.WorkloadIdentity.Exchange do
   # and backoff; the provider is called again and the form rebuilt for every
   # attempt. An OAuth error on any other status is final.
   #
-  # `run/1` never raises and never returns either token in an error. The
-  # caller (`WorkOS.WorkloadIdentity.Credentials`) bounds the whole run with
-  # its deadline.
+  # `run/2` never raises and never returns either token in an error.
+  #
+  # The caller (`WorkOS.WorkloadIdentity.Credentials`) gives the deadline of
+  # the whole run, as a time on `config.clock`. The run does not start a wait
+  # that ends at or after the deadline. It ends with the error it has, so a
+  # long `Retry-After` does not hide the answer of the token endpoint. The
+  # caller also stops a run that is still in progress at the deadline.
 
   alias WorkOS.WorkloadIdentityError
 
@@ -36,21 +40,24 @@ defmodule WorkOS.WorkloadIdentity.Exchange do
           {:ok, access_token :: String.t(), lifetime_ms :: pos_integer()}
           | {:error, WorkloadIdentityError.t()}
 
-  @spec run(map()) :: result()
-  def run(config) do
-    attempt(config, 0)
+  @spec run(map(), deadline_at :: integer()) :: result()
+  def run(config, deadline_at) do
+    attempt(config, deadline_at, 0)
   rescue
     exception -> {:error, unexpected(exception.__struct__)}
   catch
     kind, _value -> {:error, unexpected(kind)}
   end
 
-  defp attempt(config, retries) do
+  defp attempt(config, deadline_at, retries) do
     case exchange_once(config) do
       {:retry, error, retry_after_ms} ->
-        if retries < WorkOS.Client.default_max_retries() do
-          config.sleep.(retry_after_ms || WorkOS.Client.retry_delay(retries))
-          attempt(config, retries + 1)
+        delay = retry_after_ms || WorkOS.Client.retry_delay(retries)
+
+        if retries < WorkOS.Client.default_max_retries() and
+             delay < deadline_at - config.clock.() do
+          config.sleep.(delay)
+          attempt(config, deadline_at, retries + 1)
         else
           {:error, error}
         end
@@ -129,6 +136,7 @@ defmodule WorkOS.WorkloadIdentity.Exchange do
       |> Req.merge(config.req_options)
       |> Req.merge([url: config.token_url] ++ @fixed_options)
       |> Req.Request.delete_option(:follow_redirects)
+      |> put_attempt_timeouts(config.attempt_timeout_ms)
       |> Req.Request.append_request_steps(
         workos_no_authorization: &Req.Request.delete_header(&1, "authorization")
       )
@@ -144,6 +152,33 @@ defmodule WorkOS.WorkloadIdentity.Exchange do
            transport_description(exception, config.token_url),
            transport_reason(exception)
          ), nil}
+    end
+  end
+
+  # One attempt has `limit` milliseconds to connect and `limit` milliseconds
+  # for each wait on the response. Thus an attempt that stalls leaves time for
+  # a retry before the deadline. Without these two limits, an attempt can wait
+  # 30 seconds to connect, which is the whole deadline. A timeout that the
+  # caller set in the Req options stays as it is.
+  #
+  # The connect timeout is the same for every attempt. It is not cut to the
+  # time that is left. Req starts one connection pool for each different set
+  # of connect options, and does not stop it. Req refuses `:connect_options`
+  # together with `:finch`, so a caller that brings a Finch pool sets the
+  # connect timeout on that pool.
+  defp put_attempt_timeouts(request, limit) do
+    receive_timeout = Req.Request.get_option(request, :receive_timeout, limit)
+    request = Req.Request.merge_options(request, receive_timeout: receive_timeout)
+
+    if Req.Request.get_option(request, :finch) do
+      request
+    else
+      connect_options =
+        request
+        |> Req.Request.get_option(:connect_options, [])
+        |> Keyword.put_new(:timeout, limit)
+
+      Req.Request.merge_options(request, connect_options: connect_options)
     end
   end
 

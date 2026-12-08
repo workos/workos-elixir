@@ -686,12 +686,35 @@ defmodule WorkOS.WorkloadIdentityTest do
   test "WIF-14 a 5xx is retried even when its body has an OAuth error, then surfaces that code" do
     body = JSON.encode!(%{"error" => "temporarily_unavailable", "error_description" => "busy"})
     token_endpoint = mock({:status, 503, [{"retry-after", "0"}], body}, [])
-    client = token_endpoint |> start_credentials() |> client(api())
 
-    assert {:error, %WorkloadIdentityError{code: "temporarily_unavailable", description: "busy"}} =
+    client =
+      token_endpoint
+      |> start_credentials(identity_token_provider: counted_provider())
+      |> client(api())
+
+    assert {:error,
+            %WorkloadIdentityError{code: "temporarily_unavailable", description: "busy"} = error} =
              get(client)
 
+    # The server's 503 has a hint of its own, not the general one.
+    assert error.hint ==
+             "The token endpoint could not reach a service it depends on. The request itself " <>
+               "was not at fault, and each retry sent a new identity token. Try again later."
+
     assert length(requests(token_endpoint)) == WorkOS.Client.default_max_retries() + 1
+    assert provider_count() == WorkOS.Client.default_max_retries() + 1
+  end
+
+  # WorkOS sets the audience of a client from its client ID and refuses a
+  # token for https://api.workos.com, so the hint names the audience to use.
+  test "the invalid_grant hint names the audience of the client" do
+    token_endpoint = token_endpoint([{:oauth_error, "invalid_grant", "No trust rule matched."}])
+
+    assert {:error, %WorkloadIdentityError{code: "invalid_grant"} = error} =
+             token_endpoint |> start_credentials() |> client(api()) |> get()
+
+    assert error.hint =~ "`urn:workos:client:<client_id>`"
+    refute error.hint =~ "https://api.workos.com"
   end
 
   test "WIF-15 an OAuth error is not retried and surfaces as a typed error carrying the code" do
@@ -1108,14 +1131,228 @@ defmodule WorkOS.WorkloadIdentityTest do
     assert {:error, %WorkloadIdentityError{code: "exchange_failed"} = error} =
              token_endpoint
              |> start_credentials(
-               token_url:
-                 "https://user:SECRET-USERINFO@auth.wif.test:8443/oauth2/token?k=SECRET-QUERY"
+               token_url: "https://auth.wif.test:8443/oauth2/token?k=SECRET-QUERY"
              )
              |> client(api())
              |> get()
 
     assert error.description ==
              "the request to auth.wif.test:8443 failed: the connection was refused (econnrefused)"
+  end
+
+  # -- the deadline, and the limit of one attempt -----------------------------------
+
+  test "a Retry-After longer than the deadline is not waited for: the exchange ends with the server's error" do
+    test = self()
+    body = JSON.encode!(%{"error" => "slow_down", "error_description" => "Too many exchanges."})
+    token_endpoint = token_endpoint([{:status, 429, [{"retry-after", "120"}], body}])
+
+    credentials =
+      start_credentials(token_endpoint,
+        identity_token_provider: counted_provider(),
+        sleep: fn ms -> send(test, {:slept, ms}) end
+      )
+
+    # The error is the answer of the token endpoint, not the SDK's own
+    # "did not finish within its deadline".
+    assert {:error, %WorkloadIdentityError{} = error} = Credentials.resolve(credentials, 5_000)
+    assert error.code == "slow_down"
+    assert error.description == "Too many exchanges."
+
+    refute_received {:slept, _ms}
+    assert length(requests(token_endpoint)) == 1
+    assert provider_count() == 1
+
+    # The failure is not cached, and the process is not left with an exchange
+    # in flight: the next call exchanges again.
+    assert {:ok, snapshot} = Credentials.resolve(credentials, 5_000)
+    assert {"authorization", "Bearer access-1"} in snapshot.headers
+    assert length(requests(token_endpoint)) == 2
+  end
+
+  test "a wait is measured against the time that is left, not against the whole deadline" do
+    test = self()
+    {now, set_seconds} = clock()
+    body = JSON.encode!(%{"error" => "temporarily_unavailable", "error_description" => "busy"})
+    token_endpoint = mock({:status, 503, [{"retry-after", "20"}], body}, [])
+
+    # The sleeper moves the clock, so the time that is left goes down.
+    sleep = fn ms ->
+      send(test, {:slept, ms})
+      set_seconds.(div(now.() + ms, 1000))
+    end
+
+    credentials =
+      start_credentials(token_endpoint,
+        identity_token_provider: counted_provider(),
+        clock: now,
+        sleep: sleep
+      )
+
+    # The exchange has 30 seconds. The first wait of 20 seconds fits. The
+    # second does not, because 10 seconds are left.
+    assert {:error, %WorkloadIdentityError{code: "temporarily_unavailable", description: "busy"}} =
+             Credentials.resolve(credentials, 5_000)
+
+    assert_received {:slept, 20_000}
+    refute_received {:slept, _ms}
+    assert length(requests(token_endpoint)) == 2
+    assert provider_count() == 2
+  end
+
+  test "the SDK's own backoff does not run past the deadline either" do
+    test = self()
+    {now, _set_seconds} = clock()
+    token_endpoint = mock({:status, 503, [], ""}, [])
+
+    credentials =
+      start_credentials(token_endpoint,
+        clock: now,
+        sleep: fn ms -> send(test, {:slept, ms}) end,
+        deadline_ms: 1_500
+      )
+
+    # The first backoff is 1 to 1.5 seconds, which fits in 1.5 seconds. The
+    # second is 2 to 3 seconds, which does not.
+    assert {:error, %WorkloadIdentityError{code: "exchange_failed"}} =
+             Credentials.resolve(credentials, 5_000)
+
+    assert_received {:slept, first} when first in 1_000..1_499
+    refute_received {:slept, _ms}
+    assert length(requests(token_endpoint)) == 2
+  end
+
+  # A listener on a loopback port that accepts every connection and never
+  # answers, so the TLS handshake of the client stalls. It tells the test
+  # about each connection with `{:connected, ref}`.
+  defp silent_listener do
+    test = self()
+    ref = make_ref()
+
+    start_supervised!(
+      {Task,
+       fn ->
+         {:ok, listener} = :gen_tcp.listen(0, [:binary, active: false, ip: {127, 0, 0, 1}])
+         {:ok, port} = :inet.port(listener)
+         send(test, {:listening, ref, port})
+         hold_connections(listener, test, ref, [])
+       end},
+      id: ref
+    )
+
+    assert_receive {:listening, ^ref, port}, 5_000
+    %{ref: ref, token_url: "https://127.0.0.1:#{port}/oauth2/token"}
+  end
+
+  defp hold_connections(listener, test, ref, held) do
+    {:ok, socket} = :gen_tcp.accept(listener)
+    send(test, {:connected, ref})
+    hold_connections(listener, test, ref, [socket | held])
+  end
+
+  test "an attempt that stalls ends at its own limit, so the retries run before the deadline" do
+    # No plug: the request goes through Req's own adapter to a real socket.
+    %{ref: ref, token_url: token_url} = silent_listener()
+
+    {:ok, credentials} =
+      Credentials.start_link(
+        client_id: @client_id,
+        token_url: token_url,
+        identity_token_provider: counted_provider(),
+        sleep: fn _ms -> :ok end,
+        attempt_timeout_ms: 100,
+        deadline_ms: 20_000
+      )
+
+    assert {:error, %WorkloadIdentityError{code: "exchange_failed"} = error} =
+             Credentials.resolve(credentials, 20_000)
+
+    # Each attempt ended at its limit, and the next one started. Without the
+    # limit, the first attempt holds the exchange until the deadline.
+    assert error.description =~ "it timed out (timeout)"
+    assert error.reason == %Req.TransportError{reason: :timeout}
+
+    attempts = WorkOS.Client.default_max_retries() + 1
+    assert provider_count() == attempts
+    for _attempt <- 1..attempts, do: assert_received({:connected, ^ref})
+  end
+
+  test "a timeout in the Req options replaces the limit of one attempt" do
+    %{token_url: token_url} = silent_listener()
+
+    {:ok, credentials} =
+      Credentials.start_link(
+        client_id: @client_id,
+        token_url: token_url,
+        identity_token_provider: counted_provider(),
+        sleep: fn _ms -> :ok end,
+        req_options: [connect_options: [timeout: 100]],
+        deadline_ms: 20_000
+      )
+
+    # The limit of one attempt is still the default of 10 seconds here, and
+    # four attempts end well inside it.
+    assert {:error, %WorkloadIdentityError{code: "exchange_failed"} = error} =
+             Credentials.resolve(credentials, 5_000)
+
+    assert error.reason == %Req.TransportError{reason: :timeout}
+    assert provider_count() == WorkOS.Client.default_max_retries() + 1
+  end
+
+  test "a Finch pool the caller brings is used as it is: no connect options are set beside it" do
+    %{token_url: token_url} = silent_listener()
+    pool = :"wif_finch_#{System.unique_integer([:positive])}"
+
+    start_supervised!(
+      {Finch, name: pool, pools: %{default: [conn_opts: [transport_opts: [timeout: 100]]]}}
+    )
+
+    # Req 0.7 takes the name of the pool in a keyword list. Req 0.5 and 0.6
+    # take the name itself.
+    req_version = :req |> Application.spec(:vsn) |> to_string()
+    finch = if Version.match?(req_version, ">= 0.7.0"), do: [name: pool], else: pool
+
+    {:ok, credentials} =
+      Credentials.start_link(
+        client_id: @client_id,
+        token_url: token_url,
+        identity_token_provider: counted_provider(),
+        sleep: fn _ms -> :ok end,
+        req_options: [finch: finch],
+        deadline_ms: 20_000
+      )
+
+    # Req raises when a request has `:finch` and `:connect_options` together.
+    # The attempts end at the connect timeout of the pool.
+    assert {:error, %WorkloadIdentityError{code: "exchange_failed"} = error} =
+             Credentials.resolve(credentials, 5_000)
+
+    assert error.reason == %Req.TransportError{reason: :timeout}
+    assert provider_count() == WorkOS.Client.default_max_retries() + 1
+  end
+
+  test "stopping the credentials process stops an exchange in progress" do
+    token_endpoint = token_endpoint([{:hold, :issue}])
+    credentials = start_credentials(token_endpoint, identity_token_provider: counted_provider())
+
+    waiter = Task.async(fn -> Credentials.resolve(credentials, 5_000) end)
+
+    # The held response is being served by the exchange task itself.
+    assert_receive {:holding, exchange}, 5_000
+    wait_for_waiters(credentials, 1)
+    monitor = Process.monitor(exchange)
+
+    # A stop with the reason `:normal`, which a link does not pass on.
+    :ok = GenServer.stop(credentials)
+
+    assert_receive {:DOWN, ^monitor, :process, ^exchange, :killed}, 5_000
+
+    assert {:error, %WorkOS.TransportError{reason: :credentials_unavailable}} =
+             Task.await(waiter, 5_000)
+
+    # The exchange sent nothing more, and asked for no more identity tokens.
+    assert length(requests(token_endpoint)) == 1
+    assert provider_count() == 1
   end
 
   test "an exchange that fails with another Req error names the error's module and nothing from it" do
@@ -1255,6 +1492,38 @@ defmodule WorkOS.WorkloadIdentityTest do
 
       assert error.description == "token_url must be an absolute https URL"
       assert requests(token_endpoint) == []
+    end
+  end
+
+  # Req reads a user name and a password in a URL as Basic credentials. The
+  # exchange carries no credential but the assertion, so such a URL is refused
+  # when the credentials are started, an empty user name included.
+  for {token_url, what} <- [
+        {"https://alice@auth.wif.test/oauth2/token", "a user name"},
+        {"https://alice:hunter2@auth.wif.test/oauth2/token", "a user name and a password"},
+        {"https://:hunter2@auth.wif.test/oauth2/token", "an empty user name and a password"},
+        {"https://@auth.wif.test/oauth2/token", "an empty user name"}
+      ] do
+    test "the token URL must not carry #{what}" do
+      token_endpoint = token_endpoint()
+
+      options =
+        credentials_options(token_endpoint,
+          token_url: unquote(token_url),
+          identity_token_provider: counted_provider()
+        )
+
+      assert {:error, %WorkloadIdentityError{code: "invalid_configuration"} = error} =
+               Credentials.start_link(options)
+
+      assert error.description == "token_url must not contain a user name or password"
+      refute Exception.message(error) =~ "alice"
+      refute Exception.message(error) =~ "hunter2"
+      refute inspect(error) =~ "hunter2"
+
+      # Nothing was sent, and the identity token was not read.
+      assert requests(token_endpoint) == []
+      assert provider_count() == 0
     end
   end
 
@@ -1415,8 +1684,24 @@ defmodule WorkOS.WorkloadIdentityTest do
   @doc false
   def callback_provider(suffix), do: {:ok, "assertion-" <> suffix}
 
-  test "WIF-22 an unset or empty token_env variable is a provider error" do
-    for value <- [nil, ""] do
+  # A shell or a secret store can leave a newline at the end of the value.
+  # `token_env/1` trims it, as `token_file/1` does, so the exchange does not
+  # send it as `%0A`.
+  test "WIF-22 token_env trims the whitespace around the token" do
+    System.put_env("MY_JWT", "  assertion-env\n")
+    token_endpoint = token_endpoint()
+
+    assert {:ok, _} =
+             token_endpoint
+             |> start_credentials(identity_token_provider: WorkloadIdentity.token_env("MY_JWT"))
+             |> client(api())
+             |> get()
+
+    assert [%{form: %{"assertion" => "assertion-env"}}] = requests(token_endpoint)
+  end
+
+  test "WIF-22 an unset, empty or blank token_env variable is a provider error" do
+    for value <- [nil, "", " \n"] do
       if value, do: System.put_env("MY_JWT", value), else: System.delete_env("MY_JWT")
       token_endpoint = token_endpoint()
 

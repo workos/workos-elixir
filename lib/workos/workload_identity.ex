@@ -59,7 +59,9 @@ defmodule WorkOS.WorkloadIdentity do
   @doc """
   Returns a provider that reads the token from an environment variable.
 
-  The variable is read again on every call. An unset or empty variable is an
+  The variable is read again on every call. Surrounding whitespace is
+  trimmed, so a newline that a shell or a secret store put at the end of the
+  value does not reach the token endpoint. An unset or empty variable is an
   error.
 
       WorkOS.WorkloadIdentity.token_env("MY_IDENTITY_TOKEN")
@@ -77,10 +79,12 @@ defmodule WorkOS.WorkloadIdentity do
   defp file_token("", path), do: {:error, "identity token file #{path} is empty"}
   defp file_token(token, _path), do: {:ok, token}
 
+  # The value is trimmed as `read_file/1` trims the file. A newline at its end
+  # would go out as `%0A`, and the token endpoint would refuse the token.
   defp read_env(name) do
-    case System.get_env(name) do
-      token when is_binary(token) and token != "" -> {:ok, token}
-      _unset_or_empty -> {:error, "environment variable #{name} is not set or is empty"}
+    case String.trim(System.get_env(name, "")) do
+      "" -> {:error, "environment variable #{name} is not set or is empty"}
+      token -> {:ok, token}
     end
   end
 end

@@ -43,8 +43,9 @@ defmodule WorkOS.WorkloadIdentity.Credentials do
       identity token and the response carries the access token. Anything
       else is refused when the credentials are started: an `http://` URL
       (`localhost` and loopback addresses included), a URL with no scheme or
-      no host, any other scheme. Nothing turns the check off. There is no
-      built-in default, and no environment variable is read for it.
+      no host, any other scheme. A URL that carries a user name or a password
+      is refused too. Nothing turns the check off. There is no built-in
+      default, and no environment variable is read for it.
     * `:environment_id` — optional, and set only here: no environment
       variable is read for it. When set, it is sent as the
       `x-url-environment-id` header on every API request. When it is left
@@ -62,7 +63,8 @@ defmodule WorkOS.WorkloadIdentity.Credentials do
       (advanced; used by tests to inject `plug:`). The exchange is always
       sent to `:token_url`, never retries through Req, never follows a
       redirect and never sends an `Authorization` header, whatever is passed
-      here.
+      here. A `:receive_timeout`, or a `:timeout` in `:connect_options`,
+      replaces the 10-second limit of one attempt.
 
   `WORKOS_CLIENT_ID` is the only environment variable the credentials read.
   An explicit `:client_id` always wins over it, and the variable never turns
@@ -70,8 +72,9 @@ defmodule WorkOS.WorkloadIdentity.Credentials do
   starts. A missing required option, or a token URL that is not an absolute
   `https` URL, makes `start_link/1` return
   `{:error, %WorkOS.WorkloadIdentityError{code: "invalid_configuration"}}`.
-  Its `:description` says which: for example `token_url is required`, or
-  `token_url must be an absolute https URL`.
+  Its `:description` says which: for example `token_url is required`,
+  `token_url must be an absolute https URL`, or
+  `token_url must not contain a user name or password`.
 
   ## Behavior
 
@@ -83,6 +86,12 @@ defmodule WorkOS.WorkloadIdentity.Credentials do
       does not stop the exchange for the others.
     * The exchange has 30 seconds in total, including retries. A failed
       exchange is not cached; the next call starts a new one.
+    * One attempt has 10 seconds to connect and 10 seconds for each wait on
+      the response. Thus an attempt that stalls leaves time for a retry.
+    * A wait before a retry never runs past the 30 seconds. When the wait
+      does not fit in the time that is left (a long `Retry-After`, for
+      example), the exchange ends immediately with its error.
+    * When the process stops, an exchange in progress stops with it.
     * The token is held in memory only.
   """
 
@@ -97,6 +106,10 @@ defmodule WorkOS.WorkloadIdentity.Credentials do
   @environment_header "x-url-environment-id"
   @default_resource "https://api.workos.com"
   @exchange_deadline_ms 30_000
+
+  # The limit of one exchange attempt: to connect, and for each wait on the
+  # response. The same limit as the provider packages use.
+  @exchange_attempt_timeout_ms 10_000
 
   # A token is refreshed once less than min(60 s, lifetime / 5) remains.
   @refresh_threshold_ms 60_000
@@ -161,7 +174,8 @@ defmodule WorkOS.WorkloadIdentity.Credentials do
   # -- configuration ----------------------------------------------------------
 
   defp config(opts) do
-    # `:clock`, `:sleep` and `:deadline_ms` are test seams.
+    # `:clock`, `:sleep`, `:deadline_ms` and `:attempt_timeout_ms` are test
+    # seams.
     opts =
       Keyword.validate!(opts, [
         :client_id,
@@ -173,7 +187,8 @@ defmodule WorkOS.WorkloadIdentity.Credentials do
         req_options: [],
         clock: &monotonic_ms/0,
         sleep: &Process.sleep/1,
-        deadline_ms: @exchange_deadline_ms
+        deadline_ms: @exchange_deadline_ms,
+        attempt_timeout_ms: @exchange_attempt_timeout_ms
       ])
 
     with {:ok, client_id} <- required(opts, :client_id, @client_id_env),
@@ -192,7 +207,8 @@ defmodule WorkOS.WorkloadIdentity.Credentials do
          req_options: opts[:req_options],
          clock: opts[:clock],
          sleep: opts[:sleep],
-         deadline_ms: opts[:deadline_ms]
+         deadline_ms: opts[:deadline_ms],
+         attempt_timeout_ms: opts[:attempt_timeout_ms]
        }}
     end
   end
@@ -217,13 +233,23 @@ defmodule WorkOS.WorkloadIdentity.Credentials do
   # application config, no environment variable. `URI.new/1` also refuses
   # what is not a URL at all, such as one with a space in it.
   defp https_url(token_url) do
-    with {:ok, %URI{scheme: scheme, host: host}} when is_binary(scheme) <- URI.new(token_url),
+    with {:ok, %URI{scheme: scheme, host: host} = uri} when is_binary(scheme) <-
+           URI.new(token_url),
          true <- String.downcase(scheme) == "https" and is_binary(host) and host != "" do
-      {:ok, token_url}
+      no_userinfo(uri, token_url)
     else
       _not_https -> invalid_configuration("token_url must be an absolute https URL")
     end
   end
+
+  # Req reads a user name and a password in a URL as Basic credentials. The
+  # exchange sends no Authorization header: the assertion is the only
+  # credential. An empty user name (`https://@host`) is refused too. The
+  # description does not repeat the URL, so it cannot show the password.
+  defp no_userinfo(%URI{userinfo: nil}, token_url), do: {:ok, token_url}
+
+  defp no_userinfo(_uri, _token_url),
+    do: invalid_configuration("token_url must not contain a user name or password")
 
   defp provider(provider) when is_function(provider, 0), do: {:ok, provider}
 
@@ -318,6 +344,19 @@ defmodule WorkOS.WorkloadIdentity.Credentials do
   # that is already over.
   def handle_info(_message, state), do: {:noreply, state}
 
+  # The link stops the exchange task only when this process exits with a
+  # reason other than `:normal`, and `GenServer.stop/1` exits with `:normal`.
+  # Thus this callback stops the task, for every reason. A task that
+  # continued would send one more single-use identity token for each retry,
+  # and nothing would read the result.
+  @impl GenServer
+  def terminate(_reason, %{inflight: %{task: %Task{} = task}}) do
+    _ = Task.shutdown(task, :brutal_kill)
+    :ok
+  end
+
+  def terminate(_reason, _state), do: :ok
+
   # -- cache ------------------------------------------------------------------
 
   defp fresh?(%{token: nil}), do: false
@@ -347,8 +386,12 @@ defmodule WorkOS.WorkloadIdentity.Credentials do
 
   # -- shared exchange ----------------------------------------------------------
 
+  # The exchange gets its deadline as a time on the clock. Thus it can end by
+  # itself, with the error it has, before a wait that does not fit. The timer
+  # stays as the hard limit.
   defp join_or_start_exchange(%{inflight: nil, config: config} = state) do
-    task = Task.async(fn -> config |> Exchange.run() |> seal() end)
+    deadline_at = now(state) + config.deadline_ms
+    task = Task.async(fn -> config |> Exchange.run(deadline_at) |> seal() end)
     timer = Process.send_after(self(), {:exchange_deadline, task.ref}, config.deadline_ms)
     %{state | inflight: %{task: task, timer: timer, waiters: []}}
   end

@@ -36,9 +36,10 @@ defmodule WorkOS.WorkloadIdentityError do
   # codes, so change it here and nowhere else.
   @hints %{
     "invalid_grant" =>
-      "The identity token was not accepted. Check its issuer, audience and subject claims " <>
-        "against the trust rule, and that it has not expired. A token that was already " <>
-        "exchanged is also refused: each exchange needs a new identity token.",
+      "The identity token was not accepted. Check its issuer and subject claims against the " <>
+        "trust rule, that its audience is the audience of the client, " <>
+        "`urn:workos:client:<client_id>`, and that it has not expired. A token that was " <>
+        "already exchanged is also refused: each exchange needs a new identity token.",
     "invalid_target" =>
       "The resource is not one the token endpoint accepts. Leave the resource unset to use " <>
         "the default, https://api.workos.com.",
@@ -54,6 +55,9 @@ defmodule WorkOS.WorkloadIdentityError do
     "invalid_request" =>
       "The token request was malformed. Check that the token URL points at the " <>
         "`/oauth2/token` endpoint.",
+    "temporarily_unavailable" =>
+      "The token endpoint could not reach a service it depends on. The request itself was " <>
+        "not at fault, and each retry sent a new identity token. Try again later.",
     "exchange_failed" =>
       "The token endpoint could not be reached or kept failing. Check the token URL and try " <>
         "again.",
