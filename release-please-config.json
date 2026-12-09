@@ -1,5 +1,6 @@
 {
   "separate-pull-requests": true,
+  "bootstrap-sha": "88e4b51f0327f20d8d12f494bf5f3dc28de8157d",
   "packages": {
     ".": {
       "release-type": "elixir",
