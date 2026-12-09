@@ -19,7 +19,6 @@ defmodule WorkOS.ProfileConnectionType do
           | :clever_oidc
           | :cloudflare_saml
           | :cyber_ark_saml
-          | :discord_oauth
           | :duo_saml
           | :entra_id_oidc
           | :generic_oidc
@@ -75,7 +74,6 @@ defmodule WorkOS.ProfileConnectionType do
       :clever_oidc,
       :cloudflare_saml,
       :cyber_ark_saml,
-      :discord_oauth,
       :duo_saml,
       :entra_id_oidc,
       :generic_oidc,
@@ -130,7 +128,6 @@ defmodule WorkOS.ProfileConnectionType do
   def cast("CleverOIDC"), do: :clever_oidc
   def cast("CloudflareSAML"), do: :cloudflare_saml
   def cast("CyberArkSAML"), do: :cyber_ark_saml
-  def cast("DiscordOAuth"), do: :discord_oauth
   def cast("DuoSAML"), do: :duo_saml
   def cast("EntraIdOIDC"), do: :entra_id_oidc
   def cast("GenericOIDC"), do: :generic_oidc
@@ -185,7 +182,6 @@ defmodule WorkOS.ProfileConnectionType do
   def dump(:clever_oidc), do: "CleverOIDC"
   def dump(:cloudflare_saml), do: "CloudflareSAML"
   def dump(:cyber_ark_saml), do: "CyberArkSAML"
-  def dump(:discord_oauth), do: "DiscordOAuth"
   def dump(:duo_saml), do: "DuoSAML"
   def dump(:entra_id_oidc), do: "EntraIdOIDC"
   def dump(:generic_oidc), do: "GenericOIDC"

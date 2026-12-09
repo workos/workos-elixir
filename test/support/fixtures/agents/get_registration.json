@@ -8,6 +8,7 @@
   },
   "organization_id": "organization_id",
   "status": "unverified",
+  "revoked_at": "2024-01-01T00:00:00.000Z",
   "kind": "anonymous",
   "claim": {
     "id": "id",

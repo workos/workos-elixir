@@ -9,6 +9,7 @@ defmodule WorkOS.FlagUpdatedContextPreviousAttributeData do
     :name,
     :description,
     :tags,
+    :owner,
     :enabled,
     :default_value
   ]
@@ -17,6 +18,7 @@ defmodule WorkOS.FlagUpdatedContextPreviousAttributeData do
           name: String.t() | nil,
           description: String.t() | nil,
           tags: [String.t()] | nil,
+          owner: WorkOS.FlagUpdatedContextPreviousAttributeDataOwner.t() | nil,
           enabled: boolean() | nil,
           default_value: boolean() | nil
         }
@@ -28,6 +30,11 @@ defmodule WorkOS.FlagUpdatedContextPreviousAttributeData do
       name: map["name"],
       description: map["description"],
       tags: map["tags"],
+      owner:
+        WorkOS.Cast.nested(
+          map["owner"],
+          &WorkOS.FlagUpdatedContextPreviousAttributeDataOwner.from_map/1
+        ),
       enabled: map["enabled"],
       default_value: map["default_value"]
     }
@@ -40,6 +47,11 @@ defmodule WorkOS.FlagUpdatedContextPreviousAttributeData do
       "name" => struct.name,
       "description" => struct.description,
       "tags" => struct.tags,
+      "owner" =>
+        WorkOS.Cast.dump_struct(
+          struct.owner,
+          &WorkOS.FlagUpdatedContextPreviousAttributeDataOwner.to_map/1
+        ),
       "enabled" => struct.enabled,
       "default_value" => struct.default_value
     })

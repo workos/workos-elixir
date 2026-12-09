@@ -1,0 +1,56 @@
+{
+  "object": "list",
+  "data": [
+    {
+      "object": "data_provider",
+      "id": "id",
+      "name": "name",
+      "description": "description",
+      "slug": "slug",
+      "integration_type": "integration_type",
+      "credentials_type": "credentials_type",
+      "scopes": [
+        "scopes"
+      ],
+      "auth_methods": [
+        "oauth"
+      ],
+      "connection_owner": "user",
+      "ownership": "userland_user",
+      "created_at": "created_at",
+      "updated_at": "updated_at",
+      "integrationType": "integrationType",
+      "credentialsType": "credentialsType",
+      "createdAt": "createdAt",
+      "updatedAt": "updatedAt",
+      "connected_account": {
+        "object": "connected_account",
+        "id": "id",
+        "connection_role": "compatibility",
+        "account_identifier": "account_identifier",
+        "account_display_name": "account_display_name",
+        "user_id": "user_id",
+        "organization_id": "organization_id",
+        "scopes": [],
+        "auth_method": "oauth",
+        "api_key_last_4": "api_key_last_4",
+        "client_id": "client_id",
+        "client_secret_last_4": "client_secret_last_4",
+        "config": {},
+        "state": "connected",
+        "established_by_user_id": "established_by_user_id",
+        "state_reason": "establishing_member_membership_ended",
+        "created_at": "created_at",
+        "updated_at": "updated_at",
+        "warnings": [],
+        "userlandUserId": "userlandUserId",
+        "organizationId": "organizationId",
+        "createdAt": "createdAt",
+        "updatedAt": "updatedAt"
+      },
+      "connected_accounts": [
+        {}
+      ]
+    }
+  ]
+}

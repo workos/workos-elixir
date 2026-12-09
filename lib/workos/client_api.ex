@@ -2,13 +2,13 @@
 
 defmodule WorkOS.ClientApi do
   @moduledoc """
-  Operations for the ClientApi API.
+  Widgets API token management.
   """
 
   @doc """
-  Generate a Client API token
+  Generate a Widgets API token
 
-  Generate a short-lived, session-bound token for the Client GraphQL API, scoped to an organization and user.
+  Generate a short-lived, session-bound token for the Widgets API, scoped to an organization and user.
 
   ## Parameters
 

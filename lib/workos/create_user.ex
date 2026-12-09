@@ -18,7 +18,8 @@ defmodule WorkOS.CreateUser do
     :signals_id,
     :password,
     :password_hash,
-    :password_hash_type
+    :password_hash_type,
+    :password_salt_position
   ]
 
   @type t :: %__MODULE__{
@@ -34,7 +35,8 @@ defmodule WorkOS.CreateUser do
           signals_id: String.t() | nil,
           password: String.t() | nil,
           password_hash: String.t() | nil,
-          password_hash_type: WorkOS.CreateUserPasswordHashType.t() | nil
+          password_hash_type: WorkOS.CreateUserPasswordHashType.t() | nil,
+          password_salt_position: WorkOS.CreateUserPasswordSaltPosition.t() | nil
         }
 
   @doc false
@@ -54,7 +56,12 @@ defmodule WorkOS.CreateUser do
       password: map["password"],
       password_hash: map["password_hash"],
       password_hash_type:
-        WorkOS.Cast.enum(map["password_hash_type"], &WorkOS.CreateUserPasswordHashType.cast/1)
+        WorkOS.Cast.enum(map["password_hash_type"], &WorkOS.CreateUserPasswordHashType.cast/1),
+      password_salt_position:
+        WorkOS.Cast.enum(
+          map["password_salt_position"],
+          &WorkOS.CreateUserPasswordSaltPosition.cast/1
+        )
     }
   end
 
@@ -75,7 +82,12 @@ defmodule WorkOS.CreateUser do
       "password" => struct.password,
       "password_hash" => struct.password_hash,
       "password_hash_type" =>
-        WorkOS.Cast.enum(struct.password_hash_type, &WorkOS.CreateUserPasswordHashType.dump/1)
+        WorkOS.Cast.enum(struct.password_hash_type, &WorkOS.CreateUserPasswordHashType.dump/1),
+      "password_salt_position" =>
+        WorkOS.Cast.enum(
+          struct.password_salt_position,
+          &WorkOS.CreateUserPasswordSaltPosition.dump/1
+        )
     })
   end
 end

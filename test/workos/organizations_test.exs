@@ -145,6 +145,82 @@ defmodule WorkOS.OrganizationsTest do
     assert page |> WorkOS.Page.stream() |> Enum.to_list() == []
   end
 
+  test "list_it_contacts succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "GET"
+      assert conn.request_path == "/organizations/test_organization_id/it_contacts"
+      Req.Test.json(conn, WorkOS.TestFixtures.fixture("organizations/list_it_contacts"))
+    end)
+
+    assert {:ok, %WorkOS.ItContactList{object: "list"}} =
+             WorkOS.Organizations.list_it_contacts(client, "test_organization_id")
+  end
+
+  test "create_it_contact succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "POST"
+      assert conn.request_path == "/organizations/test_organization_id/it_contacts"
+      Req.Test.json(conn, WorkOS.TestFixtures.fixture("organizations/create_it_contact"))
+    end)
+
+    assert {:ok, %WorkOS.ItContact{object: "it_contact", id: "id"}} =
+             WorkOS.Organizations.create_it_contact(client, "test_organization_id")
+  end
+
+  test "delete_it_contact succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "DELETE"
+
+      assert conn.request_path ==
+               "/organizations/test_organization_id/it_contacts/test_contact_id"
+
+      Plug.Conn.send_resp(conn, 204, "")
+    end)
+
+    assert {:ok, _} =
+             WorkOS.Organizations.delete_it_contact(
+               client,
+               "test_organization_id",
+               "test_contact_id"
+             )
+  end
+
+  test "invite_it_contact succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "POST"
+
+      assert conn.request_path ==
+               "/organizations/test_organization_id/it_contacts/test_contact_id/invite"
+
+      Plug.Conn.send_resp(conn, 204, "")
+    end)
+
+    assert {:ok, _} =
+             WorkOS.Organizations.invite_it_contact(
+               client,
+               "test_organization_id",
+               "test_contact_id"
+             )
+  end
+
+  test "revoke_it_contact succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "POST"
+
+      assert conn.request_path ==
+               "/organizations/test_organization_id/it_contacts/test_contact_id/revoke"
+
+      Plug.Conn.send_resp(conn, 204, "")
+    end)
+
+    assert {:ok, _} =
+             WorkOS.Organizations.revoke_it_contact(
+               client,
+               "test_organization_id",
+               "test_contact_id"
+             )
+  end
+
   test "list_organizations encodes query parameters", %{client: client} do
     Req.Test.stub(WorkOS.Client, fn conn ->
       params = Plug.Conn.fetch_query_params(conn).query_params

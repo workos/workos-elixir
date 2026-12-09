@@ -2,7 +2,7 @@
 
 defmodule WorkOS.DataIntegrationCredential do
   @moduledoc """
-  The credentials configured for the Data Integration.
+  The integration-level OAuth app credentials. `null` for `api_key` and `client_credentials` integrations, which hold no integration-level credentials (secrets are installed per-tenant).
   """
 
   defstruct [

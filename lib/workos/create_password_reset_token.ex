@@ -6,18 +6,21 @@ defmodule WorkOS.CreatePasswordResetToken do
   """
 
   defstruct [
-    :email
+    :email,
+    :locale
   ]
 
   @type t :: %__MODULE__{
-          email: String.t()
+          email: String.t(),
+          locale: WorkOS.CreatePasswordResetTokenLocale.t() | nil
         }
 
   @doc false
   @spec from_map(map()) :: t()
   def from_map(map) when is_map(map) do
     %__MODULE__{
-      email: map["email"]
+      email: map["email"],
+      locale: WorkOS.Cast.enum(map["locale"], &WorkOS.CreatePasswordResetTokenLocale.cast/1)
     }
   end
 
@@ -25,7 +28,8 @@ defmodule WorkOS.CreatePasswordResetToken do
   @spec to_map(t()) :: map()
   def to_map(%__MODULE__{} = struct) do
     WorkOS.Cast.drop_nils(%{
-      "email" => struct.email
+      "email" => struct.email,
+      "locale" => WorkOS.Cast.enum(struct.locale, &WorkOS.CreatePasswordResetTokenLocale.dump/1)
     })
   end
 end

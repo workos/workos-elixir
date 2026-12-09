@@ -2,7 +2,7 @@
 
 defmodule WorkOS.SSO do
   @moduledoc """
-  Operations for the SSO API.
+  Single Sign-On endpoints.
   """
 
   @doc """
@@ -12,7 +12,7 @@ defmodule WorkOS.SSO do
 
   ## Parameters
 
-    * `params` — query parameters: `:before`, `:after_`, `:limit`, `:order`, `:connection_type`, `:domain`, `:organization_id`, `:search`
+    * `params` — query parameters: `:before`, `:after`, `:limit`, `:order`, `:connection_type`, `:domain`, `:organization_id`, `:search`, `:state`
     * `opts` — per-request options (see `WorkOS.Client.request/5`)
   """
   @spec list_connections(WorkOS.Client.t(), map(), keyword()) ::
@@ -22,13 +22,266 @@ defmodule WorkOS.SSO do
       fetch_next = fn cursor ->
         list_connections(
           client,
-          WorkOS.Page.next_params(params, "after", cursor),
+          Map.delete(WorkOS.Page.next_params(params, "after", cursor), "before"),
           opts
         )
       end
 
       {:ok, WorkOS.Page.from_map(body, "data", &WorkOS.Connection.from_map/1, fetch_next)}
     end
+  end
+
+  @doc """
+  Create a Connection
+
+  Creates a new connection for an organization. Provide `saml_options` or `oidc_options` to configure the identity provider. When `external_id` matches an existing connection in the organization, that connection is returned instead of creating a duplicate.
+
+  ## Parameters
+
+    * `params` — request body map
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec create_connection(WorkOS.Client.t(), map(), keyword()) ::
+          {:ok, WorkOS.Connection.t()} | {:error, WorkOS.Error.error()}
+  def create_connection(client, params \\ %{}, opts \\ []) do
+    with {:ok, body} <- WorkOS.Client.request(client, :post, "/connections", params, opts) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.Connection.from_map/1)}
+    end
+  end
+
+  @doc """
+  List IdP signing certificates
+
+  Lists every Identity Provider signing certificate on the connection, including expired ones, oldest first.
+
+  ## Parameters
+
+    * `connection_id` — Unique identifier for the Connection.
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec list_connection_saml_idp_signing_certs(WorkOS.Client.t(), String.t(), keyword()) ::
+          {:ok, WorkOS.SAMLIdpSigningCertificateList.t()} | {:error, WorkOS.Error.error()}
+  def list_connection_saml_idp_signing_certs(client, connection_id, opts \\ []) do
+    with {:ok, body} <-
+           WorkOS.Client.request(
+             client,
+             :get,
+             "/connections/#{URI.encode(connection_id, &URI.char_unreserved?/1)}/saml_idp_signing_certs",
+             %{},
+             opts
+           ) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.SAMLIdpSigningCertificateList.from_map/1)}
+    end
+  end
+
+  @doc """
+  Create an IdP signing certificate
+
+  Adds an Identity Provider signing certificate to the connection, so SAML responses signed with its key can be verified. Use this to import a new certificate ahead of an Identity Provider rotation — the existing certificates keep working until they are deleted or expire.
+
+  ## Parameters
+
+    * `connection_id` — Unique identifier for the Connection.
+    * `params` — request body map
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec create_connection_saml_idp_signing_cert(WorkOS.Client.t(), String.t(), map(), keyword()) ::
+          {:ok, WorkOS.SAMLIdpSigningCertificate.t()} | {:error, WorkOS.Error.error()}
+  def create_connection_saml_idp_signing_cert(client, connection_id, params \\ %{}, opts \\ []) do
+    with {:ok, body} <-
+           WorkOS.Client.request(
+             client,
+             :post,
+             "/connections/#{URI.encode(connection_id, &URI.char_unreserved?/1)}/saml_idp_signing_certs",
+             params,
+             opts
+           ) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.SAMLIdpSigningCertificate.from_map/1)}
+    end
+  end
+
+  @doc """
+  Delete an IdP signing certificate
+
+  Removes an Identity Provider signing certificate from the connection. The last remaining certificate cannot be deleted. A certificate still published in the Identity Provider metadata may be restored by a metadata refresh.
+
+  ## Parameters
+
+    * `connection_id` — Unique identifier for the Connection.
+    * `certificate_id` — Unique identifier for the Identity Provider signing certificate.
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec delete_connection_saml_idp_signing_cert(
+          WorkOS.Client.t(),
+          String.t(),
+          String.t(),
+          keyword()
+        ) ::
+          {:ok, term()} | {:error, WorkOS.Error.error()}
+  def delete_connection_saml_idp_signing_cert(client, connection_id, certificate_id, opts \\ []) do
+    WorkOS.Client.request(
+      client,
+      :delete,
+      "/connections/#{URI.encode(connection_id, &URI.char_unreserved?/1)}/saml_idp_signing_certs/#{URI.encode(certificate_id, &URI.char_unreserved?/1)}",
+      %{},
+      opts
+    )
+  end
+
+  @doc """
+  List SP encryption certificates
+
+  Lists the public certificates the Identity Provider can use to encrypt SAML responses sent to WorkOS, including expired ones, oldest first.
+
+  ## Parameters
+
+    * `connection_id` — Unique identifier for the Connection.
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec list_connection_saml_sp_encryption_certs(WorkOS.Client.t(), String.t(), keyword()) ::
+          {:ok, WorkOS.SAMLSpEncryptionCertificateList.t()} | {:error, WorkOS.Error.error()}
+  def list_connection_saml_sp_encryption_certs(client, connection_id, opts \\ []) do
+    with {:ok, body} <-
+           WorkOS.Client.request(
+             client,
+             :get,
+             "/connections/#{URI.encode(connection_id, &URI.char_unreserved?/1)}/saml_sp_encryption_certs",
+             %{},
+             opts
+           ) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.SAMLSpEncryptionCertificateList.from_map/1)}
+    end
+  end
+
+  @doc """
+  Create an SP encryption certificate
+
+  Generates a new encryption key pair for the connection and returns its public certificate. WorkOS holds the private key, so the request takes no body — to bring your own key pairs, provide `saml_options.sp_encryption_key_pairs` when creating the connection instead. Creating a certificate appends rather than replaces: every active private key is tried when decrypting, which lets a rotation overlap the old and new certificates.
+
+  ## Parameters
+
+    * `connection_id` — Unique identifier for the Connection.
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec create_connection_saml_sp_encryption_cert(WorkOS.Client.t(), String.t(), keyword()) ::
+          {:ok, WorkOS.SAMLSpEncryptionCertificate.t()} | {:error, WorkOS.Error.error()}
+  def create_connection_saml_sp_encryption_cert(client, connection_id, opts \\ []) do
+    with {:ok, body} <-
+           WorkOS.Client.request(
+             client,
+             :post,
+             "/connections/#{URI.encode(connection_id, &URI.char_unreserved?/1)}/saml_sp_encryption_certs",
+             %{},
+             opts
+           ) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.SAMLSpEncryptionCertificate.from_map/1)}
+    end
+  end
+
+  @doc """
+  Delete an SP encryption certificate
+
+  Removes an encryption key pair from the connection. SAML responses encrypted with its certificate can no longer be decrypted, so remove the certificate from the Identity Provider first when rotating.
+
+  ## Parameters
+
+    * `connection_id` — Unique identifier for the Connection.
+    * `certificate_id` — Unique identifier for the Service Provider encryption key pair. WorkOS holds the corresponding private key, which is never exposed.
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec delete_connection_saml_sp_encryption_cert(
+          WorkOS.Client.t(),
+          String.t(),
+          String.t(),
+          keyword()
+        ) ::
+          {:ok, term()} | {:error, WorkOS.Error.error()}
+  def delete_connection_saml_sp_encryption_cert(client, connection_id, certificate_id, opts \\ []) do
+    WorkOS.Client.request(
+      client,
+      :delete,
+      "/connections/#{URI.encode(connection_id, &URI.char_unreserved?/1)}/saml_sp_encryption_certs/#{URI.encode(certificate_id, &URI.char_unreserved?/1)}",
+      %{},
+      opts
+    )
+  end
+
+  @doc """
+  Get the SP signing certificate
+
+  Returns the public certificate the Identity Provider can use to verify the signature of SAML requests sent by WorkOS. Responds with `404` when the connection has no request signing key pair.
+
+  ## Parameters
+
+    * `connection_id` — Unique identifier for the Connection.
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec list_connection_saml_sp_signing_cert(WorkOS.Client.t(), String.t(), keyword()) ::
+          {:ok, WorkOS.SAMLSpSigningCertificate.t()} | {:error, WorkOS.Error.error()}
+  def list_connection_saml_sp_signing_cert(client, connection_id, opts \\ []) do
+    with {:ok, body} <-
+           WorkOS.Client.request(
+             client,
+             :get,
+             "/connections/#{URI.encode(connection_id, &URI.char_unreserved?/1)}/saml_sp_signing_cert",
+             %{},
+             opts
+           ) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.SAMLSpSigningCertificate.from_map/1)}
+    end
+  end
+
+  @doc """
+  Create an SP signing certificate
+
+  Generates a new request signing key pair for the connection and returns its public certificate. WorkOS holds the private key, so the request takes no body — to bring your own key pair, provide `saml_options.sp_signing_key_pair` when creating the connection instead. A connection signs with one key pair at a time: delete the existing certificate before creating its replacement.
+
+  ## Parameters
+
+    * `connection_id` — Unique identifier for the Connection.
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec create_connection_saml_sp_signing_cert(WorkOS.Client.t(), String.t(), keyword()) ::
+          {:ok, WorkOS.SAMLSpSigningCertificate.t()} | {:error, WorkOS.Error.error()}
+  def create_connection_saml_sp_signing_cert(client, connection_id, opts \\ []) do
+    with {:ok, body} <-
+           WorkOS.Client.request(
+             client,
+             :post,
+             "/connections/#{URI.encode(connection_id, &URI.char_unreserved?/1)}/saml_sp_signing_cert",
+             %{},
+             opts
+           ) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.SAMLSpSigningCertificate.from_map/1)}
+    end
+  end
+
+  @doc """
+  Delete the SP signing certificate
+
+  Removes the request signing key pair from the connection, after which SAML requests are sent unsigned. Delete the certificate before creating its replacement when rotating.
+
+  ## Parameters
+
+    * `connection_id` — Unique identifier for the Connection.
+    * `certificate_id` — Unique identifier for the Service Provider signing key pair. WorkOS holds the corresponding private key, which is never exposed.
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec delete_connection_saml_sp_signing_cert(
+          WorkOS.Client.t(),
+          String.t(),
+          String.t(),
+          keyword()
+        ) ::
+          {:ok, term()} | {:error, WorkOS.Error.error()}
+  def delete_connection_saml_sp_signing_cert(client, connection_id, certificate_id, opts \\ []) do
+    WorkOS.Client.request(
+      client,
+      :delete,
+      "/connections/#{URI.encode(connection_id, &URI.char_unreserved?/1)}/saml_sp_signing_cert/#{URI.encode(certificate_id, &URI.char_unreserved?/1)}",
+      %{},
+      opts
+    )
   end
 
   @doc """
@@ -50,6 +303,32 @@ defmodule WorkOS.SSO do
              :get,
              "/connections/#{URI.encode(id, &URI.char_unreserved?/1)}",
              %{},
+             opts
+           ) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.Connection.from_map/1)}
+    end
+  end
+
+  @doc """
+  Update a Connection
+
+  Updates an existing connection. Only the provided fields are changed; fields that accept `null` are reset to their default behavior.
+
+  ## Parameters
+
+    * `id` — Unique identifier for the Connection.
+    * `params` — request body map
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec update_connection(WorkOS.Client.t(), String.t(), map(), keyword()) ::
+          {:ok, WorkOS.Connection.t()} | {:error, WorkOS.Error.error()}
+  def update_connection(client, id, params \\ %{}, opts \\ []) do
+    with {:ok, body} <-
+           WorkOS.Client.request(
+             client,
+             :patch,
+             "/connections/#{URI.encode(id, &URI.char_unreserved?/1)}",
+             params,
              opts
            ) do
       {:ok, WorkOS.Cast.nested(body, &WorkOS.Connection.from_map/1)}
@@ -178,7 +457,7 @@ defmodule WorkOS.SSO do
       params
       |> WorkOS.Client.merge_defaults(%{"grant_type" => "authorization_code"})
       |> WorkOS.Client.put_inferred("client_id", client.client_id)
-      |> WorkOS.Client.put_inferred("client_secret", client.api_key)
+      |> WorkOS.Client.put_client_secret(client, "get_profile_and_token")
 
     with {:ok, body} <- WorkOS.Client.request(client, :post, "/sso/token", params, opts) do
       {:ok, WorkOS.Cast.nested(body, &WorkOS.SSOTokenResponse.from_map/1)}

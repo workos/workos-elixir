@@ -48,6 +48,126 @@ defmodule WorkOS.SSORoundTripTest do
     assert serialized |> WorkOS.Profile.from_map() |> WorkOS.Profile.to_map() == serialized
   end
 
+  test "SAMLIdpSigningCertificate round-trips between wire and struct" do
+    data = %{
+      "object" => "saml_idp_signing_certificate",
+      "id" => "id",
+      "value" => "value",
+      "not_before" => "2024-01-01T00:00:00.000Z",
+      "not_after" => "2024-01-01T00:00:00.000Z",
+      "created_at" => "2024-01-01T00:00:00.000Z"
+    }
+
+    serialized =
+      data
+      |> WorkOS.SAMLIdpSigningCertificate.from_map()
+      |> WorkOS.SAMLIdpSigningCertificate.to_map()
+
+    assert serialized == data
+
+    assert serialized
+           |> WorkOS.SAMLIdpSigningCertificate.from_map()
+           |> WorkOS.SAMLIdpSigningCertificate.to_map() == serialized
+  end
+
+  test "SAMLIdpSigningCertificateList round-trips between wire and struct" do
+    data = %{
+      "object" => "list",
+      "data" => [
+        %{
+          "object" => "saml_idp_signing_certificate",
+          "id" => "id",
+          "value" => "value",
+          "not_before" => "2024-01-01T00:00:00.000Z",
+          "not_after" => "2024-01-01T00:00:00.000Z",
+          "created_at" => "2024-01-01T00:00:00.000Z"
+        }
+      ]
+    }
+
+    serialized =
+      data
+      |> WorkOS.SAMLIdpSigningCertificateList.from_map()
+      |> WorkOS.SAMLIdpSigningCertificateList.to_map()
+
+    assert serialized == data
+
+    assert serialized
+           |> WorkOS.SAMLIdpSigningCertificateList.from_map()
+           |> WorkOS.SAMLIdpSigningCertificateList.to_map() == serialized
+  end
+
+  test "SAMLSpEncryptionCertificate round-trips between wire and struct" do
+    data = %{
+      "object" => "saml_sp_encryption_certificate",
+      "id" => "id",
+      "value" => "value",
+      "not_before" => "2024-01-01T00:00:00.000Z",
+      "not_after" => "2024-01-01T00:00:00.000Z",
+      "created_at" => "2024-01-01T00:00:00.000Z"
+    }
+
+    serialized =
+      data
+      |> WorkOS.SAMLSpEncryptionCertificate.from_map()
+      |> WorkOS.SAMLSpEncryptionCertificate.to_map()
+
+    assert serialized == data
+
+    assert serialized
+           |> WorkOS.SAMLSpEncryptionCertificate.from_map()
+           |> WorkOS.SAMLSpEncryptionCertificate.to_map() == serialized
+  end
+
+  test "SAMLSpEncryptionCertificateList round-trips between wire and struct" do
+    data = %{
+      "object" => "list",
+      "data" => [
+        %{
+          "object" => "saml_sp_encryption_certificate",
+          "id" => "id",
+          "value" => "value",
+          "not_before" => "2024-01-01T00:00:00.000Z",
+          "not_after" => "2024-01-01T00:00:00.000Z",
+          "created_at" => "2024-01-01T00:00:00.000Z"
+        }
+      ]
+    }
+
+    serialized =
+      data
+      |> WorkOS.SAMLSpEncryptionCertificateList.from_map()
+      |> WorkOS.SAMLSpEncryptionCertificateList.to_map()
+
+    assert serialized == data
+
+    assert serialized
+           |> WorkOS.SAMLSpEncryptionCertificateList.from_map()
+           |> WorkOS.SAMLSpEncryptionCertificateList.to_map() == serialized
+  end
+
+  test "SAMLSpSigningCertificate round-trips between wire and struct" do
+    data = %{
+      "object" => "saml_sp_signing_certificate",
+      "id" => "id",
+      "value" => "value",
+      "not_before" => "2024-01-01T00:00:00.000Z",
+      "not_after" => "2024-01-01T00:00:00.000Z",
+      "created_at" => "2024-01-01T00:00:00.000Z"
+    }
+
+    serialized =
+      data
+      |> WorkOS.SAMLSpSigningCertificate.from_map()
+      |> WorkOS.SAMLSpSigningCertificate.to_map()
+
+    assert serialized == data
+
+    assert serialized
+           |> WorkOS.SAMLSpSigningCertificate.from_map()
+           |> WorkOS.SAMLSpSigningCertificate.to_map() == serialized
+  end
+
   test "SSOAuthorizeUrlResponse round-trips between wire and struct" do
     data = %{"url" => "url"}
 

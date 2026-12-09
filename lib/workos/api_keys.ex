@@ -2,7 +2,7 @@
 
 defmodule WorkOS.ApiKeys do
   @moduledoc """
-  Operations for the ApiKeys API.
+  Manage API keys for environments.
   """
 
   @doc """
@@ -13,7 +13,7 @@ defmodule WorkOS.ApiKeys do
   ## Parameters
 
     * `organization_id` — Unique identifier of the Organization.
-    * `params` — query parameters: `:before`, `:after_`, `:limit`, `:order`
+    * `params` — query parameters: `:before`, `:after`, `:limit`, `:order`
     * `opts` — per-request options (see `WorkOS.Client.request/5`)
   """
   @spec list_organization_api_keys(WorkOS.Client.t(), String.t(), map(), keyword()) ::
@@ -31,7 +31,7 @@ defmodule WorkOS.ApiKeys do
         list_organization_api_keys(
           client,
           organization_id,
-          WorkOS.Page.next_params(params, "after", cursor),
+          Map.delete(WorkOS.Page.next_params(params, "after", cursor), "before"),
           opts
         )
       end

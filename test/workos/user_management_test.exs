@@ -258,8 +258,6 @@ defmodule WorkOS.UserManagementTest do
             }} =
              WorkOS.UserManagement.authenticate_with_radar_sms_challenge(client, %{
                code: "test_code",
-               verification_id: "test_verification_id",
-               phone_number: "test_phone_number",
                pending_authentication_token: "test_pending_authentication_token"
              })
   end
@@ -313,6 +311,60 @@ defmodule WorkOS.UserManagementTest do
     assert {:ok, _} = WorkOS.UserManagement.revoke_session(client)
   end
 
+  test "list_authkit_oauth_resources succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "GET"
+      assert conn.request_path == "/user_management/authkit_oauth_resources"
+
+      Req.Test.json(
+        conn,
+        WorkOS.TestFixtures.fixture("user_management/list_authkit_oauth_resources")
+      )
+    end)
+
+    assert {:ok,
+            %WorkOS.Page{
+              data: [%WorkOS.AuthkitOAuthResource{object: "authkit_oauth_resource", id: "id"} | _]
+            }} = WorkOS.UserManagement.list_authkit_oauth_resources(client)
+  end
+
+  test "list_authkit_oauth_resources handles an empty page", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      Req.Test.json(conn, %{"data" => [], "list_metadata" => %{"after" => nil}})
+    end)
+
+    assert {:ok, %WorkOS.Page{data: []} = page} =
+             WorkOS.UserManagement.list_authkit_oauth_resources(client)
+
+    refute WorkOS.Page.has_more?(page)
+    assert page |> WorkOS.Page.stream() |> Enum.to_list() == []
+  end
+
+  test "create_authkit_oauth_resource succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "POST"
+      assert conn.request_path == "/user_management/authkit_oauth_resources"
+
+      Req.Test.json(
+        conn,
+        WorkOS.TestFixtures.fixture("user_management/create_authkit_oauth_resource")
+      )
+    end)
+
+    assert {:ok, %WorkOS.AuthkitOAuthResource{object: "authkit_oauth_resource", id: "id"}} =
+             WorkOS.UserManagement.create_authkit_oauth_resource(client)
+  end
+
+  test "delete_authkit_oauth_resource succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "DELETE"
+      assert conn.request_path == "/user_management/authkit_oauth_resources/test_id"
+      Plug.Conn.send_resp(conn, 204, "")
+    end)
+
+    assert {:ok, _} = WorkOS.UserManagement.delete_authkit_oauth_resource(client, "test_id")
+  end
+
   test "list_cors_origins succeeds", %{client: client} do
     Req.Test.stub(WorkOS.Client, fn conn ->
       assert conn.method == "GET"
@@ -344,6 +396,16 @@ defmodule WorkOS.UserManagementTest do
 
     assert {:ok, %WorkOS.CORSOriginResponse{object: "cors_origin", id: "id"}} =
              WorkOS.UserManagement.create_cors_origin(client)
+  end
+
+  test "delete_cors_origin succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "DELETE"
+      assert conn.request_path == "/user_management/cors_origins/test_id"
+      Plug.Conn.send_resp(conn, 204, "")
+    end)
+
+    assert {:ok, _} = WorkOS.UserManagement.delete_cors_origin(client, "test_id")
   end
 
   test "get_email_verification succeeds", %{client: client} do
@@ -431,6 +493,17 @@ defmodule WorkOS.UserManagementTest do
 
     assert {:ok, %WorkOS.User{object: "user", id: "id"}} =
              WorkOS.UserManagement.get_user_by_external_id(client, "test_external_id")
+  end
+
+  test "get_identity succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "GET"
+      assert conn.request_path == "/user_management/users/identities/test_provider/test_idp_id"
+      Req.Test.json(conn, WorkOS.TestFixtures.fixture("user_management/get_identity"))
+    end)
+
+    assert {:ok, %WorkOS.User{object: "user", id: "id"}} =
+             WorkOS.UserManagement.get_identity(client, "test_provider", "test_idp_id")
   end
 
   test "get_user succeeds", %{client: client} do
@@ -653,6 +726,48 @@ defmodule WorkOS.UserManagementTest do
              WorkOS.UserManagement.update_jwt_template(client)
   end
 
+  test "list_logout_uris succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "GET"
+      assert conn.request_path == "/user_management/logout_uris"
+      Req.Test.json(conn, WorkOS.TestFixtures.fixture("user_management/list_logout_uris"))
+    end)
+
+    assert {:ok, %WorkOS.Page{data: [%WorkOS.LogoutUri{object: "logout_uri", id: "id"} | _]}} =
+             WorkOS.UserManagement.list_logout_uris(client)
+  end
+
+  test "list_logout_uris handles an empty page", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      Req.Test.json(conn, %{"data" => [], "list_metadata" => %{"after" => nil}})
+    end)
+
+    assert {:ok, %WorkOS.Page{data: []} = page} = WorkOS.UserManagement.list_logout_uris(client)
+    refute WorkOS.Page.has_more?(page)
+    assert page |> WorkOS.Page.stream() |> Enum.to_list() == []
+  end
+
+  test "create_logout_uris succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "POST"
+      assert conn.request_path == "/user_management/logout_uris"
+      Req.Test.json(conn, WorkOS.TestFixtures.fixture("user_management/create_logout_uris"))
+    end)
+
+    assert {:ok, %WorkOS.LogoutUri{object: "logout_uri", id: "id"}} =
+             WorkOS.UserManagement.create_logout_uris(client)
+  end
+
+  test "delete_logout_uris succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "DELETE"
+      assert conn.request_path == "/user_management/logout_uris/test_id"
+      Plug.Conn.send_resp(conn, 204, "")
+    end)
+
+    assert {:ok, _} = WorkOS.UserManagement.delete_logout_uris(client, "test_id")
+  end
+
   test "create_magic_auth succeeds", %{client: client} do
     Req.Test.stub(WorkOS.Client, fn conn ->
       assert conn.method == "POST"
@@ -706,6 +821,28 @@ defmodule WorkOS.UserManagementTest do
 
     assert {:ok, %WorkOS.RedirectUri{object: "redirect_uri", id: "id"}} =
              WorkOS.UserManagement.create_redirect_uri(client)
+  end
+
+  test "get_redirect_uris succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "GET"
+      assert conn.request_path == "/user_management/redirect_uris/test_id"
+      Req.Test.json(conn, WorkOS.TestFixtures.fixture("user_management/get_redirect_uris"))
+    end)
+
+    assert {:ok, %WorkOS.RedirectUri{object: "redirect_uri", id: "id"}} =
+             WorkOS.UserManagement.get_redirect_uris(client, "test_id")
+  end
+
+  test "update_redirect_uris succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "PATCH"
+      assert conn.request_path == "/user_management/redirect_uris/test_id"
+      Req.Test.json(conn, WorkOS.TestFixtures.fixture("user_management/update_redirect_uris"))
+    end)
+
+    assert {:ok, %WorkOS.RedirectUri{object: "redirect_uri", id: "id"}} =
+             WorkOS.UserManagement.update_redirect_uris(client, "test_id")
   end
 
   test "delete_redirect_uris succeeds", %{client: client} do
@@ -771,6 +908,102 @@ defmodule WorkOS.UserManagementTest do
              )
   end
 
+  test "delete_waitlist_entry succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "DELETE"
+      assert conn.request_path == "/user_management/waitlist_entries/test_id"
+      Plug.Conn.send_resp(conn, 204, "")
+    end)
+
+    assert {:ok, _} = WorkOS.UserManagement.delete_waitlist_entry(client, "test_id")
+  end
+
+  test "create_waitlist_entry_approve succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "POST"
+      assert conn.request_path == "/user_management/waitlist_entries/test_id/approve"
+
+      Req.Test.json(
+        conn,
+        WorkOS.TestFixtures.fixture("user_management/create_waitlist_entry_approve")
+      )
+    end)
+
+    assert {:ok, %WorkOS.WaitlistEntry{id: "id", email: "email"}} =
+             WorkOS.UserManagement.create_waitlist_entry_approve(client, "test_id")
+  end
+
+  test "create_waitlist_entry_deny succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "POST"
+      assert conn.request_path == "/user_management/waitlist_entries/test_id/deny"
+
+      Req.Test.json(
+        conn,
+        WorkOS.TestFixtures.fixture("user_management/create_waitlist_entry_deny")
+      )
+    end)
+
+    assert {:ok, %WorkOS.WaitlistEntry{id: "id", email: "email"}} =
+             WorkOS.UserManagement.create_waitlist_entry_deny(client, "test_id")
+  end
+
+  test "list_waitlists succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "GET"
+      assert conn.request_path == "/user_management/waitlists"
+      Req.Test.json(conn, WorkOS.TestFixtures.fixture("user_management/list_waitlists"))
+    end)
+
+    assert {:ok, %WorkOS.WaitlistListResponse{object: "list"}} =
+             WorkOS.UserManagement.list_waitlists(client)
+  end
+
+  test "get_waitlist succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "GET"
+      assert conn.request_path == "/user_management/waitlists/test_id"
+      Req.Test.json(conn, WorkOS.TestFixtures.fixture("user_management/get_waitlist"))
+    end)
+
+    assert {:ok, %WorkOS.Waitlist{object: "waitlist", id: "id"}} =
+             WorkOS.UserManagement.get_waitlist(client, "test_id")
+  end
+
+  test "list_waitlist_entries succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "GET"
+      assert conn.request_path == "/user_management/waitlists/test_id/entries"
+      Req.Test.json(conn, WorkOS.TestFixtures.fixture("user_management/list_waitlist_entries"))
+    end)
+
+    assert {:ok, %WorkOS.Page{data: [%WorkOS.WaitlistEntry{id: "id", email: "email"} | _]}} =
+             WorkOS.UserManagement.list_waitlist_entries(client, "test_id")
+  end
+
+  test "list_waitlist_entries handles an empty page", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      Req.Test.json(conn, %{"data" => [], "list_metadata" => %{"after" => nil}})
+    end)
+
+    assert {:ok, %WorkOS.Page{data: []} = page} =
+             WorkOS.UserManagement.list_waitlist_entries(client, "test_id")
+
+    refute WorkOS.Page.has_more?(page)
+    assert page |> WorkOS.Page.stream() |> Enum.to_list() == []
+  end
+
+  test "create_waitlist_entry succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "POST"
+      assert conn.request_path == "/user_management/waitlists/test_id/entries"
+      Req.Test.json(conn, WorkOS.TestFixtures.fixture("user_management/create_waitlist_entry"))
+    end)
+
+    assert {:ok, %WorkOS.WaitlistEntry{id: "id", email: "email"}} =
+             WorkOS.UserManagement.create_waitlist_entry(client, "test_id")
+  end
+
   test "list_user_api_keys succeeds", %{client: client} do
     Req.Test.stub(WorkOS.Client, fn conn ->
       assert conn.method == "GET"
@@ -822,7 +1055,7 @@ defmodule WorkOS.UserManagementTest do
     assert url =~ "/user_management/sessions/logout"
   end
 
-  test "list_cors_origins encodes query parameters", %{client: client} do
+  test "list_authkit_oauth_resources encodes query parameters", %{client: client} do
     Req.Test.stub(WorkOS.Client, fn conn ->
       params = Plug.Conn.fetch_query_params(conn).query_params
       assert params["before"] == "hello world&x"
@@ -830,7 +1063,8 @@ defmodule WorkOS.UserManagementTest do
       Req.Test.json(conn, %{"data" => [], "list_metadata" => %{"after" => nil}})
     end)
 
-    assert {:ok, _} = WorkOS.UserManagement.list_cors_origins(client, %{before: "hello world&x"})
+    assert {:ok, _} =
+             WorkOS.UserManagement.list_authkit_oauth_resources(client, %{before: "hello world&x"})
   end
 
   test "get_jwks honors per-request options", %{client: client} do

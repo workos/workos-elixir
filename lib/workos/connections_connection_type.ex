@@ -17,7 +17,6 @@ defmodule WorkOS.ConnectionsConnectionType do
           | :class_link_saml
           | :clever_oidc
           | :cyber_ark_saml
-          | :discord_oauth
           | :duo_saml
           | :entra_id_oidc
           | :generic_oidc
@@ -70,7 +69,6 @@ defmodule WorkOS.ConnectionsConnectionType do
       :class_link_saml,
       :clever_oidc,
       :cyber_ark_saml,
-      :discord_oauth,
       :duo_saml,
       :entra_id_oidc,
       :generic_oidc,
@@ -122,7 +120,6 @@ defmodule WorkOS.ConnectionsConnectionType do
   def cast("ClassLinkSAML"), do: :class_link_saml
   def cast("CleverOIDC"), do: :clever_oidc
   def cast("CyberArkSAML"), do: :cyber_ark_saml
-  def cast("DiscordOAuth"), do: :discord_oauth
   def cast("DuoSAML"), do: :duo_saml
   def cast("EntraIdOIDC"), do: :entra_id_oidc
   def cast("GenericOIDC"), do: :generic_oidc
@@ -174,7 +171,6 @@ defmodule WorkOS.ConnectionsConnectionType do
   def dump(:class_link_saml), do: "ClassLinkSAML"
   def dump(:clever_oidc), do: "CleverOIDC"
   def dump(:cyber_ark_saml), do: "CyberArkSAML"
-  def dump(:discord_oauth), do: "DiscordOAuth"
   def dump(:duo_saml), do: "DuoSAML"
   def dump(:entra_id_oidc), do: "EntraIdOIDC"
   def dump(:generic_oidc), do: "GenericOIDC"

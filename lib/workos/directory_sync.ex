@@ -2,7 +2,7 @@
 
 defmodule WorkOS.DirectorySync do
   @moduledoc """
-  Operations for the DirectorySync API.
+  Manage directories.
   """
 
   @doc """
@@ -12,7 +12,7 @@ defmodule WorkOS.DirectorySync do
 
   ## Parameters
 
-    * `params` — query parameters: `:before`, `:after_`, `:limit`, `:order`, `:organization_id`, `:search`, `:domain` (deprecated)
+    * `params` — query parameters: `:before`, `:after`, `:limit`, `:order`, `:organization_id`, `:search`, `:domain` (deprecated)
     * `opts` — per-request options (see `WorkOS.Client.request/5`)
   """
   @spec list_directories(WorkOS.Client.t(), map(), keyword()) ::
@@ -22,7 +22,7 @@ defmodule WorkOS.DirectorySync do
       fetch_next = fn cursor ->
         list_directories(
           client,
-          WorkOS.Page.next_params(params, "after", cursor),
+          Map.delete(WorkOS.Page.next_params(params, "after", cursor), "before"),
           opts
         )
       end
@@ -79,15 +79,163 @@ defmodule WorkOS.DirectorySync do
   end
 
   @doc """
-  List Directory Groups
+  Sync a Directory
 
-  Get a list of all of existing directory groups matching the criteria specified.
+  Request an asynchronous sync from the directory provider. Currently supports Google Workspace directories in linked or validating state. Manual requests share a five-minute per-directory cooldown across the API, Dashboard, Admin Portal, and MCP. Acceptance means the request was queued, not that the sync has started or completed. A running sync prevents another request from being queued.
 
   ## Parameters
 
-    * `params` — query parameters: `:before`, `:after_`, `:limit`, `:order`, `:directory`, `:user`
+    * `id` — Unique identifier for the Directory.
     * `opts` — per-request options (see `WorkOS.Client.request/5`)
   """
+  @spec create_directory_sync(WorkOS.Client.t(), String.t(), keyword()) ::
+          {:ok, WorkOS.DirectorySyncResponse.t()} | {:error, WorkOS.Error.error()}
+  def create_directory_sync(client, id, opts \\ []) do
+    with {:ok, body} <-
+           WorkOS.Client.request(
+             client,
+             :post,
+             "/directories/#{URI.encode(id, &URI.char_unreserved?/1)}/sync",
+             %{},
+             opts
+           ) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.DirectorySyncResponse.from_map/1)}
+    end
+  end
+
+  @doc """
+  List Groups for a Directory
+
+  Get a list of the Directory Groups in a Directory, optionally filtered to the groups a Directory User belongs to.
+
+  ## Parameters
+
+    * `directory_id` — Unique identifier of the Directory.
+    * `params` — query parameters: `:before`, `:after`, `:limit`, `:order`, `:user`
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec list_groups_for_directory(WorkOS.Client.t(), String.t(), map(), keyword()) ::
+          {:ok, WorkOS.Page.t(WorkOS.DirectoryGroup.t())} | {:error, WorkOS.Error.error()}
+  def list_groups_for_directory(client, directory_id, params \\ %{}, opts \\ []) do
+    with {:ok, body} <-
+           WorkOS.Client.request(
+             client,
+             :get,
+             "/directories/#{URI.encode(directory_id, &URI.char_unreserved?/1)}/groups",
+             params,
+             opts
+           ) do
+      fetch_next = fn cursor ->
+        list_groups_for_directory(
+          client,
+          directory_id,
+          Map.delete(WorkOS.Page.next_params(params, "after", cursor), "before"),
+          opts
+        )
+      end
+
+      {:ok, WorkOS.Page.from_map(body, "data", &WorkOS.DirectoryGroup.from_map/1, fetch_next)}
+    end
+  end
+
+  @doc """
+  Get a Group for a Directory
+
+  Get the details of a Directory Group in a Directory.
+
+  ## Parameters
+
+    * `directory_id` — Unique identifier of the Directory.
+    * `group_id` — Unique identifier for the Directory Group.
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec get_group_for_directory(WorkOS.Client.t(), String.t(), String.t(), keyword()) ::
+          {:ok, WorkOS.DirectoryGroup.t()} | {:error, WorkOS.Error.error()}
+  def get_group_for_directory(client, directory_id, group_id, opts \\ []) do
+    with {:ok, body} <-
+           WorkOS.Client.request(
+             client,
+             :get,
+             "/directories/#{URI.encode(directory_id, &URI.char_unreserved?/1)}/groups/#{URI.encode(group_id, &URI.char_unreserved?/1)}",
+             %{},
+             opts
+           ) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.DirectoryGroup.from_map/1)}
+    end
+  end
+
+  @doc """
+  List Users for a Directory
+
+  Get a list of the Directory Users in a Directory, optionally filtered to the members of a Directory Group.
+
+  ## Parameters
+
+    * `directory_id` — Unique identifier of the Directory.
+    * `params` — query parameters: `:before`, `:after`, `:limit`, `:order`, `:group`, `:idp_id`, `:email`
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec list_users_for_directory(WorkOS.Client.t(), String.t(), map(), keyword()) ::
+          {:ok, WorkOS.Page.t(WorkOS.DirectoryUser.t())} | {:error, WorkOS.Error.error()}
+  def list_users_for_directory(client, directory_id, params \\ %{}, opts \\ []) do
+    with {:ok, body} <-
+           WorkOS.Client.request(
+             client,
+             :get,
+             "/directories/#{URI.encode(directory_id, &URI.char_unreserved?/1)}/users",
+             params,
+             opts
+           ) do
+      fetch_next = fn cursor ->
+        list_users_for_directory(
+          client,
+          directory_id,
+          Map.delete(WorkOS.Page.next_params(params, "after", cursor), "before"),
+          opts
+        )
+      end
+
+      {:ok, WorkOS.Page.from_map(body, "data", &WorkOS.DirectoryUser.from_map/1, fetch_next)}
+    end
+  end
+
+  @doc """
+  Get a User for a Directory
+
+  Get the details of a Directory User in a Directory.
+
+  ## Parameters
+
+    * `directory_id` — Unique identifier of the Directory.
+    * `user_id` — Unique identifier for the Directory User.
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec get_user_for_directory(WorkOS.Client.t(), String.t(), String.t(), keyword()) ::
+          {:ok, WorkOS.DirectoryUser.t()} | {:error, WorkOS.Error.error()}
+  def get_user_for_directory(client, directory_id, user_id, opts \\ []) do
+    with {:ok, body} <-
+           WorkOS.Client.request(
+             client,
+             :get,
+             "/directories/#{URI.encode(directory_id, &URI.char_unreserved?/1)}/users/#{URI.encode(user_id, &URI.char_unreserved?/1)}",
+             %{},
+             opts
+           ) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.DirectoryUser.from_map/1)}
+    end
+  end
+
+  @doc """
+  List Directory Groups
+
+  Get a list of all of existing directory groups matching the criteria specified. Deprecated: use `GET /directories/{directoryId}/groups` instead.
+
+  ## Parameters
+
+    * `params` — query parameters: `:before`, `:after`, `:limit`, `:order`, `:directory`, `:user`
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @deprecated "This operation is deprecated."
   @spec list_groups(WorkOS.Client.t(), map(), keyword()) ::
           {:ok, WorkOS.Page.t(WorkOS.DirectoryGroup.t())} | {:error, WorkOS.Error.error()}
   def list_groups(client, params \\ %{}, opts \\ []) do
@@ -95,7 +243,7 @@ defmodule WorkOS.DirectorySync do
       fetch_next = fn cursor ->
         list_groups(
           client,
-          WorkOS.Page.next_params(params, "after", cursor),
+          Map.delete(WorkOS.Page.next_params(params, "after", cursor), "before"),
           opts
         )
       end
@@ -107,13 +255,14 @@ defmodule WorkOS.DirectorySync do
   @doc """
   Get a Directory Group
 
-  Get the details of an existing Directory Group.
+  Get the details of an existing Directory Group. Deprecated: use `GET /directories/{directoryId}/groups/{groupId}` instead.
 
   ## Parameters
 
     * `id` — Unique identifier for the Directory Group.
     * `opts` — per-request options (see `WorkOS.Client.request/5`)
   """
+  @deprecated "This operation is deprecated."
   @spec get_group(WorkOS.Client.t(), String.t(), keyword()) ::
           {:ok, WorkOS.DirectoryGroup.t()} | {:error, WorkOS.Error.error()}
   def get_group(client, id, opts \\ []) do
@@ -132,13 +281,14 @@ defmodule WorkOS.DirectorySync do
   @doc """
   List Directory Users
 
-  Get a list of all of existing Directory Users matching the criteria specified.
+  Get a list of all of existing Directory Users matching the criteria specified. Deprecated: use `GET /directories/{directoryId}/users` instead.
 
   ## Parameters
 
-    * `params` — query parameters: `:before`, `:after_`, `:limit`, `:order`, `:directory`, `:group`, `:idp_id`, `:email`
+    * `params` — query parameters: `:before`, `:after`, `:limit`, `:order`, `:directory`, `:group`, `:idp_id`, `:email`
     * `opts` — per-request options (see `WorkOS.Client.request/5`)
   """
+  @deprecated "This operation is deprecated."
   @spec list_users(WorkOS.Client.t(), map(), keyword()) ::
           {:ok, WorkOS.Page.t(WorkOS.DirectoryUserWithGroups.t())}
           | {:error, WorkOS.Error.error()}
@@ -147,7 +297,7 @@ defmodule WorkOS.DirectorySync do
       fetch_next = fn cursor ->
         list_users(
           client,
-          WorkOS.Page.next_params(params, "after", cursor),
+          Map.delete(WorkOS.Page.next_params(params, "after", cursor), "before"),
           opts
         )
       end
@@ -160,13 +310,14 @@ defmodule WorkOS.DirectorySync do
   @doc """
   Get a Directory User
 
-  Get the details of an existing Directory User.
+  Get the details of an existing Directory User. Deprecated: use `GET /directories/{directoryId}/users/{userId}` instead.
 
   ## Parameters
 
     * `id` — Unique identifier for the Directory User.
     * `opts` — per-request options (see `WorkOS.Client.request/5`)
   """
+  @deprecated "This operation is deprecated."
   @spec get_user(WorkOS.Client.t(), String.t(), keyword()) ::
           {:ok, WorkOS.DirectoryUserWithGroups.t()} | {:error, WorkOS.Error.error()}
   def get_user(client, id, opts \\ []) do

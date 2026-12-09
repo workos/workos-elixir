@@ -2,7 +2,7 @@
 
 defmodule WorkOS.DataIntegrationCustomProvider do
   @moduledoc """
-  DataIntegrationCustomProvider model.
+  The OAuth definition when this is a custom provider; `null` for built-in providers.
   """
 
   defstruct [

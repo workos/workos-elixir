@@ -21,8 +21,8 @@ defmodule WorkOS.CustomProviderDefinition do
 
   @type t :: %__MODULE__{
           name: String.t(),
-          authorization_url: String.t(),
-          token_url: String.t(),
+          authorization_url: String.t() | nil,
+          token_url: String.t() | nil,
           refresh_token_url: String.t() | nil,
           pkce_enabled: boolean() | nil,
           request_scope_separator: String.t() | nil,

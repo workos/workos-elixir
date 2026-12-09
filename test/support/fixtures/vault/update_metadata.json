@@ -1,0 +1,21 @@
+{
+  "key": {
+    "context": {},
+    "created_at": "2024-01-01T00:00:00.000Z",
+    "description": "description",
+    "id": "id",
+    "key_rotation": {
+      "enabled": true,
+      "next_rotation": "2024-01-01T00:00:00.000Z",
+      "rotation_period": 1
+    },
+    "provider": "wos_vault",
+    "ready": true,
+    "rotations": [
+      "2024-01-01T00:00:00.000Z"
+    ],
+    "scheduled_deletion": "2024-01-01T00:00:00.000Z",
+    "state": "state",
+    "type": "type"
+  }
+}

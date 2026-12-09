@@ -3,6 +3,45 @@
 defmodule WorkOS.RadarRoundTripTest do
   use ExUnit.Case, async: true
 
+  test "RadarDetection round-trips between wire and struct" do
+    data = %{
+      "object" => "radar_detection",
+      "id" => "id",
+      "attempt_id" => "attempt_id",
+      "control" => "bot_detection",
+      "verdict" => "allow",
+      "challenge_type" => "email",
+      "evidence" => %{
+        "summary" => "summary",
+        "allowed_by" => %{
+          "list_id" => "list_id",
+          "list" => %{
+            "type" => "ip_address",
+            "action" => "allow",
+            "name" => "name",
+            "workos_managed" => true
+          },
+          "entry" => "entry"
+        }
+      },
+      "ip_address" => "ip_address",
+      "location" => %{"city" => "city", "country" => "country"},
+      "user_agent" => "user_agent",
+      "email" => "email",
+      "user_id" => "user_id",
+      "action" => "signup",
+      "auth_method" => "password",
+      "created_at" => "2024-01-01T00:00:00.000Z",
+      "updated_at" => "2024-01-01T00:00:00.000Z"
+    }
+
+    serialized = data |> WorkOS.RadarDetection.from_map() |> WorkOS.RadarDetection.to_map()
+    assert serialized == data
+
+    assert serialized |> WorkOS.RadarDetection.from_map() |> WorkOS.RadarDetection.to_map() ==
+             serialized
+  end
+
   test "RadarListEntryAlreadyPresentResponse round-trips between wire and struct" do
     data = %{"message" => "message"}
 

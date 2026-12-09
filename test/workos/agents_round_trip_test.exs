@@ -3,6 +3,37 @@
 defmodule WorkOS.AgentsRoundTripTest do
   use ExUnit.Case, async: true
 
+  test "AgentBlueprint round-trips between wire and struct" do
+    data = %{
+      "object" => "agent_blueprint",
+      "id" => "id",
+      "name" => "name",
+      "description" => "description",
+      "permissions_enforcement" => "rbac",
+      "allowed_auth_methods" => ["api_key"],
+      "permissions" => ["permissions"],
+      "scoped_permissions" => [%{"slug" => "slug", "instance_types" => ["delegated"]}],
+      "invocable_by" => %{
+        "role_slugs" => ["role_slugs"],
+        "organization_ids" => ["organization_ids"]
+      },
+      "invocable_as" => %{"instance_types" => ["delegated"]},
+      "session_settings" => %{
+        "max_age_seconds" => 1,
+        "access_token_ttl_seconds" => 1,
+        "refresh_token_ttl_seconds" => 1
+      },
+      "created_at" => "2024-01-01T00:00:00.000Z",
+      "updated_at" => "2024-01-01T00:00:00.000Z"
+    }
+
+    serialized = data |> WorkOS.AgentBlueprint.from_map() |> WorkOS.AgentBlueprint.to_map()
+    assert serialized == data
+
+    assert serialized |> WorkOS.AgentBlueprint.from_map() |> WorkOS.AgentBlueprint.to_map() ==
+             serialized
+  end
+
   test "AgentCredentialValidation round-trips between wire and struct" do
     data = %{
       "valid" => true,
@@ -22,6 +53,47 @@ defmodule WorkOS.AgentsRoundTripTest do
            |> WorkOS.AgentCredentialValidation.to_map() == serialized
   end
 
+  test "AgentInstance round-trips between wire and struct" do
+    data = %{
+      "object" => "agent_instance",
+      "id" => "id",
+      "agent_blueprint_id" => "agent_blueprint_id",
+      "organization_id" => "organization_id",
+      "organization_membership_id" => "organization_membership_id",
+      "type" => "delegated",
+      "created_at" => "2024-01-01T00:00:00.000Z",
+      "updated_at" => "2024-01-01T00:00:00.000Z"
+    }
+
+    serialized = data |> WorkOS.AgentInstance.from_map() |> WorkOS.AgentInstance.to_map()
+    assert serialized == data
+
+    assert serialized |> WorkOS.AgentInstance.from_map() |> WorkOS.AgentInstance.to_map() ==
+             serialized
+  end
+
+  test "AgentInstanceSession round-trips between wire and struct" do
+    data = %{
+      "object" => "agent_instance_session",
+      "id" => "id",
+      "agent_instance_id" => "agent_instance_id",
+      "status" => "active",
+      "expires_at" => "2024-01-01T00:00:00.000Z",
+      "revoked_at" => "2024-01-01T00:00:00.000Z",
+      "created_at" => "2024-01-01T00:00:00.000Z",
+      "updated_at" => "2024-01-01T00:00:00.000Z"
+    }
+
+    serialized =
+      data |> WorkOS.AgentInstanceSession.from_map() |> WorkOS.AgentInstanceSession.to_map()
+
+    assert serialized == data
+
+    assert serialized
+           |> WorkOS.AgentInstanceSession.from_map()
+           |> WorkOS.AgentInstanceSession.to_map() == serialized
+  end
+
   test "AgentRegistration round-trips between wire and struct" do
     data = %{
       "id" => "id",
@@ -33,6 +105,7 @@ defmodule WorkOS.AgentsRoundTripTest do
       },
       "organization_id" => "organization_id",
       "status" => "unverified",
+      "revoked_at" => "2024-01-01T00:00:00.000Z",
       "kind" => "anonymous",
       "claim" => %{
         "id" => "id",
@@ -58,12 +131,64 @@ defmodule WorkOS.AgentsRoundTripTest do
              serialized
   end
 
+  test "AgentToken round-trips between wire and struct" do
+    data = %{
+      "access_token" => "access_token",
+      "token_type" => "Bearer",
+      "expires_in" => 1,
+      "refresh_token" => "refresh_token",
+      "agent_instance_id" => "agent_instance_id",
+      "new_instance" => true,
+      "agent_instance_session_id" => "agent_instance_session_id",
+      "permissions" => ["permissions"]
+    }
+
+    serialized = data |> WorkOS.AgentToken.from_map() |> WorkOS.AgentToken.to_map()
+    assert serialized == data
+
+    assert serialized |> WorkOS.AgentToken.from_map() |> WorkOS.AgentToken.to_map() == serialized
+  end
+
+  test "AgentTokenValidation round-trips between wire and struct" do
+    data = %{
+      "valid" => true,
+      "agent_instance_id" => "agent_instance_id",
+      "agent_instance_session_id" => "agent_instance_session_id",
+      "application_grant_id" => "application_grant_id",
+      "organization_id" => "organization_id",
+      "permissions" => ["permissions"],
+      "intent" => "intent",
+      "acting_user_id" => "acting_user_id",
+      "session_expires_at" => "session_expires_at"
+    }
+
+    serialized =
+      data |> WorkOS.AgentTokenValidation.from_map() |> WorkOS.AgentTokenValidation.to_map()
+
+    assert serialized == data
+
+    assert serialized
+           |> WorkOS.AgentTokenValidation.from_map()
+           |> WorkOS.AgentTokenValidation.to_map() == serialized
+  end
+
   test "ClaimViewResponse round-trips between wire and struct" do
     data = %{
       "id" => "id",
       "status" => "unverified",
       "user_code" => "user_code",
-      "organizations" => [%{"id" => "id", "name" => "name"}]
+      "organizations" => [%{"id" => "id", "name" => "name"}],
+      "agent_client" => %{"id" => "id", "name" => "name"},
+      "resource" => %{"uri" => "uri"},
+      "organization" => %{"id" => "id", "name" => "name"},
+      "agent_profiles" => [
+        %{
+          "id" => "id",
+          "name" => "name",
+          "permissions_enforcement" => "rbac",
+          "permissions" => ["permissions"]
+        }
+      ]
     }
 
     serialized = data |> WorkOS.ClaimViewResponse.from_map() |> WorkOS.ClaimViewResponse.to_map()

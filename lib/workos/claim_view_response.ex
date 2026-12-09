@@ -9,14 +9,22 @@ defmodule WorkOS.ClaimViewResponse do
     :id,
     :status,
     :user_code,
-    :organizations
+    :organizations,
+    :agent_client,
+    :resource,
+    :organization,
+    :agent_profiles
   ]
 
   @type t :: %__MODULE__{
           id: String.t(),
           status: WorkOS.ClaimViewResponseStatus.t(),
-          user_code: String.t(),
-          organizations: [WorkOS.ClaimViewResponseOrganization.t()]
+          user_code: String.t() | nil,
+          organizations: [WorkOS.ClaimViewResponseOrganization.t()],
+          agent_client: WorkOS.ClaimViewResponseAgentClient.t() | nil,
+          resource: WorkOS.ClaimViewResponseResource.t() | nil,
+          organization: WorkOS.ClaimViewResponseOrganization.t() | nil,
+          agent_profiles: [WorkOS.ClaimViewResponseAgentProfile.t()] | nil
         }
 
   @doc false
@@ -27,7 +35,14 @@ defmodule WorkOS.ClaimViewResponse do
       status: WorkOS.Cast.enum(map["status"], &WorkOS.ClaimViewResponseStatus.cast/1),
       user_code: map["user_code"],
       organizations:
-        WorkOS.Cast.list(map["organizations"], &WorkOS.ClaimViewResponseOrganization.from_map/1)
+        WorkOS.Cast.list(map["organizations"], &WorkOS.ClaimViewResponseOrganization.from_map/1),
+      agent_client:
+        WorkOS.Cast.nested(map["agent_client"], &WorkOS.ClaimViewResponseAgentClient.from_map/1),
+      resource: WorkOS.Cast.nested(map["resource"], &WorkOS.ClaimViewResponseResource.from_map/1),
+      organization:
+        WorkOS.Cast.nested(map["organization"], &WorkOS.ClaimViewResponseOrganization.from_map/1),
+      agent_profiles:
+        WorkOS.Cast.list(map["agent_profiles"], &WorkOS.ClaimViewResponseAgentProfile.from_map/1)
     }
   end
 
@@ -41,6 +56,22 @@ defmodule WorkOS.ClaimViewResponse do
       "organizations" =>
         WorkOS.Cast.list(struct.organizations, fn item ->
           WorkOS.Cast.dump_struct(item, &WorkOS.ClaimViewResponseOrganization.to_map/1)
+        end),
+      "agent_client" =>
+        WorkOS.Cast.dump_struct(
+          struct.agent_client,
+          &WorkOS.ClaimViewResponseAgentClient.to_map/1
+        ),
+      "resource" =>
+        WorkOS.Cast.dump_struct(struct.resource, &WorkOS.ClaimViewResponseResource.to_map/1),
+      "organization" =>
+        WorkOS.Cast.dump_struct(
+          struct.organization,
+          &WorkOS.ClaimViewResponseOrganization.to_map/1
+        ),
+      "agent_profiles" =>
+        WorkOS.Cast.list(struct.agent_profiles, fn item ->
+          WorkOS.Cast.dump_struct(item, &WorkOS.ClaimViewResponseAgentProfile.to_map/1)
         end)
     })
   end

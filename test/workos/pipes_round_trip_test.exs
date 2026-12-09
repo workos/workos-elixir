@@ -7,14 +7,23 @@ defmodule WorkOS.PipesRoundTripTest do
     data = %{
       "object" => "connected_account",
       "id" => "id",
+      "connection_role" => "compatibility",
+      "account_identifier" => "account_identifier",
+      "account_display_name" => "account_display_name",
       "user_id" => "user_id",
       "organization_id" => "organization_id",
       "scopes" => ["scopes"],
       "auth_method" => "oauth",
       "api_key_last_4" => "api_key_last_4",
+      "client_id" => "client_id",
+      "client_secret_last_4" => "client_secret_last_4",
+      "config" => %{},
       "state" => "connected",
+      "established_by_user_id" => "established_by_user_id",
+      "state_reason" => "establishing_member_membership_ended",
       "created_at" => "created_at",
-      "updated_at" => "updated_at"
+      "updated_at" => "updated_at",
+      "warnings" => [%{"code" => "duplicate_account_display_name", "message" => "message"}]
     }
 
     serialized = data |> WorkOS.ConnectedAccount.from_map() |> WorkOS.ConnectedAccount.to_map()
@@ -30,6 +39,7 @@ defmodule WorkOS.PipesRoundTripTest do
       "id" => "id",
       "slug" => "slug",
       "integration_type" => "integration_type",
+      "ownership" => "user",
       "description" => "description",
       "enabled" => true,
       "state" => "valid",
@@ -43,6 +53,9 @@ defmodule WorkOS.PipesRoundTripTest do
       },
       "installation" => %{
         "id" => "id",
+        "connection_role" => "compatibility",
+        "account_identifier" => "account_identifier",
+        "account_display_name" => "account_display_name",
         "user_id" => "user_id",
         "organization_id" => "organization_id",
         "api_key_last_4" => "api_key_last_4"
@@ -74,7 +87,6 @@ defmodule WorkOS.PipesRoundTripTest do
 
   test "DataIntegrationAccessTokenResponse round-trips between wire and struct" do
     data = %{
-      "active" => true,
       "access_token" => %{
         "object" => "access_token",
         "access_token" => "access_token",
@@ -98,7 +110,7 @@ defmodule WorkOS.PipesRoundTripTest do
   end
 
   test "DataIntegrationAuthorizeUrlResponse round-trips between wire and struct" do
-    data = %{"url" => "url"}
+    data = %{"url" => "url", "state" => "state", "completion" => "finish_required"}
 
     serialized =
       data
@@ -112,16 +124,88 @@ defmodule WorkOS.PipesRoundTripTest do
            |> WorkOS.DataIntegrationAuthorizeUrlResponse.to_map() == serialized
   end
 
+  test "DataIntegrationConfigurationListResponse round-trips between wire and struct" do
+    data = %{
+      "object" => "list",
+      "data" => [
+        %{
+          "object" => "data_integration_configuration",
+          "id" => "id",
+          "organization_id" => "organization_id",
+          "slug" => "slug",
+          "name" => "name",
+          "enabled" => true,
+          "scopes" => ["scopes"],
+          "config" => %{},
+          "created_at" => "created_at",
+          "updated_at" => "updated_at",
+          "credentials" => %{
+            "credentials_type" => "shared",
+            "has_credentials" => true,
+            "client_id" => "client_id",
+            "client_secret_last_four" => "client_secret_last_four",
+            "redirect_uri" => "redirect_uri"
+          }
+        }
+      ]
+    }
+
+    serialized =
+      data
+      |> WorkOS.DataIntegrationConfigurationListResponse.from_map()
+      |> WorkOS.DataIntegrationConfigurationListResponse.to_map()
+
+    assert serialized == data
+
+    assert serialized
+           |> WorkOS.DataIntegrationConfigurationListResponse.from_map()
+           |> WorkOS.DataIntegrationConfigurationListResponse.to_map() == serialized
+  end
+
+  test "DataIntegrationConfigurationResponse round-trips between wire and struct" do
+    data = %{
+      "object" => "data_integration_configuration",
+      "id" => "id",
+      "organization_id" => "organization_id",
+      "slug" => "slug",
+      "name" => "name",
+      "enabled" => true,
+      "scopes" => ["scopes"],
+      "config" => %{},
+      "created_at" => "created_at",
+      "updated_at" => "updated_at",
+      "credentials" => %{
+        "credentials_type" => "shared",
+        "has_credentials" => true,
+        "client_id" => "client_id",
+        "client_secret_last_four" => "client_secret_last_four",
+        "redirect_uri" => "redirect_uri"
+      }
+    }
+
+    serialized =
+      data
+      |> WorkOS.DataIntegrationConfigurationResponse.from_map()
+      |> WorkOS.DataIntegrationConfigurationResponse.to_map()
+
+    assert serialized == data
+
+    assert serialized
+           |> WorkOS.DataIntegrationConfigurationResponse.from_map()
+           |> WorkOS.DataIntegrationConfigurationResponse.to_map() == serialized
+  end
+
   test "DataIntegrationCredentialsResponse round-trips between wire and struct" do
     data = %{
-      "active" => true,
       "credential" => %{
         "object" => "credential",
         "auth_method" => "oauth",
         "value" => "value",
         "expires_at" => "expires_at",
         "scopes" => ["scopes"],
-        "missing_scopes" => ["missing_scopes"]
+        "missing_scopes" => ["missing_scopes"],
+        "metadata" => %{},
+        "config" => %{}
       },
       "error" => "not_installed"
     }
@@ -138,6 +222,43 @@ defmodule WorkOS.PipesRoundTripTest do
            |> WorkOS.DataIntegrationCredentialsResponse.to_map() == serialized
   end
 
+  test "DataIntegrationFinishConnectionResponse round-trips between wire and struct" do
+    data = %{
+      "connected_account" => %{
+        "object" => "connected_account",
+        "id" => "id",
+        "connection_role" => "compatibility",
+        "account_identifier" => "account_identifier",
+        "account_display_name" => "account_display_name",
+        "user_id" => "user_id",
+        "organization_id" => "organization_id",
+        "scopes" => ["scopes"],
+        "auth_method" => "oauth",
+        "api_key_last_4" => "api_key_last_4",
+        "client_id" => "client_id",
+        "client_secret_last_4" => "client_secret_last_4",
+        "config" => %{},
+        "state" => "connected",
+        "established_by_user_id" => "established_by_user_id",
+        "state_reason" => "establishing_member_membership_ended",
+        "created_at" => "created_at",
+        "updated_at" => "updated_at",
+        "warnings" => [%{"code" => "duplicate_account_display_name", "message" => "message"}]
+      }
+    }
+
+    serialized =
+      data
+      |> WorkOS.DataIntegrationFinishConnectionResponse.from_map()
+      |> WorkOS.DataIntegrationFinishConnectionResponse.to_map()
+
+    assert serialized == data
+
+    assert serialized
+           |> WorkOS.DataIntegrationFinishConnectionResponse.from_map()
+           |> WorkOS.DataIntegrationFinishConnectionResponse.to_map() == serialized
+  end
+
   test "DataIntegrationsListResponse round-trips between wire and struct" do
     data = %{
       "object" => "list",
@@ -152,22 +273,33 @@ defmodule WorkOS.PipesRoundTripTest do
           "credentials_type" => "credentials_type",
           "scopes" => ["scopes"],
           "auth_methods" => ["oauth"],
+          "connection_owner" => "user",
           "ownership" => "userland_user",
           "created_at" => "created_at",
           "updated_at" => "updated_at",
           "connected_account" => %{
             "object" => "connected_account",
             "id" => "id",
+            "connection_role" => "compatibility",
+            "account_identifier" => "account_identifier",
+            "account_display_name" => "account_display_name",
             "user_id" => "user_id",
             "organization_id" => "organization_id",
             "scopes" => [],
             "auth_method" => "oauth",
             "api_key_last_4" => "api_key_last_4",
+            "client_id" => "client_id",
+            "client_secret_last_4" => "client_secret_last_4",
+            "config" => %{},
             "state" => "connected",
+            "established_by_user_id" => "established_by_user_id",
+            "state_reason" => "establishing_member_membership_ended",
             "created_at" => "created_at",
             "updated_at" => "updated_at",
+            "warnings" => [],
             "userlandUserId" => "userlandUserId"
-          }
+          },
+          "connected_accounts" => [%{}]
         }
       ]
     }

@@ -8,15 +8,23 @@ defmodule WorkOS.TokenQuery do
   defstruct [
     :client_id,
     :client_secret,
+    :grant_type,
     :code,
-    :grant_type
+    :code_verifier,
+    :subject_token,
+    :subject_token_type,
+    :organization_id
   ]
 
   @type t :: %__MODULE__{
           client_id: String.t(),
           client_secret: String.t(),
-          code: String.t(),
-          grant_type: String.t()
+          grant_type: WorkOS.TokenQueryGrantType.t(),
+          code: String.t() | nil,
+          code_verifier: String.t() | nil,
+          subject_token: String.t() | nil,
+          subject_token_type: String.t() | nil,
+          organization_id: String.t() | nil
         }
 
   @doc false
@@ -25,8 +33,12 @@ defmodule WorkOS.TokenQuery do
     %__MODULE__{
       client_id: map["client_id"],
       client_secret: map["client_secret"],
+      grant_type: WorkOS.Cast.enum(map["grant_type"], &WorkOS.TokenQueryGrantType.cast/1),
       code: map["code"],
-      grant_type: map["grant_type"]
+      code_verifier: map["code_verifier"],
+      subject_token: map["subject_token"],
+      subject_token_type: map["subject_token_type"],
+      organization_id: map["organization_id"]
     }
   end
 
@@ -36,8 +48,12 @@ defmodule WorkOS.TokenQuery do
     WorkOS.Cast.drop_nils(%{
       "client_id" => struct.client_id,
       "client_secret" => struct.client_secret,
+      "grant_type" => WorkOS.Cast.enum(struct.grant_type, &WorkOS.TokenQueryGrantType.dump/1),
       "code" => struct.code,
-      "grant_type" => struct.grant_type
+      "code_verifier" => struct.code_verifier,
+      "subject_token" => struct.subject_token,
+      "subject_token_type" => struct.subject_token_type,
+      "organization_id" => struct.organization_id
     })
   end
 end

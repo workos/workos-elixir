@@ -2,11 +2,14 @@
 
 defmodule WorkOS.DataIntegrationInstallation do
   @moduledoc """
-  DataIntegrationInstallation model.
+  The tenant installation created when an API key was supplied at creation time; `null` otherwise. Not populated on list/get responses.
   """
 
   defstruct [
     :id,
+    :connection_role,
+    :account_identifier,
+    :account_display_name,
     :user_id,
     :organization_id,
     :api_key_last_4
@@ -14,7 +17,10 @@ defmodule WorkOS.DataIntegrationInstallation do
 
   @type t :: %__MODULE__{
           id: String.t(),
-          user_id: String.t(),
+          connection_role: WorkOS.DataIntegrationInstallationConnectionRole.t(),
+          account_identifier: String.t() | nil,
+          account_display_name: String.t() | nil,
+          user_id: String.t() | nil,
           organization_id: String.t() | nil,
           api_key_last_4: String.t() | nil
         }
@@ -24,6 +30,13 @@ defmodule WorkOS.DataIntegrationInstallation do
   def from_map(map) when is_map(map) do
     %__MODULE__{
       id: map["id"],
+      connection_role:
+        WorkOS.Cast.enum(
+          map["connection_role"],
+          &WorkOS.DataIntegrationInstallationConnectionRole.cast/1
+        ),
+      account_identifier: map["account_identifier"],
+      account_display_name: map["account_display_name"],
       user_id: map["user_id"],
       organization_id: map["organization_id"],
       api_key_last_4: map["api_key_last_4"]
@@ -35,6 +48,13 @@ defmodule WorkOS.DataIntegrationInstallation do
   def to_map(%__MODULE__{} = struct) do
     WorkOS.Cast.drop_nils(%{
       "id" => struct.id,
+      "connection_role" =>
+        WorkOS.Cast.enum(
+          struct.connection_role,
+          &WorkOS.DataIntegrationInstallationConnectionRole.dump/1
+        ),
+      "account_identifier" => struct.account_identifier,
+      "account_display_name" => struct.account_display_name,
       "user_id" => struct.user_id,
       "organization_id" => struct.organization_id,
       "api_key_last_4" => struct.api_key_last_4

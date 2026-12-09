@@ -2,7 +2,7 @@
 
 defmodule WorkOS.OrganizationMembershipService do
   @moduledoc """
-  Operations for the OrganizationMembership API.
+  Manage user organization memberships.
   """
 
   @doc """
@@ -12,7 +12,7 @@ defmodule WorkOS.OrganizationMembershipService do
 
   ## Parameters
 
-    * `params` — query parameters: `:before`, `:after_`, `:limit`, `:order`, `:organization_id`, `:statuses`, `:user_id`
+    * `params` — query parameters: `:before`, `:after`, `:limit`, `:order`, `:organization_id`, `:statuses`, `:user_id`
     * `opts` — per-request options (see `WorkOS.Client.request/5`)
   """
   @spec list_organization_memberships(WorkOS.Client.t(), map(), keyword()) ::
@@ -30,7 +30,7 @@ defmodule WorkOS.OrganizationMembershipService do
       fetch_next = fn cursor ->
         list_organization_memberships(
           client,
-          WorkOS.Page.next_params(params, "after", cursor),
+          Map.delete(WorkOS.Page.next_params(params, "after", cursor), "before"),
           opts
         )
       end
@@ -213,7 +213,7 @@ defmodule WorkOS.OrganizationMembershipService do
   ## Parameters
 
     * `om_id` — Unique identifier of the Organization Membership.
-    * `params` — query parameters: `:before`, `:after_`, `:limit`, `:order`
+    * `params` — query parameters: `:before`, `:after`, `:limit`, `:order`
     * `opts` — per-request options (see `WorkOS.Client.request/5`)
   """
   @spec list_organization_membership_groups(WorkOS.Client.t(), String.t(), map(), keyword()) ::
@@ -231,7 +231,7 @@ defmodule WorkOS.OrganizationMembershipService do
         list_organization_membership_groups(
           client,
           om_id,
-          WorkOS.Page.next_params(params, "after", cursor),
+          Map.delete(WorkOS.Page.next_params(params, "after", cursor), "before"),
           opts
         )
       end

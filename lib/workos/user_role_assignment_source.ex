@@ -7,12 +7,14 @@ defmodule WorkOS.UserRoleAssignmentSource do
 
   defstruct [
     :type,
-    :group_role_assignment_id
+    :group_role_assignment_id,
+    :group
   ]
 
   @type t :: %__MODULE__{
           type: WorkOS.UserRoleAssignmentSourceType.t(),
-          group_role_assignment_id: String.t() | nil
+          group_role_assignment_id: String.t() | nil,
+          group: WorkOS.UserRoleAssignmentSourceGroup.t() | nil
         }
 
   @doc false
@@ -20,7 +22,8 @@ defmodule WorkOS.UserRoleAssignmentSource do
   def from_map(map) when is_map(map) do
     %__MODULE__{
       type: WorkOS.Cast.enum(map["type"], &WorkOS.UserRoleAssignmentSourceType.cast/1),
-      group_role_assignment_id: map["group_role_assignment_id"]
+      group_role_assignment_id: map["group_role_assignment_id"],
+      group: WorkOS.Cast.nested(map["group"], &WorkOS.UserRoleAssignmentSourceGroup.from_map/1)
     }
   end
 
@@ -29,7 +32,9 @@ defmodule WorkOS.UserRoleAssignmentSource do
   def to_map(%__MODULE__{} = struct) do
     WorkOS.Cast.drop_nils(%{
       "type" => WorkOS.Cast.enum(struct.type, &WorkOS.UserRoleAssignmentSourceType.dump/1),
-      "group_role_assignment_id" => struct.group_role_assignment_id
+      "group_role_assignment_id" => struct.group_role_assignment_id,
+      "group" =>
+        WorkOS.Cast.dump_struct(struct.group, &WorkOS.UserRoleAssignmentSourceGroup.to_map/1)
     })
   end
 end

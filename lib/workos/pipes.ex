@@ -2,17 +2,397 @@
 
 defmodule WorkOS.Pipes do
   @moduledoc """
-  Operations for the Pipes API.
+  Data integration endpoints.
   """
+
+  @doc """
+  List providers for an organization
+
+  Returns a list of all providers available to the specified organization, along with any configured custom OAuth scopes, enabled state, and organization-managed credentials where applicable.
+
+  ## Parameters
+
+    * `organization_id` — An [Organization](https://workos.com/docs/reference/organization) identifier to list provider configurations for.
+    * `params` — query parameters: `:ownership`
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec list_organization_data_integration_configurations(
+          WorkOS.Client.t(),
+          String.t(),
+          map(),
+          keyword()
+        ) ::
+          {:ok, WorkOS.DataIntegrationConfigurationListResponse.t()}
+          | {:error, WorkOS.Error.error()}
+  def list_organization_data_integration_configurations(
+        client,
+        organization_id,
+        params \\ %{},
+        opts \\ []
+      ) do
+    with {:ok, body} <-
+           WorkOS.Client.request(
+             client,
+             :get,
+             "/organizations/#{URI.encode(organization_id, &URI.char_unreserved?/1)}/data_integration_configurations",
+             params,
+             opts
+           ) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.DataIntegrationConfigurationListResponse.from_map/1)}
+    end
+  end
+
+  @doc """
+  Configure a provider for an organization
+
+  Creates or updates an organization's provider configuration. Use this endpoint to enable or disable a provider, set custom OAuth scopes, or supply organization-managed OAuth credentials.
+
+  ## Parameters
+
+    * `organization_id` — An [Organization](https://workos.com/docs/reference/organization) identifier to configure the provider for.
+    * `slug` — The slug identifier of the provider to configure (e.g., `github`, `slack`, `notion`).
+    * `params` — request body map
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec update_organization_data_integration_configuration(
+          WorkOS.Client.t(),
+          String.t(),
+          String.t(),
+          map(),
+          keyword()
+        ) ::
+          {:ok, WorkOS.DataIntegrationConfigurationResponse.t()} | {:error, WorkOS.Error.error()}
+  def update_organization_data_integration_configuration(
+        client,
+        organization_id,
+        slug,
+        params \\ %{},
+        opts \\ []
+      ) do
+    with {:ok, body} <-
+           WorkOS.Client.request(
+             client,
+             :put,
+             "/organizations/#{URI.encode(organization_id, &URI.char_unreserved?/1)}/data_integration_configurations/#{URI.encode(slug, &URI.char_unreserved?/1)}",
+             params,
+             opts
+           ) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.DataIntegrationConfigurationResponse.from_map/1)}
+    end
+  end
+
+  @doc """
+  Get an organization connected account
+
+  Retrieves an organization's [connected account](https://workos.com/docs/reference/pipes/connected-account) for a specific provider.
+
+  ## Parameters
+
+    * `organization_id` — An [Organization](https://workos.com/docs/reference/organization) identifier.
+    * `slug` — The slug identifier of the provider (e.g., `github`, `slack`, `notion`).
+    * `params` — query parameters: `:supports_multiple_connections`, `:connected_account_id`
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec get_organization_connected_account(
+          WorkOS.Client.t(),
+          String.t(),
+          String.t(),
+          map(),
+          keyword()
+        ) ::
+          {:ok, WorkOS.ConnectedAccount.t()} | {:error, WorkOS.Error.error()}
+  def get_organization_connected_account(client, organization_id, slug, params \\ %{}, opts \\ []) do
+    with {:ok, body} <-
+           WorkOS.Client.request(
+             client,
+             :get,
+             "/organizations/#{URI.encode(organization_id, &URI.char_unreserved?/1)}/connected_accounts/#{URI.encode(slug, &URI.char_unreserved?/1)}",
+             params,
+             opts
+           ) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.ConnectedAccount.from_map/1)}
+    end
+  end
+
+  @doc """
+  Import an organization connected account
+
+  Imports an organization-owned [connected account](https://workos.com/docs/reference/pipes/connected-account) by providing OAuth tokens directly. Omit `connection_intent` to create only the compatibility connection, or set it to `add` to explicitly create another connection. This creation-only endpoint does not accept `connected_account_id` or reauthorization intent.
+
+  ## Parameters
+
+    * `organization_id` — An [Organization](https://workos.com/docs/reference/organization) identifier.
+    * `slug` — The slug identifier of the provider (e.g., `github`, `slack`, `notion`).
+    * `params` — request body map
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec create_organization_connected_account(
+          WorkOS.Client.t(),
+          String.t(),
+          String.t(),
+          map(),
+          keyword()
+        ) ::
+          {:ok, WorkOS.ConnectedAccount.t()} | {:error, WorkOS.Error.error()}
+  def create_organization_connected_account(
+        client,
+        organization_id,
+        slug,
+        params \\ %{},
+        opts \\ []
+      ) do
+    with {:ok, body} <-
+           WorkOS.Client.request(
+             client,
+             :post,
+             "/organizations/#{URI.encode(organization_id, &URI.char_unreserved?/1)}/connected_accounts/#{URI.encode(slug, &URI.char_unreserved?/1)}",
+             params,
+             Keyword.put_new(opts, :idempotency, true)
+           ) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.ConnectedAccount.from_map/1)}
+    end
+  end
+
+  @doc """
+  Update an organization connected account
+
+  Updates an organization's [connected account](https://workos.com/docs/reference/pipes/connected-account) tokens, scopes, state, or provider configuration for a specific provider.
+
+  ## Parameters
+
+    * `organization_id` — An [Organization](https://workos.com/docs/reference/organization) identifier.
+    * `slug` — The slug identifier of the provider (e.g., `github`, `slack`, `notion`).
+    * `params` — request body map
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec update_organization_connected_account(
+          WorkOS.Client.t(),
+          String.t(),
+          String.t(),
+          map(),
+          keyword()
+        ) ::
+          {:ok, WorkOS.ConnectedAccount.t()} | {:error, WorkOS.Error.error()}
+  def update_organization_connected_account(
+        client,
+        organization_id,
+        slug,
+        params \\ %{},
+        opts \\ []
+      ) do
+    with {:ok, body} <-
+           WorkOS.Client.request(
+             client,
+             :put,
+             "/organizations/#{URI.encode(organization_id, &URI.char_unreserved?/1)}/connected_accounts/#{URI.encode(slug, &URI.char_unreserved?/1)}",
+             params,
+             opts
+           ) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.ConnectedAccount.from_map/1)}
+    end
+  end
+
+  @doc """
+  Delete an organization connected account
+
+  Disconnects the organization's account for the provider, including removing any stored access and refresh tokens. A member will need to reauthorize if the organization wants to reconnect. This does not revoke access on the provider side.
+
+  ## Parameters
+
+    * `organization_id` — An [Organization](https://workos.com/docs/reference/organization) identifier.
+    * `slug` — The slug identifier of the provider (e.g., `github`, `slack`, `notion`).
+    * `params` — query parameters: `:supports_multiple_connections`, `:connected_account_id`
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec delete_organization_connected_account(
+          WorkOS.Client.t(),
+          String.t(),
+          String.t(),
+          map(),
+          keyword()
+        ) ::
+          {:ok, term()} | {:error, WorkOS.Error.error()}
+  def delete_organization_connected_account(
+        client,
+        organization_id,
+        slug,
+        params \\ %{},
+        opts \\ []
+      ) do
+    WorkOS.Client.request(
+      client,
+      :delete,
+      "/organizations/#{URI.encode(organization_id, &URI.char_unreserved?/1)}/connected_accounts/#{URI.encode(slug, &URI.char_unreserved?/1)}",
+      params,
+      opts
+    )
+  end
+
+  @doc """
+  List providers for an organization
+
+  Retrieves the organization-owned providers configured for your environment and the organization's [connected account](https://workos.com/docs/reference/pipes/connected-account) information for each. Providers owned by individual users are not included.
+
+  ## Parameters
+
+    * `organization_id` — An [Organization](https://workos.com/docs/reference/organization) identifier to list providers and connected accounts for.
+    * `params` — query parameters: `:supports_multiple_connections`
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec list_organization_data_providers(WorkOS.Client.t(), String.t(), map(), keyword()) ::
+          {:ok, WorkOS.DataIntegrationsListResponse.t()} | {:error, WorkOS.Error.error()}
+  def list_organization_data_providers(client, organization_id, params \\ %{}, opts \\ []) do
+    with {:ok, body} <-
+           WorkOS.Client.request(
+             client,
+             :get,
+             "/organizations/#{URI.encode(organization_id, &URI.char_unreserved?/1)}/data_providers",
+             params,
+             opts
+           ) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.DataIntegrationsListResponse.from_map/1)}
+    end
+  end
+
+  @doc """
+  Get a connected account
+
+  Retrieves a user's [connected account](https://workos.com/docs/reference/pipes/connected-account) for a specific provider.
+
+  ## Parameters
+
+    * `user_id` — A [User](https://workos.com/docs/reference/authkit/user) identifier.
+    * `slug` — The slug identifier of the provider (e.g., `github`, `slack`, `notion`).
+    * `params` — query parameters: `:organization_id`, `:supports_multiple_connections`, `:connected_account_id`
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec get_user_connected_account(WorkOS.Client.t(), String.t(), String.t(), map(), keyword()) ::
+          {:ok, WorkOS.ConnectedAccount.t()} | {:error, WorkOS.Error.error()}
+  def get_user_connected_account(client, user_id, slug, params \\ %{}, opts \\ []) do
+    with {:ok, body} <-
+           WorkOS.Client.request(
+             client,
+             :get,
+             "/user_management/users/#{URI.encode(user_id, &URI.char_unreserved?/1)}/connected_accounts/#{URI.encode(slug, &URI.char_unreserved?/1)}",
+             params,
+             opts
+           ) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.ConnectedAccount.from_map/1)}
+    end
+  end
+
+  @doc """
+  Import a connected account
+
+  Imports a [connected account](https://workos.com/docs/reference/pipes/connected-account) for a user by providing OAuth tokens directly. Use this to migrate existing connections or set up connections without going through the OAuth flow.
+
+  ## Parameters
+
+    * `user_id` — A [User](https://workos.com/docs/reference/authkit/user) identifier.
+    * `slug` — The slug identifier of the provider (e.g., `github`, `slack`, `notion`).
+    * `params` — request body map
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec create_user_connected_account(WorkOS.Client.t(), String.t(), String.t(), map(), keyword()) ::
+          {:ok, WorkOS.ConnectedAccount.t()} | {:error, WorkOS.Error.error()}
+  def create_user_connected_account(client, user_id, slug, params \\ %{}, opts \\ []) do
+    with {:ok, body} <-
+           WorkOS.Client.request(
+             client,
+             :post,
+             "/user_management/users/#{URI.encode(user_id, &URI.char_unreserved?/1)}/connected_accounts/#{URI.encode(slug, &URI.char_unreserved?/1)}",
+             params,
+             Keyword.put_new(opts, :idempotency, true)
+           ) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.ConnectedAccount.from_map/1)}
+    end
+  end
+
+  @doc """
+  Update a connected account
+
+  Updates a user's [connected account](https://workos.com/docs/reference/pipes/connected-account) tokens, scopes, state, or provider configuration for a specific provider.
+
+  ## Parameters
+
+    * `user_id` — A [User](https://workos.com/docs/reference/authkit/user) identifier.
+    * `slug` — The slug identifier of the provider (e.g., `github`, `slack`, `notion`).
+    * `params` — request body map
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec update_user_connected_account(WorkOS.Client.t(), String.t(), String.t(), map(), keyword()) ::
+          {:ok, WorkOS.ConnectedAccount.t()} | {:error, WorkOS.Error.error()}
+  def update_user_connected_account(client, user_id, slug, params \\ %{}, opts \\ []) do
+    with {:ok, body} <-
+           WorkOS.Client.request(
+             client,
+             :put,
+             "/user_management/users/#{URI.encode(user_id, &URI.char_unreserved?/1)}/connected_accounts/#{URI.encode(slug, &URI.char_unreserved?/1)}",
+             params,
+             opts
+           ) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.ConnectedAccount.from_map/1)}
+    end
+  end
+
+  @doc """
+  Delete a connected account
+
+  Disconnects WorkOS's account for the user, including removing any stored access and refresh tokens. The user will need to reauthorize if they want to reconnect. Access is not revoked on the provider side, except for the WorkOS OAuth provider, whose underlying AuthKit grant is revoked.
+
+  ## Parameters
+
+    * `user_id` — A [User](https://workos.com/docs/reference/authkit/user) identifier.
+    * `slug` — The slug identifier of the provider (e.g., `github`, `slack`, `notion`).
+    * `params` — query parameters: `:organization_id`, `:supports_multiple_connections`, `:connected_account_id`
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec delete_user_connected_account(WorkOS.Client.t(), String.t(), String.t(), map(), keyword()) ::
+          {:ok, term()} | {:error, WorkOS.Error.error()}
+  def delete_user_connected_account(client, user_id, slug, params \\ %{}, opts \\ []) do
+    WorkOS.Client.request(
+      client,
+      :delete,
+      "/user_management/users/#{URI.encode(user_id, &URI.char_unreserved?/1)}/connected_accounts/#{URI.encode(slug, &URI.char_unreserved?/1)}",
+      params,
+      opts
+    )
+  end
+
+  @doc """
+  List providers for a user
+
+  Retrieves a list of available providers and the user's connection status for each. Returns all providers configured for your environment, along with the user's [connected account](https://workos.com/docs/reference/pipes/connected-account) information where applicable.
+
+  ## Parameters
+
+    * `user_id` — A [User](https://workos.com/docs/reference/authkit/user) identifier to list providers and connected accounts for.
+    * `params` — query parameters: `:organization_id`, `:supports_multiple_connections`
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec list_user_data_providers(WorkOS.Client.t(), String.t(), map(), keyword()) ::
+          {:ok, WorkOS.DataIntegrationsListResponse.t()} | {:error, WorkOS.Error.error()}
+  def list_user_data_providers(client, user_id, params \\ %{}, opts \\ []) do
+    with {:ok, body} <-
+           WorkOS.Client.request(
+             client,
+             :get,
+             "/user_management/users/#{URI.encode(user_id, &URI.char_unreserved?/1)}/data_providers",
+             params,
+             opts
+           ) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.DataIntegrationsListResponse.from_map/1)}
+    end
+  end
 
   @doc """
   List data integrations
 
-  Lists the environment's data integrations configured with `custom` or `organization` credentials, including custom providers and API key integrations.
+  Lists the environment's data integrations configured with `custom` or `organization` credentials, including custom providers and API key integrations. Both user-owned and organization-owned roots are returned, each as its own row with an `ownership`; filter with `ownership` to return only one kind.
 
   ## Parameters
 
-    * `params` — query parameters: `:before`, `:after_`, `:limit`, `:order`
+    * `params` — query parameters: `:before`, `:after`, `:limit`, `:order`, `:ownership`
     * `opts` — per-request options (see `WorkOS.Client.request/5`)
   """
   @spec list_data_integrations(WorkOS.Client.t(), map(), keyword()) ::
@@ -22,7 +402,7 @@ defmodule WorkOS.Pipes do
       fetch_next = fn cursor ->
         list_data_integrations(
           client,
-          WorkOS.Page.next_params(params, "after", cursor),
+          Map.delete(WorkOS.Page.next_params(params, "after", cursor), "before"),
           opts
         )
       end
@@ -34,7 +414,7 @@ defmodule WorkOS.Pipes do
   @doc """
   Create a data integration
 
-  Creates a data integration for a provider. Set `credentials.type` to `custom` to use your own OAuth app credentials or `organization` to have each organization supply its own. Set `auth_methods` to `["api_key"]` to create an API key integration; you may optionally supply an `api_key` block to install a first tenant in the same call. For a built-in provider, pass its slug as `provider`. For a custom provider, pass a new slug plus a `custom_provider` definition.
+  Creates a data integration for a provider. Set `credentials.type` to `custom` to use your own OAuth app credentials or `organization` to have each organization supply its own. Set `auth_methods` to `["api_key"]` to create an API key integration; you may optionally supply an `api_key` block to install a first tenant in the same call. Set `auth_methods` to `["client_credentials"]` to create a client-credentials integration; client credentials are installed per-tenant afterwards. Set `ownership` to `organization` to create the integration organizations connect to instead of the default user-owned one; a provider may have one of each. For a built-in provider, pass its slug as `provider`. For a custom provider, pass a new slug plus a `custom_provider` definition, or the slug of an existing custom provider (without `custom_provider`) to add the other ownership.
 
   ## Parameters
 
@@ -50,9 +430,29 @@ defmodule WorkOS.Pipes do
   end
 
   @doc """
+  Finish connection
+
+  Saves a connection that was started with `code_challenge`. After the user authorizes, WorkOS redirects them to `return_to` with a `connect_code` and `state`. Call this endpoint from your server with that `connect_code` and the `code_verifier` behind the challenge to save the connected account.
+
+  ## Parameters
+
+    * `params` — request body map
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec finish_connection(WorkOS.Client.t(), map(), keyword()) ::
+          {:ok, WorkOS.DataIntegrationFinishConnectionResponse.t()}
+          | {:error, WorkOS.Error.error()}
+  def finish_connection(client, params \\ %{}, opts \\ []) do
+    with {:ok, body} <-
+           WorkOS.Client.request(client, :post, "/data-integrations/finish", params, opts) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.DataIntegrationFinishConnectionResponse.from_map/1)}
+    end
+  end
+
+  @doc """
   Get a data integration
 
-  Retrieves a data integration by its slug.
+  Retrieves the user-owned data integration by its slug.
 
   ## Parameters
 
@@ -77,7 +477,7 @@ defmodule WorkOS.Pipes do
   @doc """
   Update a data integration
 
-  Updates the description, enabled state, or custom credentials of a data integration. For custom providers, `custom_provider` updates the OAuth definition.
+  Updates the description, enabled state, or custom credentials of the user-owned data integration. For custom providers, `custom_provider` updates the OAuth definition.
 
   ## Parameters
 
@@ -103,7 +503,7 @@ defmodule WorkOS.Pipes do
   @doc """
   Delete a data integration
 
-  Deletes a data integration and all of its connected installations. For a custom provider, also deletes the custom provider definition.
+  Deletes the user-owned data integration and all of its connected installations. For a custom provider, the provider definition is deleted once no organization-owned root references it either.
 
   ## Parameters
 
@@ -123,9 +523,35 @@ defmodule WorkOS.Pipes do
   end
 
   @doc """
+  Create another API key connected account
+
+  Creates another API key-based connected account for the specified integration, owned by the user or, when `connection_owner` is `organization`, shared by the organization. Requires `connection_intent: add` and does not accept `connected_account_id`; use PUT to create or rotate the compatibility connection or to update an exact connection.
+
+  ## Parameters
+
+    * `slug` — The identifier of the integration.
+    * `params` — request body map
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec create_data_integration_api_key(WorkOS.Client.t(), String.t(), map(), keyword()) ::
+          {:ok, WorkOS.ConnectedAccount.t()} | {:error, WorkOS.Error.error()}
+  def create_data_integration_api_key(client, slug, params \\ %{}, opts \\ []) do
+    with {:ok, body} <-
+           WorkOS.Client.request(
+             client,
+             :post,
+             "/data-integrations/#{URI.encode(slug, &URI.char_unreserved?/1)}/api-key",
+             params,
+             Keyword.put_new(opts, :idempotency, true)
+           ) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.ConnectedAccount.from_map/1)}
+    end
+  end
+
+  @doc """
   Upsert an API key for a connected account
 
-  Creates or updates an API-key-based installation for the specified integration and user. If an installation already exists, the stored API key is rotated to the new value.
+  Creates or updates an API-key-based installation for the specified integration, owned by the user or, when `connection_owner` is `organization`, shared by the organization. If an installation already exists, the stored API key is rotated to the new value. To create another connection, use POST.
 
   ## Parameters
 
@@ -175,9 +601,66 @@ defmodule WorkOS.Pipes do
   end
 
   @doc """
+  Create another client credentials connected account
+
+  Creates another client credentials-based connected account for the specified integration, owned by the user or, when `connection_owner` is `organization`, shared by the organization. Requires `connection_intent: add` and does not accept `connected_account_id`; use PUT to create or rotate the compatibility connection or to update an exact connection.
+
+  ## Parameters
+
+    * `slug` — The identifier of the integration.
+    * `params` — request body map
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec create_data_integration_client_credential(WorkOS.Client.t(), String.t(), map(), keyword()) ::
+          {:ok, WorkOS.ConnectedAccount.t()} | {:error, WorkOS.Error.error()}
+  def create_data_integration_client_credential(client, slug, params \\ %{}, opts \\ []) do
+    with {:ok, body} <-
+           WorkOS.Client.request(
+             client,
+             :post,
+             "/data-integrations/#{URI.encode(slug, &URI.char_unreserved?/1)}/client-credentials",
+             params,
+             Keyword.put_new(opts, :idempotency, true)
+           ) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.ConnectedAccount.from_map/1)}
+    end
+  end
+
+  @doc """
+  Upsert client credentials for a connected account
+
+  Creates or updates a client-credentials-based installation for the specified integration, owned by the user or, when `connection_owner` is `organization`, shared by the organization. If an installation already exists, the stored client credentials are rotated to the new values. To create another connection, use POST.
+
+  ## Parameters
+
+    * `slug` — The identifier of the integration.
+    * `params` — request body map
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec update_data_integration_client_credentials(
+          WorkOS.Client.t(),
+          String.t(),
+          map(),
+          keyword()
+        ) ::
+          {:ok, WorkOS.ConnectedAccount.t()} | {:error, WorkOS.Error.error()}
+  def update_data_integration_client_credentials(client, slug, params \\ %{}, opts \\ []) do
+    with {:ok, body} <-
+           WorkOS.Client.request(
+             client,
+             :put,
+             "/data-integrations/#{URI.encode(slug, &URI.char_unreserved?/1)}/client-credentials",
+             params,
+             opts
+           ) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.ConnectedAccount.from_map/1)}
+    end
+  end
+
+  @doc """
   Vend credentials for a connected account
 
-  Returns credentials for a user's connected account. Branches on the installation's `auth_method`: OAuth installations return an access token (refreshed if needed); API-key installations return the stored secret.
+  Returns credentials for a user's connected account. Branches on the installation's `auth_method`: OAuth installations return an access token (refreshed if needed); API-key installations return the stored secret. Every active credential includes `config`: provider-declared, non-secret values from the installation snapshot, with current provider defaults for unset fields. Editing integration or organization configuration does not change the snapshot; reconnect or explicitly rebind the connection to adopt those edits. Defaults remain live, so a changed default can appear in `config` before a cached token is refreshed or re-minted. Credentials that never refresh require a reconnect or rebind when a default changes their routing.
 
   ## Parameters
 
@@ -198,6 +681,79 @@ defmodule WorkOS.Pipes do
            ) do
       {:ok, WorkOS.Cast.nested(body, &WorkOS.DataIntegrationCredentialsResponse.from_map/1)}
     end
+  end
+
+  @doc """
+  Get an organization-owned data integration
+
+  Retrieves the organization-owned data integration for a provider by its slug. The `/organization` suffix selects the environment-level organization-owned root for the provider; it does not name a particular organization.
+
+  ## Parameters
+
+    * `slug` — The slug identifier of the data integration.
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec list_data_integration_organization(WorkOS.Client.t(), String.t(), keyword()) ::
+          {:ok, WorkOS.DataIntegration.t()} | {:error, WorkOS.Error.error()}
+  def list_data_integration_organization(client, slug, opts \\ []) do
+    with {:ok, body} <-
+           WorkOS.Client.request(
+             client,
+             :get,
+             "/data-integrations/#{URI.encode(slug, &URI.char_unreserved?/1)}/organization",
+             %{},
+             opts
+           ) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.DataIntegration.from_map/1)}
+    end
+  end
+
+  @doc """
+  Update an organization-owned data integration
+
+  Updates the description, enabled state, or custom credentials of the organization-owned data integration for a provider. For custom providers, `custom_provider` updates the OAuth definition, which is shared with the user-owned root. The `/organization` suffix selects the environment-level organization-owned root for the provider; it does not name a particular organization.
+
+  ## Parameters
+
+    * `slug` — The slug identifier of the data integration.
+    * `params` — request body map
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec update_data_integration_organization(WorkOS.Client.t(), String.t(), map(), keyword()) ::
+          {:ok, WorkOS.DataIntegration.t()} | {:error, WorkOS.Error.error()}
+  def update_data_integration_organization(client, slug, params \\ %{}, opts \\ []) do
+    with {:ok, body} <-
+           WorkOS.Client.request(
+             client,
+             :put,
+             "/data-integrations/#{URI.encode(slug, &URI.char_unreserved?/1)}/organization",
+             params,
+             opts
+           ) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.DataIntegration.from_map/1)}
+    end
+  end
+
+  @doc """
+  Delete an organization-owned data integration
+
+  Deletes the organization-owned data integration for a provider and all of its connected installations. For a custom provider, the provider definition is deleted once no user-owned root references it either. The `/organization` suffix selects the environment-level organization-owned root for the provider; it does not name a particular organization.
+
+  ## Parameters
+
+    * `slug` — The slug identifier of the data integration.
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec delete_data_integration_organization(WorkOS.Client.t(), String.t(), keyword()) ::
+          {:ok, term()} | {:error, WorkOS.Error.error()}
+  def delete_data_integration_organization(client, slug, opts \\ []) do
+    WorkOS.Client.request(
+      client,
+      :delete,
+      "/data-integrations/#{URI.encode(slug, &URI.char_unreserved?/1)}/organization",
+      %{},
+      opts
+    )
   end
 
   @doc """
@@ -223,137 +779,6 @@ defmodule WorkOS.Pipes do
              opts
            ) do
       {:ok, WorkOS.Cast.nested(body, &WorkOS.DataIntegrationAccessTokenResponse.from_map/1)}
-    end
-  end
-
-  @doc """
-  Get a connected account
-
-  Retrieves a user's [connected account](https://workos.com/docs/reference/pipes/connected-account) for a specific provider.
-
-  ## Parameters
-
-    * `user_id` — A [User](https://workos.com/docs/reference/authkit/user) identifier.
-    * `slug` — The slug identifier of the provider (e.g., `github`, `slack`, `notion`).
-    * `params` — query parameters: `:organization_id`
-    * `opts` — per-request options (see `WorkOS.Client.request/5`)
-  """
-  @spec get_user_connected_account(WorkOS.Client.t(), String.t(), String.t(), map(), keyword()) ::
-          {:ok, WorkOS.ConnectedAccount.t()} | {:error, WorkOS.Error.error()}
-  def get_user_connected_account(client, user_id, slug, params \\ %{}, opts \\ []) do
-    with {:ok, body} <-
-           WorkOS.Client.request(
-             client,
-             :get,
-             "/user_management/users/#{URI.encode(user_id, &URI.char_unreserved?/1)}/connected_accounts/#{URI.encode(slug, &URI.char_unreserved?/1)}",
-             params,
-             opts
-           ) do
-      {:ok, WorkOS.Cast.nested(body, &WorkOS.ConnectedAccount.from_map/1)}
-    end
-  end
-
-  @doc """
-  Import a connected account
-
-  Imports a [connected account](https://workos.com/docs/reference/pipes/connected-account) for a user by providing OAuth tokens directly. Use this to migrate existing connections or set up connections without going through the OAuth flow.
-
-  ## Parameters
-
-    * `user_id` — A [User](https://workos.com/docs/reference/authkit/user) identifier.
-    * `slug` — The slug identifier of the provider (e.g., `github`, `slack`, `notion`).
-    * `params` — request body map
-    * `opts` — per-request options (see `WorkOS.Client.request/5`)
-  """
-  @spec create_user_connected_account(WorkOS.Client.t(), String.t(), String.t(), map(), keyword()) ::
-          {:ok, WorkOS.ConnectedAccount.t()} | {:error, WorkOS.Error.error()}
-  def create_user_connected_account(client, user_id, slug, params \\ %{}, opts \\ []) do
-    with {:ok, body} <-
-           WorkOS.Client.request(
-             client,
-             :post,
-             "/user_management/users/#{URI.encode(user_id, &URI.char_unreserved?/1)}/connected_accounts/#{URI.encode(slug, &URI.char_unreserved?/1)}",
-             params,
-             opts
-           ) do
-      {:ok, WorkOS.Cast.nested(body, &WorkOS.ConnectedAccount.from_map/1)}
-    end
-  end
-
-  @doc """
-  Update a connected account
-
-  Updates a user's [connected account](https://workos.com/docs/reference/pipes/connected-account) tokens, scopes, or state for a specific provider.
-
-  ## Parameters
-
-    * `user_id` — A [User](https://workos.com/docs/reference/authkit/user) identifier.
-    * `slug` — The slug identifier of the provider (e.g., `github`, `slack`, `notion`).
-    * `params` — request body map
-    * `opts` — per-request options (see `WorkOS.Client.request/5`)
-  """
-  @spec update_user_connected_account(WorkOS.Client.t(), String.t(), String.t(), map(), keyword()) ::
-          {:ok, WorkOS.ConnectedAccount.t()} | {:error, WorkOS.Error.error()}
-  def update_user_connected_account(client, user_id, slug, params \\ %{}, opts \\ []) do
-    with {:ok, body} <-
-           WorkOS.Client.request(
-             client,
-             :put,
-             "/user_management/users/#{URI.encode(user_id, &URI.char_unreserved?/1)}/connected_accounts/#{URI.encode(slug, &URI.char_unreserved?/1)}",
-             params,
-             opts
-           ) do
-      {:ok, WorkOS.Cast.nested(body, &WorkOS.ConnectedAccount.from_map/1)}
-    end
-  end
-
-  @doc """
-  Delete a connected account
-
-  Disconnects WorkOS's account for the user, including removing any stored access and refresh tokens. The user will need to reauthorize if they want to reconnect. This does not revoke access on the provider side.
-
-  ## Parameters
-
-    * `user_id` — A [User](https://workos.com/docs/reference/authkit/user) identifier.
-    * `slug` — The slug identifier of the provider (e.g., `github`, `slack`, `notion`).
-    * `params` — query parameters: `:organization_id`
-    * `opts` — per-request options (see `WorkOS.Client.request/5`)
-  """
-  @spec delete_user_connected_account(WorkOS.Client.t(), String.t(), String.t(), map(), keyword()) ::
-          {:ok, term()} | {:error, WorkOS.Error.error()}
-  def delete_user_connected_account(client, user_id, slug, params \\ %{}, opts \\ []) do
-    WorkOS.Client.request(
-      client,
-      :delete,
-      "/user_management/users/#{URI.encode(user_id, &URI.char_unreserved?/1)}/connected_accounts/#{URI.encode(slug, &URI.char_unreserved?/1)}",
-      params,
-      opts
-    )
-  end
-
-  @doc """
-  List providers for a user
-
-  Retrieves a list of available providers and the user's connection status for each. Returns all providers configured for your environment, along with the user's [connected account](https://workos.com/docs/reference/pipes/connected-account) information where applicable.
-
-  ## Parameters
-
-    * `user_id` — A [User](https://workos.com/docs/reference/authkit/user) identifier to list providers and connected accounts for.
-    * `params` — query parameters: `:organization_id`
-    * `opts` — per-request options (see `WorkOS.Client.request/5`)
-  """
-  @spec list_user_data_providers(WorkOS.Client.t(), String.t(), map(), keyword()) ::
-          {:ok, WorkOS.DataIntegrationsListResponse.t()} | {:error, WorkOS.Error.error()}
-  def list_user_data_providers(client, user_id, params \\ %{}, opts \\ []) do
-    with {:ok, body} <-
-           WorkOS.Client.request(
-             client,
-             :get,
-             "/user_management/users/#{URI.encode(user_id, &URI.char_unreserved?/1)}/data_providers",
-             params,
-             opts
-           ) do
-      {:ok, WorkOS.Cast.nested(body, &WorkOS.DataIntegrationsListResponse.from_map/1)}
     end
   end
 end

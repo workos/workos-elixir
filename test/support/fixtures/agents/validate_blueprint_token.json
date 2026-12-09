@@ -1,0 +1,13 @@
+{
+  "valid": true,
+  "agent_instance_id": "agent_instance_id",
+  "agent_instance_session_id": "agent_instance_session_id",
+  "application_grant_id": "application_grant_id",
+  "organization_id": "organization_id",
+  "permissions": [
+    "permissions"
+  ],
+  "intent": "intent",
+  "acting_user_id": "acting_user_id",
+  "session_expires_at": "session_expires_at"
+}

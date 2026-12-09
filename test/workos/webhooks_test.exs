@@ -47,6 +47,17 @@ defmodule WorkOS.WebhooksTest do
              WorkOS.Webhooks.create_webhook_endpoint(client)
   end
 
+  test "get_webhook_endpoint succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "GET"
+      assert conn.request_path == "/webhook_endpoints/test_id"
+      Req.Test.json(conn, WorkOS.TestFixtures.fixture("webhooks/get_webhook_endpoint"))
+    end)
+
+    assert {:ok, %WorkOS.WebhookEndpoint{object: "webhook_endpoint", id: "id"}} =
+             WorkOS.Webhooks.get_webhook_endpoint(client, "test_id")
+  end
+
   test "update_webhook_endpoint succeeds", %{client: client} do
     Req.Test.stub(WorkOS.Client, fn conn ->
       assert conn.method == "PATCH"

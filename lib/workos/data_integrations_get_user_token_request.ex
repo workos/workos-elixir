@@ -7,12 +7,18 @@ defmodule WorkOS.DataIntegrationsGetUserTokenRequest do
 
   defstruct [
     :user_id,
-    :organization_id
+    :organization_id,
+    :connected_account_id,
+    :connection_owner,
+    :supports_multiple_connections
   ]
 
   @type t :: %__MODULE__{
           user_id: String.t(),
-          organization_id: String.t() | nil
+          organization_id: String.t() | nil,
+          connected_account_id: String.t() | nil,
+          connection_owner: WorkOS.DataIntegrationsGetUserTokenRequestConnectionOwner.t() | nil,
+          supports_multiple_connections: boolean() | nil
         }
 
   @doc false
@@ -20,7 +26,14 @@ defmodule WorkOS.DataIntegrationsGetUserTokenRequest do
   def from_map(map) when is_map(map) do
     %__MODULE__{
       user_id: map["user_id"],
-      organization_id: map["organization_id"]
+      organization_id: map["organization_id"],
+      connected_account_id: map["connected_account_id"],
+      connection_owner:
+        WorkOS.Cast.enum(
+          map["connection_owner"],
+          &WorkOS.DataIntegrationsGetUserTokenRequestConnectionOwner.cast/1
+        ),
+      supports_multiple_connections: map["supports_multiple_connections"]
     }
   end
 
@@ -29,7 +42,14 @@ defmodule WorkOS.DataIntegrationsGetUserTokenRequest do
   def to_map(%__MODULE__{} = struct) do
     WorkOS.Cast.drop_nils(%{
       "user_id" => struct.user_id,
-      "organization_id" => struct.organization_id
+      "organization_id" => struct.organization_id,
+      "connected_account_id" => struct.connected_account_id,
+      "connection_owner" =>
+        WorkOS.Cast.enum(
+          struct.connection_owner,
+          &WorkOS.DataIntegrationsGetUserTokenRequestConnectionOwner.dump/1
+        ),
+      "supports_multiple_connections" => struct.supports_multiple_connections
     })
   end
 end

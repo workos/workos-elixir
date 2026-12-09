@@ -2,7 +2,7 @@
 
 defmodule WorkOS.Authorization do
   @moduledoc """
-  Operations for the Authorization API.
+  Authorization and access control.
   """
 
   @doc """
@@ -13,7 +13,7 @@ defmodule WorkOS.Authorization do
   ## Parameters
 
     * `group_id` — The ID of the group.
-    * `params` — query parameters: `:before`, `:after_`, `:limit`, `:order`
+    * `params` — query parameters: `:before`, `:after`, `:limit`, `:order`
     * `opts` — per-request options (see `WorkOS.Client.request/5`)
   """
   @spec list_group_role_assignments(WorkOS.Client.t(), String.t(), map(), keyword()) ::
@@ -31,7 +31,7 @@ defmodule WorkOS.Authorization do
         list_group_role_assignments(
           client,
           group_id,
-          WorkOS.Page.next_params(params, "after", cursor),
+          Map.delete(WorkOS.Page.next_params(params, "after", cursor), "before"),
           opts
         )
       end
@@ -91,6 +91,29 @@ defmodule WorkOS.Authorization do
            ) do
       {:ok, WorkOS.Cast.nested(body, &WorkOS.GroupRoleAssignmentList.from_map/1)}
     end
+  end
+
+  @doc """
+  Update role assignments for a group
+
+  Add and remove role assignments for a group in a single atomic operation. Additions that already exist and removals that match no assignment are skipped. An assignment in both lists is rejected. `add` and `remove` must contain between 1 and 100 entries combined.
+
+  ## Parameters
+
+    * `group_id` — The ID of the group.
+    * `params` — request body map
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec patch_group_role_assignments(WorkOS.Client.t(), String.t(), map(), keyword()) ::
+          {:ok, term()} | {:error, WorkOS.Error.error()}
+  def patch_group_role_assignments(client, group_id, params \\ %{}, opts \\ []) do
+    WorkOS.Client.request(
+      client,
+      :patch,
+      "/authorization/groups/#{URI.encode(group_id, &URI.char_unreserved?/1)}/role_assignments",
+      params,
+      opts
+    )
   end
 
   @doc """
@@ -201,7 +224,7 @@ defmodule WorkOS.Authorization do
   ## Parameters
 
     * `organization_membership_id` — The ID of the organization membership.
-    * `params` — query parameters: `:before`, `:after_`, `:limit`, `:order`, `:permission_slug`, `:parent_resource_id`, `:parent_resource_type_slug`, `:parent_resource_external_id`
+    * `params` — query parameters: `:before`, `:after`, `:limit`, `:order`, `:permission_slug`, `:parent_resource_id`, `:parent_resource_type_slug`, `:parent_resource_external_id`
     * `opts` — per-request options (see `WorkOS.Client.request/5`)
   """
   @spec list_resources_for_membership(WorkOS.Client.t(), String.t(), map(), keyword()) ::
@@ -219,7 +242,7 @@ defmodule WorkOS.Authorization do
         list_resources_for_membership(
           client,
           organization_membership_id,
-          WorkOS.Page.next_params(params, "after", cursor),
+          Map.delete(WorkOS.Page.next_params(params, "after", cursor), "before"),
           opts
         )
       end
@@ -232,13 +255,13 @@ defmodule WorkOS.Authorization do
   @doc """
   List effective permissions for an organization membership on a resource
 
-  Returns all permissions the organization membership effectively has on a resource, including permissions inherited through roles assigned to ancestor resources.
+  Returns all permissions the organization membership effectively has on a resource, including permissions inherited through roles assigned to ancestor resources. Results are not filtered by the resource type: a permission is returned whenever a check for it on this resource would be authorized, and each permission is labeled with the resource type it is declared on.
 
   ## Parameters
 
     * `organization_membership_id` — The ID of the organization membership.
     * `resource_id` — The ID of the authorization resource.
-    * `params` — query parameters: `:before`, `:after_`, `:limit`, `:order`
+    * `params` — query parameters: `:before`, `:after`, `:limit`, `:order`
     * `opts` — per-request options (see `WorkOS.Client.request/5`)
   """
   @spec list_effective_permissions(WorkOS.Client.t(), String.t(), String.t(), map(), keyword()) ::
@@ -264,7 +287,7 @@ defmodule WorkOS.Authorization do
           client,
           organization_membership_id,
           resource_id,
-          WorkOS.Page.next_params(params, "after", cursor),
+          Map.delete(WorkOS.Page.next_params(params, "after", cursor), "before"),
           opts
         )
       end
@@ -277,14 +300,14 @@ defmodule WorkOS.Authorization do
   @doc """
   List effective permissions for an organization membership on a resource by external ID
 
-  Returns all permissions the organization membership effectively has on a resource identified by its external ID, including permissions inherited through roles assigned to ancestor resources.
+  Returns all permissions the organization membership effectively has on a resource identified by its external ID, including permissions inherited through roles assigned to ancestor resources. Results are not filtered by the resource type: a permission is returned whenever a check for it on this resource would be authorized, and each permission is labeled with the resource type it is declared on.
 
   ## Parameters
 
     * `organization_membership_id` — The ID of the organization membership.
     * `resource_type_slug` — The slug of the resource type.
     * `external_id` — An identifier you provide to reference the resource in your system.
-    * `params` — query parameters: `:before`, `:after_`, `:limit`, `:order`
+    * `params` — query parameters: `:before`, `:after`, `:limit`, `:order`
     * `opts` — per-request options (see `WorkOS.Client.request/5`)
   """
   @spec list_effective_permissions_by_external_id(
@@ -319,7 +342,7 @@ defmodule WorkOS.Authorization do
           organization_membership_id,
           resource_type_slug,
           external_id,
-          WorkOS.Page.next_params(params, "after", cursor),
+          Map.delete(WorkOS.Page.next_params(params, "after", cursor), "before"),
           opts
         )
       end
@@ -337,7 +360,7 @@ defmodule WorkOS.Authorization do
   ## Parameters
 
     * `organization_membership_id` — The ID of the organization membership.
-    * `params` — query parameters: `:before`, `:after_`, `:limit`, `:order`, `:resource_id`, `:resource_external_id`, `:resource_type_slug`
+    * `params` — query parameters: `:before`, `:after`, `:limit`, `:order`, `:resource_id`, `:resource_external_id`, `:resource_type_slug`
     * `opts` — per-request options (see `WorkOS.Client.request/5`)
   """
   @spec list_role_assignments(WorkOS.Client.t(), String.t(), map(), keyword()) ::
@@ -355,7 +378,7 @@ defmodule WorkOS.Authorization do
         list_role_assignments(
           client,
           organization_membership_id,
-          WorkOS.Page.next_params(params, "after", cursor),
+          Map.delete(WorkOS.Page.next_params(params, "after", cursor), "before"),
           opts
         )
       end
@@ -367,7 +390,7 @@ defmodule WorkOS.Authorization do
   @doc """
   Assign a role
 
-  Assign a role to an organization membership on a specific resource.
+  Assign a role to an organization membership on a specific resource. If the role is already assigned to the membership on that resource, the existing role assignment is returned and no changes are made.
 
   ## Parameters
 
@@ -388,6 +411,29 @@ defmodule WorkOS.Authorization do
            ) do
       {:ok, WorkOS.Cast.nested(body, &WorkOS.UserRoleAssignment.from_map/1)}
     end
+  end
+
+  @doc """
+  Update role assignments for an organization membership
+
+  Add and remove role assignments for an organization membership in a single atomic operation. Each entry identifies a role and a resource, either by `resource_id` or by `resource_type_slug` and `resource_external_id`; to change an organization-level role, target the organization resource. Additions that already exist and removals that match no assignment are skipped. An assignment in both lists is rejected, as is a removal of a role granted only through a group. `add` and `remove` must contain between 1 and 100 entries combined.
+
+  ## Parameters
+
+    * `organization_membership_id` — The ID of the organization membership.
+    * `params` — request body map
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec update_role_assignments(WorkOS.Client.t(), String.t(), map(), keyword()) ::
+          {:ok, term()} | {:error, WorkOS.Error.error()}
+  def update_role_assignments(client, organization_membership_id, params \\ %{}, opts \\ []) do
+    WorkOS.Client.request(
+      client,
+      :patch,
+      "/authorization/organization_memberships/#{URI.encode(organization_membership_id, &URI.char_unreserved?/1)}/role_assignments",
+      params,
+      opts
+    )
   end
 
   @doc """
@@ -798,7 +844,7 @@ defmodule WorkOS.Authorization do
     * `organization_id` — The ID of the organization that owns the resource.
     * `resource_type_slug` — The slug of the resource type this resource belongs to.
     * `external_id` — An identifier you provide to reference the resource in your system.
-    * `params` — query parameters: `:before`, `:after_`, `:limit`, `:order`, `:permission_slug`, `:assignment`
+    * `params` — query parameters: `:before`, `:after`, `:limit`, `:order`, `:permission_slug`, `:assignment`
     * `opts` — per-request options (see `WorkOS.Client.request/5`)
   """
   @spec list_memberships_for_resource_by_external_id(
@@ -833,7 +879,7 @@ defmodule WorkOS.Authorization do
           organization_id,
           resource_type_slug,
           external_id,
-          WorkOS.Page.next_params(params, "after", cursor),
+          Map.delete(WorkOS.Page.next_params(params, "after", cursor), "before"),
           opts
         )
       end
@@ -858,7 +904,7 @@ defmodule WorkOS.Authorization do
     * `organization_id` — The ID of the organization that owns the resource.
     * `resource_type_slug` — The slug of the resource type.
     * `external_id` — An identifier you provide to reference the resource in your system.
-    * `params` — query parameters: `:before`, `:after_`, `:limit`, `:order`, `:role_slug`
+    * `params` — query parameters: `:before`, `:after`, `:limit`, `:order`, `:role_slug`
     * `opts` — per-request options (see `WorkOS.Client.request/5`)
   """
   @spec list_role_assignments_for_resource_by_external_id(
@@ -892,7 +938,7 @@ defmodule WorkOS.Authorization do
           organization_id,
           resource_type_slug,
           external_id,
-          WorkOS.Page.next_params(params, "after", cursor),
+          Map.delete(WorkOS.Page.next_params(params, "after", cursor), "before"),
           opts
         )
       end
@@ -908,7 +954,7 @@ defmodule WorkOS.Authorization do
 
   ## Parameters
 
-    * `params` — query parameters: `:before`, `:after_`, `:limit`, `:order`, `:organization_id`, `:resource_type_slug`, `:resource_external_id`, `:parent_resource_id`, `:parent_resource_type_slug`, `:parent_external_id`
+    * `params` — query parameters: `:before`, `:after`, `:limit`, `:order`, `:organization_id`, `:resource_type_slug`, `:resource_external_id`, `:parent_resource_id`, `:parent_resource_type_slug`, `:parent_external_id`
     * `opts` — per-request options (see `WorkOS.Client.request/5`)
   """
   @spec list_resources(WorkOS.Client.t(), map(), keyword()) ::
@@ -919,7 +965,7 @@ defmodule WorkOS.Authorization do
       fetch_next = fn cursor ->
         list_resources(
           client,
-          WorkOS.Page.next_params(params, "after", cursor),
+          Map.delete(WorkOS.Page.next_params(params, "after", cursor), "before"),
           opts
         )
       end
@@ -1030,7 +1076,7 @@ defmodule WorkOS.Authorization do
   ## Parameters
 
     * `resource_id` — The ID of the authorization resource.
-    * `params` — query parameters: `:before`, `:after_`, `:limit`, `:order`, `:permission_slug`, `:assignment`
+    * `params` — query parameters: `:before`, `:after`, `:limit`, `:order`, `:permission_slug`, `:assignment`
     * `opts` — per-request options (see `WorkOS.Client.request/5`)
   """
   @spec list_memberships_for_resource(WorkOS.Client.t(), String.t(), map(), keyword()) ::
@@ -1049,7 +1095,7 @@ defmodule WorkOS.Authorization do
         list_memberships_for_resource(
           client,
           resource_id,
-          WorkOS.Page.next_params(params, "after", cursor),
+          Map.delete(WorkOS.Page.next_params(params, "after", cursor), "before"),
           opts
         )
       end
@@ -1072,7 +1118,7 @@ defmodule WorkOS.Authorization do
   ## Parameters
 
     * `resource_id` — The ID of the authorization resource.
-    * `params` — query parameters: `:before`, `:after_`, `:limit`, `:order`, `:role_slug`
+    * `params` — query parameters: `:before`, `:after`, `:limit`, `:order`, `:role_slug`
     * `opts` — per-request options (see `WorkOS.Client.request/5`)
   """
   @spec list_role_assignments_for_resource(WorkOS.Client.t(), String.t(), map(), keyword()) ::
@@ -1090,7 +1136,7 @@ defmodule WorkOS.Authorization do
         list_role_assignments_for_resource(
           client,
           resource_id,
-          WorkOS.Page.next_params(params, "after", cursor),
+          Map.delete(WorkOS.Page.next_params(params, "after", cursor), "before"),
           opts
         )
       end
@@ -1244,7 +1290,7 @@ defmodule WorkOS.Authorization do
 
   ## Parameters
 
-    * `params` — query parameters: `:before`, `:after_`, `:limit`, `:order`
+    * `params` — query parameters: `:before`, `:after`, `:limit`, `:order`
     * `opts` — per-request options (see `WorkOS.Client.request/5`)
   """
   @spec list_permissions(WorkOS.Client.t(), map(), keyword()) ::
@@ -1256,7 +1302,7 @@ defmodule WorkOS.Authorization do
       fetch_next = fn cursor ->
         list_permissions(
           client,
-          WorkOS.Page.next_params(params, "after", cursor),
+          Map.delete(WorkOS.Page.next_params(params, "after", cursor), "before"),
           opts
         )
       end

@@ -72,6 +72,16 @@ defmodule WorkOS.AuthorizationTest do
              WorkOS.Authorization.update_group_role_assignments(client, "test_group_id")
   end
 
+  test "patch_group_role_assignments succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "PATCH"
+      assert conn.request_path == "/authorization/groups/test_group_id/role_assignments"
+      Plug.Conn.send_resp(conn, 204, "")
+    end)
+
+    assert {:ok, _} = WorkOS.Authorization.patch_group_role_assignments(client, "test_group_id")
+  end
+
   test "delete_group_role_assignments succeeds", %{client: client} do
     Req.Test.stub(WorkOS.Client, fn conn ->
       assert conn.method == "DELETE"
@@ -292,6 +302,23 @@ defmodule WorkOS.AuthorizationTest do
 
     assert {:ok, %WorkOS.UserRoleAssignment{object: "role_assignment", id: "id"}} =
              WorkOS.Authorization.assign_role(client, "test_organization_membership_id")
+  end
+
+  test "update_role_assignments succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "PATCH"
+
+      assert conn.request_path ==
+               "/authorization/organization_memberships/test_organization_membership_id/role_assignments"
+
+      Plug.Conn.send_resp(conn, 204, "")
+    end)
+
+    assert {:ok, _} =
+             WorkOS.Authorization.update_role_assignments(
+               client,
+               "test_organization_membership_id"
+             )
   end
 
   test "remove_role succeeds", %{client: client} do

@@ -1,0 +1,12 @@
+{
+  "access_token": "access_token",
+  "token_type": "Bearer",
+  "expires_in": 1,
+  "refresh_token": "refresh_token",
+  "agent_instance_id": "agent_instance_id",
+  "new_instance": true,
+  "agent_instance_session_id": "agent_instance_session_id",
+  "permissions": [
+    "permissions"
+  ]
+}

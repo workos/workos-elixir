@@ -2,7 +2,7 @@
 
 defmodule WorkOS.OrganizationDomains do
   @moduledoc """
-  Operations for the OrganizationDomains API.
+  Manage organization domains.
   """
 
   @doc """
