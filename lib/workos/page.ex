@@ -66,11 +66,14 @@ defmodule WorkOS.Page do
     Stream.resource(
       fn -> page end,
       fn
-        nil ->
-          {:halt, nil}
+        {:next, current} ->
+          case next_page(current) do
+            nil -> {:halt, nil}
+            next -> {next.data, {:next, next}}
+          end
 
         %__MODULE__{} = current ->
-          {current.data, next_page(current)}
+          {current.data, {:next, current}}
       end,
       fn _ -> :ok end
     )
