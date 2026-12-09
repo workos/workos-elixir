@@ -185,6 +185,19 @@ defmodule WorkOS.Client do
   def put_inferred(params, _key, nil), do: params
   def put_inferred(params, key, value), do: Map.put_new(params, key, value)
 
+  # Fills `client_secret` for a request that sends the API key as the client
+  # secret: the sign-in calls and the SSO token exchange. `params` has string
+  # keys by now (`merge_defaults/2`). `function` is the name of the calling
+  # function, and this version does not use it.
+  #
+  # A `client_secret` that the caller passed stays. Each other request gets
+  # the API key of the client. Generated code calls this function and does
+  # not read `client.api_key` itself.
+  @doc false
+  @spec put_client_secret(map(), t(), String.t()) :: map()
+  def put_client_secret(params, client, _function),
+    do: put_inferred(params, "client_secret", client.api_key)
+
   # nil query values are omitted rather than sent as `key=`, matching build_url/3.
   defp put_query(req_options, query) do
     case Enum.reject(query, fn {_k, v} -> is_nil(v) end) do

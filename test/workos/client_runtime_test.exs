@@ -353,4 +353,31 @@ defmodule WorkOS.ClientRuntimeTest do
     assert {:ok, %WorkOS.Page{} = page} = WorkOS.AuditLogs.list_actions(build_client())
     assert page |> WorkOS.Page.stream() |> Enum.count() == 2
   end
+
+  describe "put_client_secret/3" do
+    test "fills the API key of the client as the client secret" do
+      params = %{"code" => "code_123"}
+      client = build_client(api_key: "sk_a")
+
+      assert WorkOS.Client.put_client_secret(params, client, "get_profile_and_token") ==
+               %{"code" => "code_123", "client_secret" => "sk_a"}
+    end
+
+    test "keeps a client secret that the caller passed" do
+      params = %{"client_secret" => "sk_passed"}
+      client = build_client(api_key: "sk_a")
+
+      assert WorkOS.Client.put_client_secret(params, client, "get_profile_and_token") ==
+               %{"client_secret" => "sk_passed"}
+    end
+
+    test "gives the same params as the read of the API key that it replaces" do
+      client = build_client(api_key: "sk_a")
+
+      for params <- [%{}, %{"code" => "code_123"}, %{"client_secret" => "sk_passed"}] do
+        assert WorkOS.Client.put_client_secret(params, client, "authenticate_with_code") ==
+                 WorkOS.Client.put_inferred(params, "client_secret", client.api_key)
+      end
+    end
+  end
 end
