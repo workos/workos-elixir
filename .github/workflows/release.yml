@@ -37,6 +37,17 @@ defaults:
 # A workload identity cannot publish the first release of a package. If a
 # provider package is not on hex.pm, its job publishes with the `HEX_API_KEY`
 # secret. Add the workload identity to the package after its first release.
+#
+# Each job builds the package with `mix hex.build` and attests it before the
+# publish step. If the attestation fails, the job stops and hex.pm gets no
+# package. `mix hex.publish` builds the package again in memory. Hex 2.6.0 or
+# later builds the same bytes from the same files, and the last step makes sure
+# that the checksum from `mix hex.publish` is the attested checksum. GitHub
+# keeps the attestation; hex.pm does not keep it or show it. To verify a
+# package from hex.pm:
+#
+#   mix hex.package fetch workos <version>
+#   gh attestation verify workos-<version>.tar --repo workos/workos-elixir
 jobs:
   publish:
     name: Publish to Hex
@@ -44,6 +55,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: workos
     permissions:
+      attestations: write
       contents: read
       id-token: write
     steps:
@@ -74,8 +86,32 @@ jobs:
             exit 1
           fi
 
+      - name: Build the package
+        id: package
+        run: |
+          VERSION="$(grep -oE '@version "[^"]+"' mix.exs | cut -d'"' -f2)"
+          TARBALL="$RUNNER_TEMP/workos-$VERSION.tar"
+          mix hex.build --output "$TARBALL"
+          echo "tarball=$TARBALL" >> "$GITHUB_OUTPUT"
+          echo "sha256=$(sha256sum "$TARBALL" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+      - name: Attest build provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: ${{ steps.package.outputs.tarball }}
+
       - name: Publish to Hex
-        run: mix hex.publish --yes
+        run: mix hex.publish --yes 2>&1 | tee "$RUNNER_TEMP/hex-publish.log"
+
+      # `mix hex.publish` prints the checksum of the package that it sends.
+      - name: Verify that Hex got the attested package
+        run: |
+          if ! grep -qF "$SHA256" "$RUNNER_TEMP/hex-publish.log"; then
+            echo "mix hex.publish did not print the attested checksum $SHA256" >&2
+            exit 1
+          fi
+        env:
+          SHA256: ${{ steps.package.outputs.sha256 }}
 
   publish-workload-identity-github-actions:
     name: Publish workos_workload_identity_github_actions to Hex
@@ -83,6 +119,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: workos_workload_identity_github_actions
     permissions:
+      attestations: write
       contents: read
       id-token: write
     defaults:
@@ -112,6 +149,20 @@ jobs:
             exit 1
           fi
 
+      - name: Build the package
+        id: package
+        run: |
+          VERSION="$(grep -oE '@version "[^"]+"' mix.exs | cut -d'"' -f2)"
+          TARBALL="$RUNNER_TEMP/workos_workload_identity_github_actions-$VERSION.tar"
+          mix hex.build --output "$TARBALL"
+          echo "tarball=$TARBALL" >> "$GITHUB_OUTPUT"
+          echo "sha256=$(sha256sum "$TARBALL" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+      - name: Attest build provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: ${{ steps.package.outputs.tarball }}
+
       # A workload identity cannot publish the first release of a package, so
       # the job must know if the package is on hex.pm.
       - name: Find the package on Hex
@@ -130,16 +181,26 @@ jobs:
 
       - name: Publish to Hex
         if: steps.hex-package.outputs.exists == 'true'
-        run: mix hex.publish --yes
+        run: mix hex.publish --yes 2>&1 | tee "$RUNNER_TEMP/hex-publish.log"
 
       # This step is for the first release only. When the package is on hex.pm,
       # remove this step and the lookup step. Then remove the `if` line from the
       # step before this one.
       - name: Publish the first release to Hex
         if: steps.hex-package.outputs.exists == 'false'
-        run: mix hex.publish --yes
+        run: mix hex.publish --yes 2>&1 | tee "$RUNNER_TEMP/hex-publish.log"
         env:
           HEX_API_KEY: ${{ secrets.HEX_API_KEY }}
+
+      # `mix hex.publish` prints the checksum of the package that it sends.
+      - name: Verify that Hex got the attested package
+        run: |
+          if ! grep -qF "$SHA256" "$RUNNER_TEMP/hex-publish.log"; then
+            echo "mix hex.publish did not print the attested checksum $SHA256" >&2
+            exit 1
+          fi
+        env:
+          SHA256: ${{ steps.package.outputs.sha256 }}
 
   publish-workload-identity-gcp:
     name: Publish workos_workload_identity_gcp to Hex
@@ -147,6 +208,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: workos_workload_identity_gcp
     permissions:
+      attestations: write
       contents: read
       id-token: write
     defaults:
@@ -176,6 +238,20 @@ jobs:
             exit 1
           fi
 
+      - name: Build the package
+        id: package
+        run: |
+          VERSION="$(grep -oE '@version "[^"]+"' mix.exs | cut -d'"' -f2)"
+          TARBALL="$RUNNER_TEMP/workos_workload_identity_gcp-$VERSION.tar"
+          mix hex.build --output "$TARBALL"
+          echo "tarball=$TARBALL" >> "$GITHUB_OUTPUT"
+          echo "sha256=$(sha256sum "$TARBALL" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+      - name: Attest build provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: ${{ steps.package.outputs.tarball }}
+
       # A workload identity cannot publish the first release of a package, so
       # the job must know if the package is on hex.pm.
       - name: Find the package on Hex
@@ -194,16 +270,26 @@ jobs:
 
       - name: Publish to Hex
         if: steps.hex-package.outputs.exists == 'true'
-        run: mix hex.publish --yes
+        run: mix hex.publish --yes 2>&1 | tee "$RUNNER_TEMP/hex-publish.log"
 
       # This step is for the first release only. When the package is on hex.pm,
       # remove this step and the lookup step. Then remove the `if` line from the
       # step before this one.
       - name: Publish the first release to Hex
         if: steps.hex-package.outputs.exists == 'false'
-        run: mix hex.publish --yes
+        run: mix hex.publish --yes 2>&1 | tee "$RUNNER_TEMP/hex-publish.log"
         env:
           HEX_API_KEY: ${{ secrets.HEX_API_KEY }}
+
+      # `mix hex.publish` prints the checksum of the package that it sends.
+      - name: Verify that Hex got the attested package
+        run: |
+          if ! grep -qF "$SHA256" "$RUNNER_TEMP/hex-publish.log"; then
+            echo "mix hex.publish did not print the attested checksum $SHA256" >&2
+            exit 1
+          fi
+        env:
+          SHA256: ${{ steps.package.outputs.sha256 }}
 
   publish-workload-identity-aws:
     name: Publish workos_workload_identity_aws to Hex
@@ -211,6 +297,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: workos_workload_identity_aws
     permissions:
+      attestations: write
       contents: read
       id-token: write
     defaults:
@@ -240,6 +327,20 @@ jobs:
             exit 1
           fi
 
+      - name: Build the package
+        id: package
+        run: |
+          VERSION="$(grep -oE '@version "[^"]+"' mix.exs | cut -d'"' -f2)"
+          TARBALL="$RUNNER_TEMP/workos_workload_identity_aws-$VERSION.tar"
+          mix hex.build --output "$TARBALL"
+          echo "tarball=$TARBALL" >> "$GITHUB_OUTPUT"
+          echo "sha256=$(sha256sum "$TARBALL" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+      - name: Attest build provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: ${{ steps.package.outputs.tarball }}
+
       # A workload identity cannot publish the first release of a package, so
       # the job must know if the package is on hex.pm.
       - name: Find the package on Hex
@@ -258,13 +359,23 @@ jobs:
 
       - name: Publish to Hex
         if: steps.hex-package.outputs.exists == 'true'
-        run: mix hex.publish --yes
+        run: mix hex.publish --yes 2>&1 | tee "$RUNNER_TEMP/hex-publish.log"
 
       # This step is for the first release only. When the package is on hex.pm,
       # remove this step and the lookup step. Then remove the `if` line from the
       # step before this one.
       - name: Publish the first release to Hex
         if: steps.hex-package.outputs.exists == 'false'
-        run: mix hex.publish --yes
+        run: mix hex.publish --yes 2>&1 | tee "$RUNNER_TEMP/hex-publish.log"
         env:
           HEX_API_KEY: ${{ secrets.HEX_API_KEY }}
+
+      # `mix hex.publish` prints the checksum of the package that it sends.
+      - name: Verify that Hex got the attested package
+        run: |
+          if ! grep -qF "$SHA256" "$RUNNER_TEMP/hex-publish.log"; then
+            echo "mix hex.publish did not print the attested checksum $SHA256" >&2
+            exit 1
+          fi
+        env:
+          SHA256: ${{ steps.package.outputs.sha256 }}
