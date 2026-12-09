@@ -7,6 +7,7 @@ defmodule WorkOS.ApiKeysRoundTripTest do
     data = %{
       "object" => "api_key",
       "id" => "id",
+      "owner" => %{"type" => "organization", "id" => "id"},
       "name" => "name",
       "obfuscated_value" => "obfuscated_value",
       "last_used_at" => "2024-01-01T00:00:00.000Z",
@@ -27,6 +28,7 @@ defmodule WorkOS.ApiKeysRoundTripTest do
       "api_key" => %{
         "object" => "api_key",
         "id" => "id",
+        "owner" => %{"type" => "organization", "id" => "id"},
         "name" => "name",
         "obfuscated_value" => "obfuscated_value",
         "last_used_at" => "2024-01-01T00:00:00.000Z",

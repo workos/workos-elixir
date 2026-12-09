@@ -58,7 +58,11 @@ defmodule WorkOS.ApiKey do
     WorkOS.Cast.drop_nils(%{
       "object" => struct.object,
       "id" => struct.id,
-      "owner" => struct.owner,
+      "owner" =>
+        WorkOS.Cast.dump_struct(struct.owner, fn
+          %WorkOS.ApiKeyOwner{} = variant -> WorkOS.ApiKeyOwner.to_map(variant)
+          %WorkOS.UserApiKeyOwner{} = variant -> WorkOS.UserApiKeyOwner.to_map(variant)
+        end),
       "name" => struct.name,
       "obfuscated_value" => struct.obfuscated_value,
       "last_used_at" => struct.last_used_at,

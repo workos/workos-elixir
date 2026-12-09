@@ -50,7 +50,14 @@ defmodule WorkOS.AgentRegistrationCredentialIssuedData do
       "object" => struct.object,
       "id" => struct.id,
       "agent_registration_id" => struct.agent_registration_id,
-      "detail" => struct.detail,
+      "detail" =>
+        WorkOS.Cast.dump_struct(struct.detail, fn
+          %WorkOS.AgentRegistrationCredentialIssuedDataDetail{} = variant ->
+            WorkOS.AgentRegistrationCredentialIssuedDataDetail.to_map(variant)
+
+          %WorkOS.AccessTokenAgentRegistrationCredentialIssuedDataDetail{} = variant ->
+            WorkOS.AccessTokenAgentRegistrationCredentialIssuedDataDetail.to_map(variant)
+        end),
       "created_at" => struct.created_at,
       "updated_at" => struct.updated_at
     })
