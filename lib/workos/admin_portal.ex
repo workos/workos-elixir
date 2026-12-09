@@ -2,7 +2,7 @@
 
 defmodule WorkOS.AdminPortal do
   @moduledoc """
-  Operations for the AdminPortal API.
+  Endpoints for the Admin Portal API.
   """
 
   @doc """
@@ -22,5 +22,21 @@ defmodule WorkOS.AdminPortal do
            WorkOS.Client.request(client, :post, "/portal/generate_link", params, opts) do
       {:ok, WorkOS.Cast.nested(body, &WorkOS.PortalLinkResponse.from_map/1)}
     end
+  end
+
+  @doc """
+  Revoke a Portal Link
+
+  Revokes every Portal Link generated for the given organization with the given `external_user_id`, and immediately ends any Admin Portal sessions that were started from those links. Use this when an admin is deprovisioned from your application: unopened links stop working, and their already-open portal sessions are ended. Only links that were generated with an `external_user_id` can be revoked, so pass one to `generate_link` for every admin you may later need to deprovision.
+
+  ## Parameters
+
+    * `params` — request body map
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec revoke_link(WorkOS.Client.t(), map(), keyword()) ::
+          {:ok, term()} | {:error, WorkOS.Error.error()}
+  def revoke_link(client, params \\ %{}, opts \\ []) do
+    WorkOS.Client.request(client, :post, "/portal/revoke_link", params, opts)
   end
 end

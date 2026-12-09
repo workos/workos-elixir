@@ -6,6 +6,9 @@ defmodule WorkOS.ConnectedAccountInput do
   """
 
   defstruct [
+    :account_display_name,
+    :account_identifier,
+    :config,
     :access_token,
     :refresh_token,
     :expires_at,
@@ -14,6 +17,9 @@ defmodule WorkOS.ConnectedAccountInput do
   ]
 
   @type t :: %__MODULE__{
+          account_display_name: String.t() | nil,
+          account_identifier: String.t() | nil,
+          config: %{optional(String.t()) => String.t()} | nil,
           access_token: String.t() | nil,
           refresh_token: String.t() | nil,
           expires_at: String.t() | nil,
@@ -25,6 +31,9 @@ defmodule WorkOS.ConnectedAccountInput do
   @spec from_map(map()) :: t()
   def from_map(map) when is_map(map) do
     %__MODULE__{
+      account_display_name: map["account_display_name"],
+      account_identifier: map["account_identifier"],
+      config: map["config"],
       access_token: map["access_token"],
       refresh_token: map["refresh_token"],
       expires_at: map["expires_at"],
@@ -37,6 +46,9 @@ defmodule WorkOS.ConnectedAccountInput do
   @spec to_map(t()) :: map()
   def to_map(%__MODULE__{} = struct) do
     WorkOS.Cast.drop_nils(%{
+      "account_display_name" => struct.account_display_name,
+      "account_identifier" => struct.account_identifier,
+      "config" => struct.config,
       "access_token" => struct.access_token,
       "refresh_token" => struct.refresh_token,
       "expires_at" => struct.expires_at,

@@ -1,0 +1,13 @@
+{
+  "object": "list",
+  "data": [
+    {
+      "object": "saml_idp_signing_certificate",
+      "id": "id",
+      "value": "value",
+      "not_before": "2024-01-01T00:00:00.000Z",
+      "not_after": "2024-01-01T00:00:00.000Z",
+      "created_at": "2024-01-01T00:00:00.000Z"
+    }
+  ]
+}

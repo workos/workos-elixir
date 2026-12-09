@@ -2,17 +2,17 @@
 
 defmodule WorkOS.Events do
   @moduledoc """
-  Operations for the Events API.
+  Query events and event streams.
   """
 
   @doc """
   List events
 
-  List events for the current environment.
+  List events for the current environment. Events are returned oldest first; use `after` to page forward.
 
   ## Parameters
 
-    * `params` — query parameters: `:before`, `:after_`, `:limit`, `:order`, `:events`, `:range_start`, `:range_end`, `:organization_id`
+    * `params` — query parameters: `:after`, `:limit`, `:events`, `:range_start`, `:range_end`, `:organization_id`
     * `opts` — per-request options (see `WorkOS.Client.request/5`)
   """
   @spec list_events(WorkOS.Client.t(), map(), keyword()) ::

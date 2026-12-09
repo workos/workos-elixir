@@ -7,5 +7,26 @@
       "id": "id",
       "name": "name"
     }
+  ],
+  "agent_client": {
+    "id": "id",
+    "name": "name"
+  },
+  "resource": {
+    "uri": "uri"
+  },
+  "organization": {
+    "id": "id",
+    "name": "name"
+  },
+  "agent_profiles": [
+    {
+      "id": "id",
+      "name": "name",
+      "permissions_enforcement": "rbac",
+      "permissions": [
+        "permissions"
+      ]
+    }
   ]
 }

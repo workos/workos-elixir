@@ -37,14 +37,14 @@ defmodule WorkOS.EventsTest do
   test "list_events encodes query parameters", %{client: client} do
     Req.Test.stub(WorkOS.Client, fn conn ->
       params = Plug.Conn.fetch_query_params(conn).query_params
-      assert params["before"] == "hello world&x"
+      assert params["after"] == "hello world&x"
       assert params["events"] == "a,b"
-      refute Map.has_key?(params, "after")
+      refute Map.has_key?(params, "limit")
       Req.Test.json(conn, %{"data" => [], "list_metadata" => %{"after" => nil}})
     end)
 
     assert {:ok, _} =
-             WorkOS.Events.list_events(client, %{before: "hello world&x", events: ["a", "b"]})
+             WorkOS.Events.list_events(client, %{after: "hello world&x", events: ["a", "b"]})
   end
 
   test "list_events honors per-request options", %{client: client} do

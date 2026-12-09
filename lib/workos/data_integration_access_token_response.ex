@@ -12,7 +12,7 @@ defmodule WorkOS.DataIntegrationAccessTokenResponse do
   ]
 
   @type t :: %__MODULE__{
-          active: true | nil,
+          active: true | false | nil,
           access_token: WorkOS.DataIntegrationAccessTokenResponseAccessToken.t() | nil,
           error: WorkOS.DataIntegrationAccessTokenResponseError.t() | nil
         }

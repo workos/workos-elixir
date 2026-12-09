@@ -2,7 +2,7 @@
 
 defmodule WorkOS.Organizations do
   @moduledoc """
-  Operations for the Organizations API.
+  Manage organizations.
   """
 
   @doc """
@@ -12,7 +12,7 @@ defmodule WorkOS.Organizations do
 
   ## Parameters
 
-    * `params` — query parameters: `:before`, `:after_`, `:limit`, `:order`, `:domains`, `:search`
+    * `params` — query parameters: `:before`, `:after`, `:limit`, `:order`, `:domains`, `:search`
     * `opts` — per-request options (see `WorkOS.Client.request/5`)
   """
   @spec list_organizations(WorkOS.Client.t(), map(), keyword()) ::
@@ -22,7 +22,7 @@ defmodule WorkOS.Organizations do
       fetch_next = fn cursor ->
         list_organizations(
           client,
-          WorkOS.Page.next_params(params, "after", cursor),
+          Map.delete(WorkOS.Page.next_params(params, "after", cursor), "before"),
           opts
         )
       end
@@ -38,7 +38,7 @@ defmodule WorkOS.Organizations do
 
   ## Parameters
 
-    * `params` — request body map
+    * `params` — request body map. Deprecated: `:domains` (see `WorkOS.OrganizationInput`).
     * `opts` — per-request options (see `WorkOS.Client.request/5`)
   """
   @spec create_organization(WorkOS.Client.t(), map(), keyword()) ::
@@ -180,7 +180,7 @@ defmodule WorkOS.Organizations do
   ## Parameters
 
     * `organization_id` — The ID of the organization.
-    * `params` — query parameters: `:before`, `:after_`, `:limit`, `:order`
+    * `params` — query parameters: `:before`, `:after`, `:limit`, `:order`
     * `opts` — per-request options (see `WorkOS.Client.request/5`)
   """
   @spec list_authorized_applications(WorkOS.Client.t(), String.t(), map(), keyword()) ::
@@ -199,7 +199,7 @@ defmodule WorkOS.Organizations do
         list_authorized_applications(
           client,
           organization_id,
-          WorkOS.Page.next_params(params, "after", cursor),
+          Map.delete(WorkOS.Page.next_params(params, "after", cursor), "before"),
           opts
         )
       end
@@ -212,5 +212,126 @@ defmodule WorkOS.Organizations do
          fetch_next
        )}
     end
+  end
+
+  @doc """
+  List IT contacts
+
+  Get the IT contacts for an organization.
+
+  ## Parameters
+
+    * `organization_id` — The ID of the organization.
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec list_it_contacts(WorkOS.Client.t(), String.t(), keyword()) ::
+          {:ok, WorkOS.ItContactList.t()} | {:error, WorkOS.Error.error()}
+  def list_it_contacts(client, organization_id, opts \\ []) do
+    with {:ok, body} <-
+           WorkOS.Client.request(
+             client,
+             :get,
+             "/organizations/#{URI.encode(organization_id, &URI.char_unreserved?/1)}/it_contacts",
+             %{},
+             opts
+           ) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.ItContactList.from_map/1)}
+    end
+  end
+
+  @doc """
+  Create an IT contact
+
+  Add an IT contact to an organization. No Admin Portal invitation is sent, though the contact is notified if the organization has a connection certificate nearing expiry.
+
+  ## Parameters
+
+    * `organization_id` — The ID of the organization.
+    * `params` — request body map
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec create_it_contact(WorkOS.Client.t(), String.t(), map(), keyword()) ::
+          {:ok, WorkOS.ItContact.t()} | {:error, WorkOS.Error.error()}
+  def create_it_contact(client, organization_id, params \\ %{}, opts \\ []) do
+    with {:ok, body} <-
+           WorkOS.Client.request(
+             client,
+             :post,
+             "/organizations/#{URI.encode(organization_id, &URI.char_unreserved?/1)}/it_contacts",
+             params,
+             opts
+           ) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.ItContact.from_map/1)}
+    end
+  end
+
+  @doc """
+  Delete an IT contact
+
+  Remove an IT contact from an organization and revoke the contact's active setup links.
+
+  ## Parameters
+
+    * `organization_id` — The ID of the organization.
+    * `contact_id` — The ID of the IT contact.
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec delete_it_contact(WorkOS.Client.t(), String.t(), String.t(), keyword()) ::
+          {:ok, term()} | {:error, WorkOS.Error.error()}
+  def delete_it_contact(client, organization_id, contact_id, opts \\ []) do
+    WorkOS.Client.request(
+      client,
+      :delete,
+      "/organizations/#{URI.encode(organization_id, &URI.char_unreserved?/1)}/it_contacts/#{URI.encode(contact_id, &URI.char_unreserved?/1)}",
+      %{},
+      opts
+    )
+  end
+
+  @doc """
+  Invite an IT contact
+
+  Create an Admin Portal setup link and email it to the IT contact. An organization can have at most one active invitation.
+
+  ## Parameters
+
+    * `organization_id` — The ID of the organization.
+    * `contact_id` — The ID of the IT contact.
+    * `params` — request body map
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec invite_it_contact(WorkOS.Client.t(), String.t(), String.t(), map(), keyword()) ::
+          {:ok, term()} | {:error, WorkOS.Error.error()}
+  def invite_it_contact(client, organization_id, contact_id, params \\ %{}, opts \\ []) do
+    WorkOS.Client.request(
+      client,
+      :post,
+      "/organizations/#{URI.encode(organization_id, &URI.char_unreserved?/1)}/it_contacts/#{URI.encode(contact_id, &URI.char_unreserved?/1)}/invite",
+      params,
+      opts
+    )
+  end
+
+  @doc """
+  Revoke an IT contact's invitation
+
+  Revoke the organization's active Admin Portal invitation.
+
+  ## Parameters
+
+    * `organization_id` — The ID of the organization.
+    * `contact_id` — The ID of the IT contact.
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec revoke_it_contact(WorkOS.Client.t(), String.t(), String.t(), keyword()) ::
+          {:ok, term()} | {:error, WorkOS.Error.error()}
+  def revoke_it_contact(client, organization_id, contact_id, opts \\ []) do
+    WorkOS.Client.request(
+      client,
+      :post,
+      "/organizations/#{URI.encode(organization_id, &URI.char_unreserved?/1)}/it_contacts/#{URI.encode(contact_id, &URI.char_unreserved?/1)}/revoke",
+      %{},
+      opts
+    )
   end
 end

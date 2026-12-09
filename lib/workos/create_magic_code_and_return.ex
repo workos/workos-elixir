@@ -11,7 +11,8 @@ defmodule WorkOS.CreateMagicCodeAndReturn do
     :ip_address,
     :user_agent,
     :radar_auth_attempt_id,
-    :signals_id
+    :signals_id,
+    :locale
   ]
 
   @type t :: %__MODULE__{
@@ -20,7 +21,8 @@ defmodule WorkOS.CreateMagicCodeAndReturn do
           ip_address: String.t() | nil,
           user_agent: String.t() | nil,
           radar_auth_attempt_id: String.t() | nil,
-          signals_id: String.t() | nil
+          signals_id: String.t() | nil,
+          locale: WorkOS.CreateMagicCodeAndReturnLocale.t() | nil
         }
 
   @doc false
@@ -32,7 +34,8 @@ defmodule WorkOS.CreateMagicCodeAndReturn do
       ip_address: map["ip_address"],
       user_agent: map["user_agent"],
       radar_auth_attempt_id: map["radar_auth_attempt_id"],
-      signals_id: map["signals_id"]
+      signals_id: map["signals_id"],
+      locale: WorkOS.Cast.enum(map["locale"], &WorkOS.CreateMagicCodeAndReturnLocale.cast/1)
     }
   end
 
@@ -45,7 +48,8 @@ defmodule WorkOS.CreateMagicCodeAndReturn do
       "ip_address" => struct.ip_address,
       "user_agent" => struct.user_agent,
       "radar_auth_attempt_id" => struct.radar_auth_attempt_id,
-      "signals_id" => struct.signals_id
+      "signals_id" => struct.signals_id,
+      "locale" => WorkOS.Cast.enum(struct.locale, &WorkOS.CreateMagicCodeAndReturnLocale.dump/1)
     })
   end
 end

@@ -1,0 +1,28 @@
+{
+  "object": "connected_account",
+  "id": "id",
+  "connection_role": "compatibility",
+  "account_identifier": "account_identifier",
+  "account_display_name": "account_display_name",
+  "user_id": "user_id",
+  "organization_id": "organization_id",
+  "scopes": [
+    "scopes"
+  ],
+  "auth_method": "oauth",
+  "api_key_last_4": "api_key_last_4",
+  "client_id": "client_id",
+  "client_secret_last_4": "client_secret_last_4",
+  "config": {},
+  "state": "connected",
+  "established_by_user_id": "established_by_user_id",
+  "state_reason": "establishing_member_membership_ended",
+  "created_at": "created_at",
+  "updated_at": "updated_at",
+  "warnings": [
+    {
+      "code": "duplicate_account_display_name",
+      "message": "message"
+    }
+  ]
+}

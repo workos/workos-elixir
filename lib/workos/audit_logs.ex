@@ -2,7 +2,7 @@
 
 defmodule WorkOS.AuditLogs do
   @moduledoc """
-  Operations for the AuditLogs API.
+  Create and query audit log events.
   """
 
   @doc """
@@ -38,7 +38,7 @@ defmodule WorkOS.AuditLogs do
   ## Parameters
 
     * `id` — Unique identifier of the Organization.
-    * `params` — request body map
+    * `params` — request body map. Deprecated: `:retention_period_in_days` (see `WorkOS.UpdateAuditLogsRetention`).
     * `opts` — per-request options (see `WorkOS.Client.request/5`)
   """
   @spec update_organization_audit_logs_retention(WorkOS.Client.t(), String.t(), map(), keyword()) ::
@@ -63,7 +63,7 @@ defmodule WorkOS.AuditLogs do
 
   ## Parameters
 
-    * `params` — query parameters: `:before`, `:after_`, `:limit`, `:order`
+    * `params` — query parameters: `:before`, `:after`, `:limit`, `:order`
     * `opts` — per-request options (see `WorkOS.Client.request/5`)
   """
   @spec list_actions(WorkOS.Client.t(), map(), keyword()) ::
@@ -73,7 +73,7 @@ defmodule WorkOS.AuditLogs do
       fetch_next = fn cursor ->
         list_actions(
           client,
-          WorkOS.Page.next_params(params, "after", cursor),
+          Map.delete(WorkOS.Page.next_params(params, "after", cursor), "before"),
           opts
         )
       end
@@ -90,7 +90,7 @@ defmodule WorkOS.AuditLogs do
   ## Parameters
 
     * `action_name` — The name of the Audit Log action.
-    * `params` — query parameters: `:before`, `:after_`, `:limit`, `:order`
+    * `params` — query parameters: `:before`, `:after`, `:limit`, `:order`
     * `opts` — per-request options (see `WorkOS.Client.request/5`)
   """
   @spec list_action_schemas(WorkOS.Client.t(), String.t(), map(), keyword()) ::
@@ -108,7 +108,7 @@ defmodule WorkOS.AuditLogs do
         list_action_schemas(
           client,
           action_name,
-          WorkOS.Page.next_params(params, "after", cursor),
+          Map.delete(WorkOS.Page.next_params(params, "after", cursor), "before"),
           opts
         )
       end
@@ -120,7 +120,7 @@ defmodule WorkOS.AuditLogs do
   @doc """
   Create Schema
 
-  Creates a new Audit Log schema used to validate the payload of incoming Audit Log Events. If the `action` does not exist, it will also be created.
+  Creates an Audit Log schema used to validate incoming Audit Log events, or returns the latest version if the submitted schema matches it. If the schema differs from the latest version, creates and returns a new version. If the action does not exist, creates the action and its first schema version.
 
   ## Parameters
 
@@ -151,8 +151,6 @@ defmodule WorkOS.AuditLogs do
   This API supports idempotency which guarantees that performing the same operation multiple times will have the same result as if the operation were performed only once. This is handy in situations where you may need to retry a request due to a failure or prevent accidental duplicate requests from creating more than one resource.
 
   To achieve idempotency, you can add `Idempotency-Key` request header to a Create Event request with a unique string as the value. Each subsequent request matching this unique string will return the same response. We suggest using [v4 UUIDs](https://en.wikipedia.org/wiki/Universally_unique_identifier) for idempotency keys to avoid collisions.
-
-  Idempotency keys expire after 24 hours. The API will generate a new response if you submit a request with an expired key.
 
   ## Parameters
 

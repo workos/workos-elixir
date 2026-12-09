@@ -2,7 +2,7 @@
 
 defmodule WorkOS.Webhooks do
   @moduledoc """
-  Operations for the Webhooks API.
+  Manage webhooks.
   """
 
   @doc """
@@ -12,7 +12,7 @@ defmodule WorkOS.Webhooks do
 
   ## Parameters
 
-    * `params` — query parameters: `:before`, `:after_`, `:limit`, `:order`
+    * `params` — query parameters: `:before`, `:after`, `:limit`, `:order`
     * `opts` — per-request options (see `WorkOS.Client.request/5`)
   """
   @spec list_webhook_endpoints(WorkOS.Client.t(), map(), keyword()) ::
@@ -22,7 +22,7 @@ defmodule WorkOS.Webhooks do
       fetch_next = fn cursor ->
         list_webhook_endpoints(
           client,
-          WorkOS.Page.next_params(params, "after", cursor),
+          Map.delete(WorkOS.Page.next_params(params, "after", cursor), "before"),
           opts
         )
       end
@@ -45,6 +45,31 @@ defmodule WorkOS.Webhooks do
           {:ok, WorkOS.WebhookEndpoint.t()} | {:error, WorkOS.Error.error()}
   def create_webhook_endpoint(client, params \\ %{}, opts \\ []) do
     with {:ok, body} <- WorkOS.Client.request(client, :post, "/webhook_endpoints", params, opts) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.WebhookEndpoint.from_map/1)}
+    end
+  end
+
+  @doc """
+  Get a Webhook Endpoint
+
+  Get the details of an existing webhook endpoint.
+
+  ## Parameters
+
+    * `id` — Unique identifier of the Webhook Endpoint.
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec get_webhook_endpoint(WorkOS.Client.t(), String.t(), keyword()) ::
+          {:ok, WorkOS.WebhookEndpoint.t()} | {:error, WorkOS.Error.error()}
+  def get_webhook_endpoint(client, id, opts \\ []) do
+    with {:ok, body} <-
+           WorkOS.Client.request(
+             client,
+             :get,
+             "/webhook_endpoints/#{URI.encode(id, &URI.char_unreserved?/1)}",
+             %{},
+             opts
+           ) do
       {:ok, WorkOS.Cast.nested(body, &WorkOS.WebhookEndpoint.from_map/1)}
     end
   end

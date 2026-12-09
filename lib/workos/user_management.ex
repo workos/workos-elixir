@@ -2,7 +2,7 @@
 
 defmodule WorkOS.UserManagement do
   @moduledoc """
-  Operations for the UserManagement API.
+  Manage users, authentication, and sessions.
   """
 
   @doc """
@@ -331,7 +331,7 @@ defmodule WorkOS.UserManagement do
 
   ## Parameters
 
-    * `params` — request body map. Required: `:code`, `:verification_id`, `:phone_number`, `:pending_authentication_token`. Optional: `:ip_address`, `:device_id`, `:user_agent`.
+    * `params` — request body map. Required: `:code`, `:pending_authentication_token`. Optional: `:verification_id`, `:phone_number`, `:ip_address`, `:device_id`, `:user_agent`.
     * `opts` — per-request options (see `WorkOS.Client.request/5`)
   """
   @spec authenticate_with_radar_sms_challenge(WorkOS.Client.t(), map(), keyword()) ::
@@ -472,13 +472,94 @@ defmodule WorkOS.UserManagement do
   end
 
   @doc """
+  List MCP resource indicators
+
+  Lists the MCP resource indicators configured for an environment.
+
+  ## Parameters
+
+    * `params` — query parameters: `:before`, `:after`, `:limit`, `:order`
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec list_authkit_oauth_resources(WorkOS.Client.t(), map(), keyword()) ::
+          {:ok, WorkOS.Page.t(WorkOS.AuthkitOAuthResource.t())} | {:error, WorkOS.Error.error()}
+  def list_authkit_oauth_resources(client, params \\ %{}, opts \\ []) do
+    with {:ok, body} <-
+           WorkOS.Client.request(
+             client,
+             :get,
+             "/user_management/authkit_oauth_resources",
+             params,
+             opts
+           ) do
+      fetch_next = fn cursor ->
+        list_authkit_oauth_resources(
+          client,
+          Map.delete(WorkOS.Page.next_params(params, "after", cursor), "before"),
+          opts
+        )
+      end
+
+      {:ok,
+       WorkOS.Page.from_map(body, "data", &WorkOS.AuthkitOAuthResource.from_map/1, fetch_next)}
+    end
+  end
+
+  @doc """
+  Create an MCP resource indicator
+
+  Adds an MCP resource indicator (RFC 8707) to an environment, leaving any others in place.
+
+  ## Parameters
+
+    * `params` — request body map
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec create_authkit_oauth_resource(WorkOS.Client.t(), map(), keyword()) ::
+          {:ok, WorkOS.AuthkitOAuthResource.t()} | {:error, WorkOS.Error.error()}
+  def create_authkit_oauth_resource(client, params \\ %{}, opts \\ []) do
+    with {:ok, body} <-
+           WorkOS.Client.request(
+             client,
+             :post,
+             "/user_management/authkit_oauth_resources",
+             params,
+             opts
+           ) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.AuthkitOAuthResource.from_map/1)}
+    end
+  end
+
+  @doc """
+  Delete an MCP resource indicator
+
+  Removes an MCP resource indicator from an environment. Any application consents granted against it are removed too.
+
+  ## Parameters
+
+    * `id` — The ID of the MCP resource indicator to delete.
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec delete_authkit_oauth_resource(WorkOS.Client.t(), String.t(), keyword()) ::
+          {:ok, term()} | {:error, WorkOS.Error.error()}
+  def delete_authkit_oauth_resource(client, id, opts \\ []) do
+    WorkOS.Client.request(
+      client,
+      :delete,
+      "/user_management/authkit_oauth_resources/#{URI.encode(id, &URI.char_unreserved?/1)}",
+      %{},
+      opts
+    )
+  end
+
+  @doc """
   List CORS origins
 
   Lists the CORS origins for the current environment.
 
   ## Parameters
 
-    * `params` — query parameters: `:before`, `:after_`, `:limit`, `:order`
+    * `params` — query parameters: `:before`, `:after`, `:limit`, `:order`
     * `opts` — per-request options (see `WorkOS.Client.request/5`)
   """
   @spec list_cors_origins(WorkOS.Client.t(), map(), keyword()) ::
@@ -489,7 +570,7 @@ defmodule WorkOS.UserManagement do
       fetch_next = fn cursor ->
         list_cors_origins(
           client,
-          WorkOS.Page.next_params(params, "after", cursor),
+          Map.delete(WorkOS.Page.next_params(params, "after", cursor), "before"),
           opts
         )
       end
@@ -515,6 +596,28 @@ defmodule WorkOS.UserManagement do
            WorkOS.Client.request(client, :post, "/user_management/cors_origins", params, opts) do
       {:ok, WorkOS.Cast.nested(body, &WorkOS.CORSOriginResponse.from_map/1)}
     end
+  end
+
+  @doc """
+  Delete a CORS origin
+
+  Deletes a CORS origin from the API key's application.
+
+  ## Parameters
+
+    * `id` — The ID of the CORS origin to delete.
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec delete_cors_origin(WorkOS.Client.t(), String.t(), keyword()) ::
+          {:ok, term()} | {:error, WorkOS.Error.error()}
+  def delete_cors_origin(client, id, opts \\ []) do
+    WorkOS.Client.request(
+      client,
+      :delete,
+      "/user_management/cors_origins/#{URI.encode(id, &URI.char_unreserved?/1)}",
+      %{},
+      opts
+    )
   end
 
   @doc """
@@ -618,7 +721,7 @@ defmodule WorkOS.UserManagement do
 
   ## Parameters
 
-    * `params` — query parameters: `:before`, `:after_`, `:limit`, `:order`, `:organization` (deprecated), `:organization_id`, `:email`
+    * `params` — query parameters: `:before`, `:after`, `:limit`, `:order`, `:organization` (deprecated), `:organization_id`, `:email`
     * `opts` — per-request options (see `WorkOS.Client.request/5`)
   """
   @spec list_users(WorkOS.Client.t(), map(), keyword()) ::
@@ -629,7 +732,7 @@ defmodule WorkOS.UserManagement do
       fetch_next = fn cursor ->
         list_users(
           client,
-          WorkOS.Page.next_params(params, "after", cursor),
+          Map.delete(WorkOS.Page.next_params(params, "after", cursor), "before"),
           opts
         )
       end
@@ -675,6 +778,32 @@ defmodule WorkOS.UserManagement do
              client,
              :get,
              "/user_management/users/external_id/#{URI.encode(external_id, &URI.char_unreserved?/1)}",
+             %{},
+             opts
+           ) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.User.from_map/1)}
+    end
+  end
+
+  @doc """
+  Get a user by identity
+
+  Get the user that holds an identity, by the identity's provider and its ID in that provider, as returned by [Get user identities](https://workos.com/docs/reference/authkit/identity/list).
+
+  ## Parameters
+
+    * `provider` — The OAuth provider of the identity, the same value you pass as `provider` to [Get authorization URL](https://workos.com/docs/reference/authkit/authentication/get-authorization-url) (case-insensitive).
+    * `idp_id` — The unique ID of the user in the external identity provider.
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec get_identity(WorkOS.Client.t(), String.t(), String.t(), keyword()) ::
+          {:ok, WorkOS.User.t()} | {:error, WorkOS.Error.error()}
+  def get_identity(client, provider, idp_id, opts \\ []) do
+    with {:ok, body} <-
+           WorkOS.Client.request(
+             client,
+             :get,
+             "/user_management/users/identities/#{URI.encode(provider, &URI.char_unreserved?/1)}/#{URI.encode(idp_id, &URI.char_unreserved?/1)}",
              %{},
              opts
            ) do
@@ -841,17 +970,18 @@ defmodule WorkOS.UserManagement do
   ## Parameters
 
     * `id` — The ID of the user.
+    * `params` — request body map
     * `opts` — per-request options (see `WorkOS.Client.request/5`)
   """
-  @spec send_verification_email(WorkOS.Client.t(), String.t(), keyword()) ::
+  @spec send_verification_email(WorkOS.Client.t(), String.t(), map(), keyword()) ::
           {:ok, WorkOS.SendVerificationEmailResponse.t()} | {:error, WorkOS.Error.error()}
-  def send_verification_email(client, id, opts \\ []) do
+  def send_verification_email(client, id, params \\ %{}, opts \\ []) do
     with {:ok, body} <-
            WorkOS.Client.request(
              client,
              :post,
              "/user_management/users/#{URI.encode(id, &URI.char_unreserved?/1)}/email_verification/send",
-             %{},
+             params,
              opts
            ) do
       {:ok, WorkOS.Cast.nested(body, &WorkOS.SendVerificationEmailResponse.from_map/1)}
@@ -891,7 +1021,7 @@ defmodule WorkOS.UserManagement do
   ## Parameters
 
     * `id` — The ID of the user.
-    * `params` — query parameters: `:before`, `:after_`, `:limit`, `:order`
+    * `params` — query parameters: `:before`, `:after`, `:limit`, `:order`
     * `opts` — per-request options (see `WorkOS.Client.request/5`)
   """
   @spec list_sessions(WorkOS.Client.t(), String.t(), map(), keyword()) ::
@@ -909,7 +1039,7 @@ defmodule WorkOS.UserManagement do
         list_sessions(
           client,
           id,
-          WorkOS.Page.next_params(params, "after", cursor),
+          Map.delete(WorkOS.Page.next_params(params, "after", cursor), "before"),
           opts
         )
       end
@@ -926,7 +1056,7 @@ defmodule WorkOS.UserManagement do
 
   ## Parameters
 
-    * `params` — query parameters: `:before`, `:after_`, `:limit`, `:order`, `:organization_id`, `:email`
+    * `params` — query parameters: `:before`, `:after`, `:limit`, `:order`, `:organization_id`, `:email`
     * `opts` — per-request options (see `WorkOS.Client.request/5`)
   """
   @spec list_invitations(WorkOS.Client.t(), map(), keyword()) ::
@@ -937,7 +1067,7 @@ defmodule WorkOS.UserManagement do
       fetch_next = fn cursor ->
         list_invitations(
           client,
-          WorkOS.Page.next_params(params, "after", cursor),
+          Map.delete(WorkOS.Page.next_params(params, "after", cursor), "before"),
           opts
         )
       end
@@ -1129,6 +1259,74 @@ defmodule WorkOS.UserManagement do
   end
 
   @doc """
+  List logout URIs
+
+  Lists the logout URIs of the API key's application.
+
+  ## Parameters
+
+    * `params` — query parameters: `:before`, `:after`, `:limit`, `:order`
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec list_logout_uris(WorkOS.Client.t(), map(), keyword()) ::
+          {:ok, WorkOS.Page.t(WorkOS.LogoutUri.t())} | {:error, WorkOS.Error.error()}
+  def list_logout_uris(client, params \\ %{}, opts \\ []) do
+    with {:ok, body} <-
+           WorkOS.Client.request(client, :get, "/user_management/logout_uris", params, opts) do
+      fetch_next = fn cursor ->
+        list_logout_uris(
+          client,
+          Map.delete(WorkOS.Page.next_params(params, "after", cursor), "before"),
+          opts
+        )
+      end
+
+      {:ok, WorkOS.Page.from_map(body, "data", &WorkOS.LogoutUri.from_map/1, fetch_next)}
+    end
+  end
+
+  @doc """
+  Create a logout URI
+
+  Creates a new logout URI for the API key's application. The first logout URI of an application becomes its default.
+
+  ## Parameters
+
+    * `params` — request body map
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec create_logout_uris(WorkOS.Client.t(), map(), keyword()) ::
+          {:ok, WorkOS.LogoutUri.t()} | {:error, WorkOS.Error.error()}
+  def create_logout_uris(client, params \\ %{}, opts \\ []) do
+    with {:ok, body} <-
+           WorkOS.Client.request(client, :post, "/user_management/logout_uris", params, opts) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.LogoutUri.from_map/1)}
+    end
+  end
+
+  @doc """
+  Delete a logout URI
+
+  Deletes a logout URI from the API key's application. If it was the default, the application's oldest remaining logout URI becomes the default.
+
+  ## Parameters
+
+    * `id` — The ID of the logout URI to delete.
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec delete_logout_uris(WorkOS.Client.t(), String.t(), keyword()) ::
+          {:ok, term()} | {:error, WorkOS.Error.error()}
+  def delete_logout_uris(client, id, opts \\ []) do
+    WorkOS.Client.request(
+      client,
+      :delete,
+      "/user_management/logout_uris/#{URI.encode(id, &URI.char_unreserved?/1)}",
+      %{},
+      opts
+    )
+  end
+
+  @doc """
   Create a Magic Auth code
 
   Creates a one-time authentication code that can be sent to the user's email address. The code expires in 10 minutes. To verify the code, [authenticate the user with Magic Auth](https://workos.com/docs/reference/authkit/authentication/magic-auth).
@@ -1181,7 +1379,7 @@ defmodule WorkOS.UserManagement do
 
   ## Parameters
 
-    * `params` — query parameters: `:before`, `:after_`, `:limit`, `:order`
+    * `params` — query parameters: `:before`, `:after`, `:limit`, `:order`
     * `opts` — per-request options (see `WorkOS.Client.request/5`)
   """
   @spec list_redirect_uris(WorkOS.Client.t(), map(), keyword()) ::
@@ -1192,7 +1390,7 @@ defmodule WorkOS.UserManagement do
       fetch_next = fn cursor ->
         list_redirect_uris(
           client,
-          WorkOS.Page.next_params(params, "after", cursor),
+          Map.delete(WorkOS.Page.next_params(params, "after", cursor), "before"),
           opts
         )
       end
@@ -1216,6 +1414,57 @@ defmodule WorkOS.UserManagement do
   def create_redirect_uri(client, params \\ %{}, opts \\ []) do
     with {:ok, body} <-
            WorkOS.Client.request(client, :post, "/user_management/redirect_uris", params, opts) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.RedirectUri.from_map/1)}
+    end
+  end
+
+  @doc """
+  Get a redirect URI
+
+  Gets a redirect URI of an application.
+
+  ## Parameters
+
+    * `id` — The ID of the redirect URI.
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec get_redirect_uris(WorkOS.Client.t(), String.t(), keyword()) ::
+          {:ok, WorkOS.RedirectUri.t()} | {:error, WorkOS.Error.error()}
+  def get_redirect_uris(client, id, opts \\ []) do
+    with {:ok, body} <-
+           WorkOS.Client.request(
+             client,
+             :get,
+             "/user_management/redirect_uris/#{URI.encode(id, &URI.char_unreserved?/1)}",
+             %{},
+             opts
+           ) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.RedirectUri.from_map/1)}
+    end
+  end
+
+  @doc """
+  Update a redirect URI
+
+  Updates a redirect URI. Setting `default` to `true` makes it the application's default redirect URI in place of the previous one. An application always has one default, so `default` cannot be set to `false` on the current default; set another redirect URI as the default instead.
+
+  ## Parameters
+
+    * `id` — The ID of the redirect URI to update.
+    * `params` — request body map
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec update_redirect_uris(WorkOS.Client.t(), String.t(), map(), keyword()) ::
+          {:ok, WorkOS.RedirectUri.t()} | {:error, WorkOS.Error.error()}
+  def update_redirect_uris(client, id, params \\ %{}, opts \\ []) do
+    with {:ok, body} <-
+           WorkOS.Client.request(
+             client,
+             :patch,
+             "/user_management/redirect_uris/#{URI.encode(id, &URI.char_unreserved?/1)}",
+             params,
+             opts
+           ) do
       {:ok, WorkOS.Cast.nested(body, &WorkOS.RedirectUri.from_map/1)}
     end
   end
@@ -1250,7 +1499,7 @@ defmodule WorkOS.UserManagement do
   ## Parameters
 
     * `user_id` — The ID of the user.
-    * `params` — query parameters: `:before`, `:after_`, `:limit`, `:order`
+    * `params` — query parameters: `:before`, `:after`, `:limit`, `:order`
     * `opts` — per-request options (see `WorkOS.Client.request/5`)
   """
   @spec list_user_authorized_applications(WorkOS.Client.t(), String.t(), map(), keyword()) ::
@@ -1269,7 +1518,7 @@ defmodule WorkOS.UserManagement do
         list_user_authorized_applications(
           client,
           user_id,
-          WorkOS.Page.next_params(params, "after", cursor),
+          Map.delete(WorkOS.Page.next_params(params, "after", cursor), "before"),
           opts
         )
       end
@@ -1308,6 +1557,186 @@ defmodule WorkOS.UserManagement do
   end
 
   @doc """
+  Delete a waitlist entry
+
+  Remove the entry from the waitlist. Its email address can join again unless a user with that email now exists in the environment. Deleting the entry does not revoke an invitation created by approving it — [revoke that invitation](https://workos.com/docs/reference/authkit/invitation/revoke) separately to withdraw access.
+
+  ## Parameters
+
+    * `id` — The unique ID of the waitlist entry.
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec delete_waitlist_entry(WorkOS.Client.t(), String.t(), keyword()) ::
+          {:ok, term()} | {:error, WorkOS.Error.error()}
+  def delete_waitlist_entry(client, id, opts \\ []) do
+    WorkOS.Client.request(
+      client,
+      :delete,
+      "/user_management/waitlist_entries/#{URI.encode(id, &URI.char_unreserved?/1)}",
+      %{},
+      opts
+    )
+  end
+
+  @doc """
+  Approve a waitlist entry
+
+  Approve a waitlist entry, create an invitation for its email address, and send the invitation email. Approving a denied entry reverses the denial. The approval is saved even when the invitation steps fail, so instead of retrying the approval, recover based on the outcome:
+
+  - `200` — the entry is approved. If invitation creation failed, no invitation exists yet; [send](https://workos.com/docs/reference/authkit/invitation/send) one.
+  - `422` with code `invitation_email_not_sent` — the entry is approved and an invitation exists, but its email was not sent; [resend](https://workos.com/docs/reference/authkit/invitation/resend) it.
+  - `422` with code `invalid_state` — the entry was already approved.
+
+  ## Parameters
+
+    * `id` — The unique ID of the waitlist entry.
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec create_waitlist_entry_approve(WorkOS.Client.t(), String.t(), keyword()) ::
+          {:ok, WorkOS.WaitlistEntry.t()} | {:error, WorkOS.Error.error()}
+  def create_waitlist_entry_approve(client, id, opts \\ []) do
+    with {:ok, body} <-
+           WorkOS.Client.request(
+             client,
+             :post,
+             "/user_management/waitlist_entries/#{URI.encode(id, &URI.char_unreserved?/1)}/approve",
+             %{},
+             opts
+           ) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.WaitlistEntry.from_map/1)}
+    end
+  end
+
+  @doc """
+  Deny a waitlist entry
+
+  Deny a pending waitlist entry. Denying an entry that is not pending fails with the code `invalid_state`. A denial can be reversed by approving the entry.
+
+  ## Parameters
+
+    * `id` — The unique ID of the waitlist entry.
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec create_waitlist_entry_deny(WorkOS.Client.t(), String.t(), keyword()) ::
+          {:ok, WorkOS.WaitlistEntry.t()} | {:error, WorkOS.Error.error()}
+  def create_waitlist_entry_deny(client, id, opts \\ []) do
+    with {:ok, body} <-
+           WorkOS.Client.request(
+             client,
+             :post,
+             "/user_management/waitlist_entries/#{URI.encode(id, &URI.char_unreserved?/1)}/deny",
+             %{},
+             opts
+           ) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.WaitlistEntry.from_map/1)}
+    end
+  end
+
+  @doc """
+  List waitlists
+
+  Get a list of the waitlists in the environment. All waitlists are returned in a single response — this endpoint is not paginated, so the `list_metadata` cursors are always `null`.
+
+  ## Parameters
+
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec list_waitlists(WorkOS.Client.t(), keyword()) ::
+          {:ok, WorkOS.WaitlistListResponse.t()} | {:error, WorkOS.Error.error()}
+  def list_waitlists(client, opts \\ []) do
+    with {:ok, body} <-
+           WorkOS.Client.request(client, :get, "/user_management/waitlists", %{}, opts) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.WaitlistListResponse.from_map/1)}
+    end
+  end
+
+  @doc """
+  Get a waitlist
+
+  Get the details of an existing waitlist.
+
+  ## Parameters
+
+    * `id` — The unique ID of the waitlist, or the literal `default` for the environment's default waitlist. The default waitlist is created when its first entry is added, so read requests for `default` return a `404` until then.
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec get_waitlist(WorkOS.Client.t(), String.t(), keyword()) ::
+          {:ok, WorkOS.Waitlist.t()} | {:error, WorkOS.Error.error()}
+  def get_waitlist(client, id, opts \\ []) do
+    with {:ok, body} <-
+           WorkOS.Client.request(
+             client,
+             :get,
+             "/user_management/waitlists/#{URI.encode(id, &URI.char_unreserved?/1)}",
+             %{},
+             opts
+           ) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.Waitlist.from_map/1)}
+    end
+  end
+
+  @doc """
+  List waitlist entries
+
+  Get a list of entries on a waitlist matching the criteria specified.
+
+  ## Parameters
+
+    * `id` — The unique ID of the waitlist, or the literal `default` for the environment's default waitlist. The default waitlist is created when its first entry is added, so read requests for `default` return a `404` until then.
+    * `params` — query parameters: `:before`, `:after`, `:limit`, `:order`, `:state`, `:email`
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec list_waitlist_entries(WorkOS.Client.t(), String.t(), map(), keyword()) ::
+          {:ok, WorkOS.Page.t(WorkOS.WaitlistEntry.t())} | {:error, WorkOS.Error.error()}
+  def list_waitlist_entries(client, id, params \\ %{}, opts \\ []) do
+    with {:ok, body} <-
+           WorkOS.Client.request(
+             client,
+             :get,
+             "/user_management/waitlists/#{URI.encode(id, &URI.char_unreserved?/1)}/entries",
+             params,
+             opts
+           ) do
+      fetch_next = fn cursor ->
+        list_waitlist_entries(
+          client,
+          id,
+          Map.delete(WorkOS.Page.next_params(params, "after", cursor), "before"),
+          opts
+        )
+      end
+
+      {:ok, WorkOS.Page.from_map(body, "data", &WorkOS.WaitlistEntry.from_map/1, fetch_next)}
+    end
+  end
+
+  @doc """
+  Create a waitlist entry
+
+  Add an email address to the waitlist. Email addresses are normalized and unique per environment: a request for an email address already on the waitlist returns the existing entry unchanged (still with status `201`) and does not send another confirmation email. If a user with the email address already exists in the environment, the request fails with the code `user_already_exists`.
+
+  ## Parameters
+
+    * `id` — The unique ID of the waitlist, or the literal `default` for the environment's default waitlist. Use `default` when adding the first entry — the default waitlist is created automatically.
+    * `params` — request body map
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec create_waitlist_entry(WorkOS.Client.t(), String.t(), map(), keyword()) ::
+          {:ok, WorkOS.WaitlistEntry.t()} | {:error, WorkOS.Error.error()}
+  def create_waitlist_entry(client, id, params \\ %{}, opts \\ []) do
+    with {:ok, body} <-
+           WorkOS.Client.request(
+             client,
+             :post,
+             "/user_management/waitlists/#{URI.encode(id, &URI.char_unreserved?/1)}/entries",
+             params,
+             opts
+           ) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.WaitlistEntry.from_map/1)}
+    end
+  end
+
+  @doc """
   List API keys for a user
 
   Get a list of API keys owned by a specific user.
@@ -1315,7 +1744,7 @@ defmodule WorkOS.UserManagement do
   ## Parameters
 
     * `user_id` — Unique identifier of the user.
-    * `params` — query parameters: `:before`, `:after_`, `:limit`, `:order`, `:organization_id`
+    * `params` — query parameters: `:before`, `:after`, `:limit`, `:order`, `:organization_id`
     * `opts` — per-request options (see `WorkOS.Client.request/5`)
   """
   @spec list_user_api_keys(WorkOS.Client.t(), String.t(), map(), keyword()) ::
@@ -1333,7 +1762,7 @@ defmodule WorkOS.UserManagement do
         list_user_api_keys(
           client,
           user_id,
-          WorkOS.Page.next_params(params, "after", cursor),
+          Map.delete(WorkOS.Page.next_params(params, "after", cursor), "before"),
           opts
         )
       end

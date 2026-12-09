@@ -2,7 +2,7 @@
 
 defmodule WorkOS.AgentAdminValidateCredentialRequest do
   @moduledoc """
-  AgentAdminValidateCredentialRequest model.
+  The agent credential to validate. Either an `api_key` or an `access_token`, discriminated by `type`.
   """
 
   defstruct [

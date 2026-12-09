@@ -2,7 +2,7 @@
 
 defmodule WorkOS.FeatureFlagOwner do
   @moduledoc """
-  FeatureFlagOwner model.
+  The owner of the Feature Flag.
   """
 
   defstruct [

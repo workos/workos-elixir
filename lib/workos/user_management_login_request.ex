@@ -8,13 +8,15 @@ defmodule WorkOS.UserManagementLoginRequest do
   defstruct [
     :external_auth_id,
     :user,
-    :user_consent_options
+    :user_consent_options,
+    :organization_id
   ]
 
   @type t :: %__MODULE__{
           external_auth_id: String.t(),
           user: WorkOS.UserObject.t(),
-          user_consent_options: [WorkOS.UserConsentOption.t()] | nil
+          user_consent_options: [WorkOS.UserConsentOption.t()] | nil,
+          organization_id: String.t() | nil
         }
 
   @doc false
@@ -24,7 +26,8 @@ defmodule WorkOS.UserManagementLoginRequest do
       external_auth_id: map["external_auth_id"],
       user: WorkOS.Cast.nested(map["user"], &WorkOS.UserObject.from_map/1),
       user_consent_options:
-        WorkOS.Cast.list(map["user_consent_options"], &WorkOS.UserConsentOption.from_map/1)
+        WorkOS.Cast.list(map["user_consent_options"], &WorkOS.UserConsentOption.from_map/1),
+      organization_id: map["organization_id"]
     }
   end
 
@@ -37,7 +40,8 @@ defmodule WorkOS.UserManagementLoginRequest do
       "user_consent_options" =>
         WorkOS.Cast.list(struct.user_consent_options, fn item ->
           WorkOS.Cast.dump_struct(item, &WorkOS.UserConsentOption.to_map/1)
-        end)
+        end),
+      "organization_id" => struct.organization_id
     })
   end
 end

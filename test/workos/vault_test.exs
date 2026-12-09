@@ -13,6 +13,31 @@ defmodule WorkOS.VaultTest do
     {:ok, client: client}
   end
 
+  test "list_keys succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "GET"
+      assert conn.request_path == "/vault/v1/keys"
+      Req.Test.json(conn, WorkOS.TestFixtures.fixture("vault/list_keys"))
+    end)
+
+    assert {:ok,
+            %WorkOS.Page{
+              data: [
+                %WorkOS.VaultKeySummary{created_at: "2024-01-01T00:00:00.000Z", id: "id"} | _
+              ]
+            }} = WorkOS.Vault.list_keys(client)
+  end
+
+  test "list_keys handles an empty page", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      Req.Test.json(conn, %{"data" => [], "list_metadata" => %{"after" => nil}})
+    end)
+
+    assert {:ok, %WorkOS.Page{data: []} = page} = WorkOS.Vault.list_keys(client)
+    refute WorkOS.Page.has_more?(page)
+    assert page |> WorkOS.Page.stream() |> Enum.to_list() == []
+  end
+
   test "create_data_key succeeds", %{client: client} do
     Req.Test.stub(WorkOS.Client, fn conn ->
       assert conn.method == "POST"
@@ -36,6 +61,19 @@ defmodule WorkOS.VaultTest do
              WorkOS.Vault.create_decrypt(client)
   end
 
+  test "update_metadata succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "PUT"
+      assert conn.request_path == "/vault/v1/keys/metadata"
+      Req.Test.json(conn, WorkOS.TestFixtures.fixture("vault/update_metadata"))
+    end)
+
+    assert {:ok,
+            %WorkOS.VaultKeyMetadataResponse{
+              additional_properties: %{"key" => %WorkOS.VaultKey{}}
+            }} = WorkOS.Vault.update_metadata(client)
+  end
+
   test "create_rekey succeeds", %{client: client} do
     Req.Test.stub(WorkOS.Client, fn conn ->
       assert conn.method == "POST"
@@ -46,6 +84,43 @@ defmodule WorkOS.VaultTest do
     assert {:ok,
             %WorkOS.CreateDataKeyResponse{data_key: "data_key", encrypted_keys: "encrypted_keys"}} =
              WorkOS.Vault.create_rekey(client)
+  end
+
+  test "get_key succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "GET"
+      assert conn.request_path == "/vault/v1/keys/test_id"
+      Req.Test.json(conn, WorkOS.TestFixtures.fixture("vault/get_key"))
+    end)
+
+    assert {:ok,
+            %WorkOS.VaultKey{created_at: "2024-01-01T00:00:00.000Z", description: "description"}} =
+             WorkOS.Vault.get_key(client, "test_id")
+  end
+
+  test "update_key succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "PUT"
+      assert conn.request_path == "/vault/v1/keys/test_id"
+      Req.Test.json(conn, WorkOS.TestFixtures.fixture("vault/update_key"))
+    end)
+
+    assert {:ok, %WorkOS.UpdateVaultKeyResponse{success: true}} =
+             WorkOS.Vault.update_key(client, "test_id")
+  end
+
+  test "delete_key succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "DELETE"
+      assert conn.request_path == "/vault/v1/keys/test_id"
+      Req.Test.json(conn, WorkOS.TestFixtures.fixture("vault/delete_key"))
+    end)
+
+    assert {:ok,
+            %WorkOS.DeleteVaultKeyResponse{
+              scheduled_deletion: "2024-01-01T00:00:00.000Z",
+              success: true
+            }} = WorkOS.Vault.delete_key(client, "test_id")
   end
 
   test "list_kv succeeds", %{client: client} do
@@ -145,7 +220,7 @@ defmodule WorkOS.VaultTest do
     assert {:ok, %WorkOS.VersionListResponse{}} = WorkOS.Vault.list_kv_versions(client, "test_id")
   end
 
-  test "list_kv encodes query parameters", %{client: client} do
+  test "list_keys encodes query parameters", %{client: client} do
     Req.Test.stub(WorkOS.Client, fn conn ->
       params = Plug.Conn.fetch_query_params(conn).query_params
       assert params["limit"] == "hello world&x"
@@ -153,17 +228,17 @@ defmodule WorkOS.VaultTest do
       Req.Test.json(conn, %{"data" => [], "list_metadata" => %{"after" => nil}})
     end)
 
-    assert {:ok, _} = WorkOS.Vault.list_kv(client, %{limit: "hello world&x"})
+    assert {:ok, _} = WorkOS.Vault.list_keys(client, %{limit: "hello world&x"})
   end
 
-  test "create_data_key honors per-request options", %{client: client} do
+  test "list_keys honors per-request options", %{client: client} do
     Req.Test.stub(WorkOS.Client, fn conn ->
       assert Plug.Conn.get_req_header(conn, "x-custom") == ["value"]
       assert conn.host == "override.example.com"
       Plug.Conn.send_resp(conn, 204, "")
     end)
 
-    WorkOS.Vault.create_data_key(client, %{},
+    WorkOS.Vault.list_keys(client, %{},
       headers: [{"x-custom", "value"}],
       base_url: "https://override.example.com"
     )
@@ -176,6 +251,6 @@ defmodule WorkOS.VaultTest do
       |> Req.Test.json(%{"message" => "Unauthorized"})
     end)
 
-    assert {:error, %WorkOS.ApiError{status: 401}} = WorkOS.Vault.create_data_key(client)
+    assert {:error, %WorkOS.ApiError{status: 401}} = WorkOS.Vault.list_keys(client)
   end
 end

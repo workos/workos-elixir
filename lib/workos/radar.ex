@@ -2,7 +2,7 @@
 
 defmodule WorkOS.Radar do
   @moduledoc """
-  Operations for the Radar API.
+  Radar fraud detection.
   """
 
   @doc """
@@ -44,6 +44,31 @@ defmodule WorkOS.Radar do
       params,
       opts
     )
+  end
+
+  @doc """
+  Get a Radar detection
+
+  Get a Radar detection from the last 30 days, including the evidence for why Radar fired.
+
+  ## Parameters
+
+    * `id` — The unique ID of the Radar detection.
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec get_detection(WorkOS.Client.t(), String.t(), keyword()) ::
+          {:ok, WorkOS.RadarDetection.t()} | {:error, WorkOS.Error.error()}
+  def get_detection(client, id, opts \\ []) do
+    with {:ok, body} <-
+           WorkOS.Client.request(
+             client,
+             :get,
+             "/radar/detections/#{URI.encode(id, &URI.char_unreserved?/1)}",
+             %{},
+             opts
+           ) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.RadarDetection.from_map/1)}
+    end
   end
 
   @doc """

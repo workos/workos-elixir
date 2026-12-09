@@ -8,7 +8,6 @@ defmodule WorkOS.UserIdentitiesGetItemProvider do
   @type t ::
           :apple_oauth
           | :bitbucket_oauth
-          | :discord_oauth
           | :github_oauth
           | :git_lab_oauth
           | :google_oauth
@@ -27,7 +26,6 @@ defmodule WorkOS.UserIdentitiesGetItemProvider do
     do: [
       :apple_oauth,
       :bitbucket_oauth,
-      :discord_oauth,
       :github_oauth,
       :git_lab_oauth,
       :google_oauth,
@@ -45,7 +43,6 @@ defmodule WorkOS.UserIdentitiesGetItemProvider do
   @spec cast(String.t() | nil) :: t() | String.t() | nil
   def cast("AppleOAuth"), do: :apple_oauth
   def cast("BitbucketOAuth"), do: :bitbucket_oauth
-  def cast("DiscordOAuth"), do: :discord_oauth
   def cast("GithubOAuth"), do: :github_oauth
   def cast("GitLabOAuth"), do: :git_lab_oauth
   def cast("GoogleOAuth"), do: :google_oauth
@@ -63,7 +60,6 @@ defmodule WorkOS.UserIdentitiesGetItemProvider do
   @spec dump(t() | String.t()) :: String.t()
   def dump(:apple_oauth), do: "AppleOAuth"
   def dump(:bitbucket_oauth), do: "BitbucketOAuth"
-  def dump(:discord_oauth), do: "DiscordOAuth"
   def dump(:github_oauth), do: "GithubOAuth"
   def dump(:git_lab_oauth), do: "GitLabOAuth"
   def dump(:google_oauth), do: "GoogleOAuth"

@@ -3,20 +3,31 @@
 defmodule WorkOS.UpdateAuditLogsRetention do
   @moduledoc """
   UpdateAuditLogsRetention model.
+
+  ## Deprecated fields
+
+    * `:retention_period_in_days` — The number of days Audit Log events will be retained. Valid values are `30` through `330` in 30-day increments and `365` through `3650` in 365-day increments. Deprecated: use `retention_period` instead. Mutually exclusive with `retention_period`.
   """
 
   defstruct [
+    :retention_period,
     :retention_period_in_days
   ]
 
   @type t :: %__MODULE__{
-          retention_period_in_days: integer()
+          retention_period: WorkOS.UpdateAuditLogsRetentionRetentionPeriod.t() | nil,
+          retention_period_in_days: integer() | nil
         }
 
   @doc false
   @spec from_map(map()) :: t()
   def from_map(map) when is_map(map) do
     %__MODULE__{
+      retention_period:
+        WorkOS.Cast.enum(
+          map["retention_period"],
+          &WorkOS.UpdateAuditLogsRetentionRetentionPeriod.cast/1
+        ),
       retention_period_in_days: map["retention_period_in_days"]
     }
   end
@@ -25,6 +36,11 @@ defmodule WorkOS.UpdateAuditLogsRetention do
   @spec to_map(t()) :: map()
   def to_map(%__MODULE__{} = struct) do
     WorkOS.Cast.drop_nils(%{
+      "retention_period" =>
+        WorkOS.Cast.enum(
+          struct.retention_period,
+          &WorkOS.UpdateAuditLogsRetentionRetentionPeriod.dump/1
+        ),
       "retention_period_in_days" => struct.retention_period_in_days
     })
   end

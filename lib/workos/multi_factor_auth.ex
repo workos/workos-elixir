@@ -2,7 +2,7 @@
 
 defmodule WorkOS.MultiFactorAuth do
   @moduledoc """
-  Operations for the MultiFactorAuth API.
+  Multi-factor authentication factor management.
   """
 
   @doc """
@@ -130,7 +130,7 @@ defmodule WorkOS.MultiFactorAuth do
   ## Parameters
 
     * `userland_user_id` — The ID of the [user](https://workos.com/docs/reference/authkit/user).
-    * `params` — query parameters: `:before`, `:after_`, `:limit`, `:order`
+    * `params` — query parameters: `:before`, `:after`, `:limit`, `:order`
     * `opts` — per-request options (see `WorkOS.Client.request/5`)
   """
   @spec list_user_auth_factors(WorkOS.Client.t(), String.t(), map(), keyword()) ::
@@ -148,7 +148,7 @@ defmodule WorkOS.MultiFactorAuth do
         list_user_auth_factors(
           client,
           userland_user_id,
-          WorkOS.Page.next_params(params, "after", cursor),
+          Map.delete(WorkOS.Page.next_params(params, "after", cursor), "before"),
           opts
         )
       end

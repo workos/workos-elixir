@@ -24,6 +24,16 @@ defmodule WorkOS.AdminPortalTest do
              WorkOS.AdminPortal.generate_link(client)
   end
 
+  test "revoke_link succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "POST"
+      assert conn.request_path == "/portal/revoke_link"
+      Plug.Conn.send_resp(conn, 204, "")
+    end)
+
+    assert {:ok, _} = WorkOS.AdminPortal.revoke_link(client)
+  end
+
   test "generate_link honors per-request options", %{client: client} do
     Req.Test.stub(WorkOS.Client, fn conn ->
       assert Plug.Conn.get_req_header(conn, "x-custom") == ["value"]

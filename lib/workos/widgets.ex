@@ -2,7 +2,7 @@
 
 defmodule WorkOS.Widgets do
   @moduledoc """
-  Operations for the Widgets API.
+  Widget endpoints.
   """
 
   @doc """

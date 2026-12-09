@@ -9,22 +9,22 @@ defmodule WorkOS.WebhookEndpoint do
     :object,
     :id,
     :endpoint_url,
-    :secret,
     :status,
     :events,
     :created_at,
-    :updated_at
+    :updated_at,
+    :secret
   ]
 
   @type t :: %__MODULE__{
           object: String.t(),
           id: String.t(),
           endpoint_url: String.t(),
-          secret: String.t(),
           status: WorkOS.WebhookEndpointStatus.t(),
           events: [String.t()],
           created_at: String.t(),
-          updated_at: String.t()
+          updated_at: String.t(),
+          secret: String.t() | nil
         }
 
   @doc false
@@ -34,11 +34,11 @@ defmodule WorkOS.WebhookEndpoint do
       object: map["object"],
       id: map["id"],
       endpoint_url: map["endpoint_url"],
-      secret: map["secret"],
       status: WorkOS.Cast.enum(map["status"], &WorkOS.WebhookEndpointStatus.cast/1),
       events: map["events"],
       created_at: map["created_at"],
-      updated_at: map["updated_at"]
+      updated_at: map["updated_at"],
+      secret: map["secret"]
     }
   end
 
@@ -49,11 +49,11 @@ defmodule WorkOS.WebhookEndpoint do
       "object" => struct.object,
       "id" => struct.id,
       "endpoint_url" => struct.endpoint_url,
-      "secret" => struct.secret,
       "status" => WorkOS.Cast.enum(struct.status, &WorkOS.WebhookEndpointStatus.dump/1),
       "events" => struct.events,
       "created_at" => struct.created_at,
-      "updated_at" => struct.updated_at
+      "updated_at" => struct.updated_at,
+      "secret" => struct.secret
     })
   end
 end

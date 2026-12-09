@@ -5,6 +5,7 @@
       "id": "id",
       "slug": "slug",
       "integration_type": "integration_type",
+      "ownership": "user",
       "description": "description",
       "enabled": true,
       "state": "valid",
@@ -22,6 +23,9 @@
       },
       "installation": {
         "id": "id",
+        "connection_role": "compatibility",
+        "account_identifier": "account_identifier",
+        "account_display_name": "account_display_name",
         "user_id": "user_id",
         "organization_id": "organization_id",
         "api_key_last_4": "api_key_last_4"

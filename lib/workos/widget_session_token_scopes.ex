@@ -7,6 +7,8 @@ defmodule WorkOS.WidgetSessionTokenScopes do
 
   @type t ::
           :widgets_users_table_manage
+          | :widgets_user_api_keys_manage_self
+          | :widgets_user_api_keys_manage_all
           | :widgets_domain_verification_manage
           | :widgets_sso_manage
           | :widgets_api_keys_manage
@@ -19,6 +21,8 @@ defmodule WorkOS.WidgetSessionTokenScopes do
   def values,
     do: [
       :widgets_users_table_manage,
+      :widgets_user_api_keys_manage_self,
+      :widgets_user_api_keys_manage_all,
       :widgets_domain_verification_manage,
       :widgets_sso_manage,
       :widgets_api_keys_manage,
@@ -30,6 +34,8 @@ defmodule WorkOS.WidgetSessionTokenScopes do
   @doc "Casts a wire string to its atom; unknown values pass through unchanged."
   @spec cast(String.t() | nil) :: t() | String.t() | nil
   def cast("widgets:users-table:manage"), do: :widgets_users_table_manage
+  def cast("widgets:user-api-keys:manage-self"), do: :widgets_user_api_keys_manage_self
+  def cast("widgets:user-api-keys:manage-all"), do: :widgets_user_api_keys_manage_all
   def cast("widgets:domain-verification:manage"), do: :widgets_domain_verification_manage
   def cast("widgets:sso:manage"), do: :widgets_sso_manage
   def cast("widgets:api-keys:manage"), do: :widgets_api_keys_manage
@@ -41,6 +47,8 @@ defmodule WorkOS.WidgetSessionTokenScopes do
   @doc "Dumps an atom back to its wire string."
   @spec dump(t() | String.t()) :: String.t()
   def dump(:widgets_users_table_manage), do: "widgets:users-table:manage"
+  def dump(:widgets_user_api_keys_manage_self), do: "widgets:user-api-keys:manage-self"
+  def dump(:widgets_user_api_keys_manage_all), do: "widgets:user-api-keys:manage-all"
   def dump(:widgets_domain_verification_manage), do: "widgets:domain-verification:manage"
   def dump(:widgets_sso_manage), do: "widgets:sso:manage"
   def dump(:widgets_api_keys_manage), do: "widgets:api-keys:manage"

@@ -3,6 +3,10 @@
 defmodule WorkOS.OrganizationInput do
   @moduledoc """
   OrganizationInput model.
+
+  ## Deprecated fields
+
+    * `:domains` — The domains associated with the organization. Deprecated in favor of `domain_data`.
   """
 
   defstruct [

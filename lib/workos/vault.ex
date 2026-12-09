@@ -2,8 +2,34 @@
 
 defmodule WorkOS.Vault do
   @moduledoc """
-  Operations for the Vault API.
+  Vault data encryption endpoints.
   """
+
+  @doc """
+  List keys
+
+  List the encryption keys in the environment with cursor-based pagination.
+
+  ## Parameters
+
+    * `params` — query parameters: `:limit`, `:before`, `:after`, `:search`
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec list_keys(WorkOS.Client.t(), map(), keyword()) ::
+          {:ok, WorkOS.Page.t(WorkOS.VaultKeySummary.t())} | {:error, WorkOS.Error.error()}
+  def list_keys(client, params \\ %{}, opts \\ []) do
+    with {:ok, body} <- WorkOS.Client.request(client, :get, "/vault/v1/keys", params, opts) do
+      fetch_next = fn cursor ->
+        list_keys(
+          client,
+          Map.delete(WorkOS.Page.next_params(params, "after", cursor), "before"),
+          opts
+        )
+      end
+
+      {:ok, WorkOS.Page.from_map(body, "data", &WorkOS.VaultKeySummary.from_map/1, fetch_next)}
+    end
+  end
 
   @doc """
   Create a data key
@@ -44,6 +70,25 @@ defmodule WorkOS.Vault do
   end
 
   @doc """
+  Get keys by context
+
+  Look up the keys for a key context. Each key-value pair in `key_context` is looked up on its own and returns the key Vault uses for that pair. The response maps the ID of each key found to its metadata, in the same shape as getting a single key. Pairs with no key are left out, so the response is an empty object when none of them has a key. This request only reads keys; it never creates one.
+
+  ## Parameters
+
+    * `params` — request body map
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec update_metadata(WorkOS.Client.t(), map(), keyword()) ::
+          {:ok, WorkOS.VaultKeyMetadataResponse.t()} | {:error, WorkOS.Error.error()}
+  def update_metadata(client, params \\ %{}, opts \\ []) do
+    with {:ok, body} <-
+           WorkOS.Client.request(client, :put, "/vault/v1/keys/metadata", params, opts) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.VaultKeyMetadataResponse.from_map/1)}
+    end
+  end
+
+  @doc """
   Re-encrypt a data key
 
   Decrypt an existing data key and re-encrypt it under a new key context.
@@ -62,13 +107,89 @@ defmodule WorkOS.Vault do
   end
 
   @doc """
+  Get a key
+
+  Fetch the metadata of an encryption key.
+
+  ## Parameters
+
+    * `id` — Unique identifier of the key.
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec get_key(WorkOS.Client.t(), String.t(), keyword()) ::
+          {:ok, WorkOS.VaultKey.t()} | {:error, WorkOS.Error.error()}
+  def get_key(client, id, opts \\ []) do
+    with {:ok, body} <-
+           WorkOS.Client.request(
+             client,
+             :get,
+             "/vault/v1/keys/#{URI.encode(id, &URI.char_unreserved?/1)}",
+             %{},
+             opts
+           ) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.VaultKey.from_map/1)}
+    end
+  end
+
+  @doc """
+  Update a key's rotation period
+
+  Set how often a key is automatically rotated. Automatic rotation is enabled if it isn't already.
+
+  ## Parameters
+
+    * `id` — Unique identifier of the key.
+    * `params` — request body map
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec update_key(WorkOS.Client.t(), String.t(), map(), keyword()) ::
+          {:ok, WorkOS.UpdateVaultKeyResponse.t()} | {:error, WorkOS.Error.error()}
+  def update_key(client, id, params \\ %{}, opts \\ []) do
+    with {:ok, body} <-
+           WorkOS.Client.request(
+             client,
+             :put,
+             "/vault/v1/keys/#{URI.encode(id, &URI.char_unreserved?/1)}",
+             params,
+             opts
+           ) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.UpdateVaultKeyResponse.from_map/1)}
+    end
+  end
+
+  @doc """
+  Delete a key
+
+  Schedule a key managed by WorkOS Vault for deletion. The key stops working as soon as the deletion is scheduled, so it can no longer create or decrypt data keys. Its key material is destroyed after a waiting period of at least 7 days, on the `scheduled_deletion` date in the response. The key counts toward the environment's unique key limit until it is destroyed. Deleting a key that is already scheduled for deletion returns its existing deletion date. A scheduled deletion can't be canceled through the API.
+
+  ## Parameters
+
+    * `id` — Unique identifier of the key.
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec delete_key(WorkOS.Client.t(), String.t(), keyword()) ::
+          {:ok, WorkOS.DeleteVaultKeyResponse.t()} | {:error, WorkOS.Error.error()}
+  def delete_key(client, id, opts \\ []) do
+    with {:ok, body} <-
+           WorkOS.Client.request(
+             client,
+             :delete,
+             "/vault/v1/keys/#{URI.encode(id, &URI.char_unreserved?/1)}",
+             %{},
+             opts
+           ) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.DeleteVaultKeyResponse.from_map/1)}
+    end
+  end
+
+  @doc """
   List objects
 
   List all encrypted objects with cursor-based pagination.
 
   ## Parameters
 
-    * `params` — query parameters: `:limit`, `:before`, `:after_`, `:order`, `:search`, `:updated_after`
+    * `params` — query parameters: `:limit`, `:before`, `:after`, `:order`, `:search`, `:updatedAfter`
     * `opts` — per-request options (see `WorkOS.Client.request/5`)
   """
   @spec list_kv(WorkOS.Client.t(), map(), keyword()) ::
@@ -78,7 +199,7 @@ defmodule WorkOS.Vault do
       fetch_next = fn cursor ->
         list_kv(
           client,
-          WorkOS.Page.next_params(params, "after", cursor),
+          Map.delete(WorkOS.Page.next_params(params, "after", cursor), "before"),
           opts
         )
       end

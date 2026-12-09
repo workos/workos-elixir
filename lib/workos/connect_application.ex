@@ -16,6 +16,7 @@ defmodule WorkOS.ConnectApplication do
     :updated_at,
     :application_type,
     :redirect_uris,
+    :cors_origins,
     :uses_pkce,
     :is_first_party,
     :was_dynamically_registered,
@@ -33,6 +34,7 @@ defmodule WorkOS.ConnectApplication do
           updated_at: String.t(),
           application_type: String.t() | nil,
           redirect_uris: [WorkOS.ConnectApplicationRedirectUri.t()] | nil,
+          cors_origins: [String.t()] | nil,
           uses_pkce: boolean() | nil,
           is_first_party: true | nil,
           was_dynamically_registered: false | nil,
@@ -54,6 +56,7 @@ defmodule WorkOS.ConnectApplication do
       application_type: map["application_type"],
       redirect_uris:
         WorkOS.Cast.list(map["redirect_uris"], &WorkOS.ConnectApplicationRedirectUri.from_map/1),
+      cors_origins: map["cors_origins"],
       uses_pkce: map["uses_pkce"],
       is_first_party: map["is_first_party"],
       was_dynamically_registered: map["was_dynamically_registered"],
@@ -78,6 +81,7 @@ defmodule WorkOS.ConnectApplication do
         WorkOS.Cast.list(struct.redirect_uris, fn item ->
           WorkOS.Cast.dump_struct(item, &WorkOS.ConnectApplicationRedirectUri.to_map/1)
         end),
+      "cors_origins" => struct.cors_origins,
       "uses_pkce" => struct.uses_pkce,
       "is_first_party" => struct.is_first_party,
       "was_dynamically_registered" => struct.was_dynamically_registered,

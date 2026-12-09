@@ -11,7 +11,8 @@ defmodule WorkOS.AuthenticationOAuthSucceededData do
     :ip_address,
     :user_agent,
     :user_id,
-    :email
+    :email,
+    :provider
   ]
 
   @type t :: %__MODULE__{
@@ -20,7 +21,8 @@ defmodule WorkOS.AuthenticationOAuthSucceededData do
           ip_address: String.t() | nil,
           user_agent: String.t() | nil,
           user_id: String.t() | nil,
-          email: String.t()
+          email: String.t(),
+          provider: String.t() | nil
         }
 
   @doc false
@@ -32,7 +34,8 @@ defmodule WorkOS.AuthenticationOAuthSucceededData do
       ip_address: map["ip_address"],
       user_agent: map["user_agent"],
       user_id: map["user_id"],
-      email: map["email"]
+      email: map["email"],
+      provider: map["provider"]
     }
   end
 
@@ -45,7 +48,8 @@ defmodule WorkOS.AuthenticationOAuthSucceededData do
       "ip_address" => struct.ip_address,
       "user_agent" => struct.user_agent,
       "user_id" => struct.user_id,
-      "email" => struct.email
+      "email" => struct.email,
+      "provider" => struct.provider
     })
   end
 end

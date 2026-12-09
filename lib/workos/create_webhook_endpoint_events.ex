@@ -6,7 +6,16 @@ defmodule WorkOS.CreateWebhookEndpointEvents do
   """
 
   @type t ::
-          :agent_registration_created
+          :agent_blueprint_created
+          | :agent_blueprint_deleted
+          | :agent_blueprint_updated
+          | :agent_identity_deleted
+          | :agent_identity_merged
+          | :agent_instance_created
+          | :agent_instance_deleted
+          | :agent_instance_session_created
+          | :agent_instance_session_revoked
+          | :agent_registration_created
           | :agent_registration_claim_attempt_created
           | :agent_registration_claim_completed
           | :agent_registration_credential_issued
@@ -35,10 +44,13 @@ defmodule WorkOS.CreateWebhookEndpointEvents do
           | :api_key_created
           | :api_key_revoked
           | :api_key_updated
+          | :application_token_exchange_failed
+          | :application_token_exchange_succeeded
           | :connection_activated
           | :connection_deactivated
           | :connection_saml_certificate_renewal_required
           | :connection_saml_certificate_renewed
+          | :connection_saml_certificate_replaced
           | :connection_deleted
           | :dsync_activated
           | :dsync_deleted
@@ -60,10 +72,21 @@ defmodule WorkOS.CreateWebhookEndpointEvents do
           | :flag_deleted
           | :flag_updated
           | :flag_rule_updated
+          | :feature_flags_flag_created
+          | :feature_flags_flag_updated
+          | :feature_flags_flag_deleted
+          | :feature_flags_flag_rule_created
+          | :feature_flags_flag_rule_updated
+          | :feature_flags_flag_target_created
+          | :feature_flags_flag_rule_deleted
+          | :feature_flags_flag_target_deleted
           | :invitation_accepted
           | :invitation_created
           | :invitation_resent
           | :invitation_revoked
+          | :issuer_trust_created
+          | :issuer_trust_deleted
+          | :issuer_trust_updated
           | :magic_auth_created
           | :organization_created
           | :organization_deleted
@@ -90,10 +113,18 @@ defmodule WorkOS.CreateWebhookEndpointEvents do
           | :permission_created
           | :permission_deleted
           | :permission_updated
+          | :pipes_account_connection_add_failed
+          | :pipes_account_connection_connected
+          | :pipes_account_connection_connection_failed
+          | :pipes_account_connection_disconnected
+          | :pipes_account_connection_reauthorization_needed
           | :pipes_connected_account_connected
           | :pipes_connected_account_connection_failed
           | :pipes_connected_account_disconnected
           | :pipes_connected_account_reauthorization_needed
+          | :protected_resource_created
+          | :protected_resource_deleted
+          | :protected_resource_updated
           | :session_created
           | :session_revoked
           | :waitlist_user_approved
@@ -104,6 +135,15 @@ defmodule WorkOS.CreateWebhookEndpointEvents do
   @spec values() :: [t()]
   def values,
     do: [
+      :agent_blueprint_created,
+      :agent_blueprint_deleted,
+      :agent_blueprint_updated,
+      :agent_identity_deleted,
+      :agent_identity_merged,
+      :agent_instance_created,
+      :agent_instance_deleted,
+      :agent_instance_session_created,
+      :agent_instance_session_revoked,
       :agent_registration_created,
       :agent_registration_claim_attempt_created,
       :agent_registration_claim_completed,
@@ -133,10 +173,13 @@ defmodule WorkOS.CreateWebhookEndpointEvents do
       :api_key_created,
       :api_key_revoked,
       :api_key_updated,
+      :application_token_exchange_failed,
+      :application_token_exchange_succeeded,
       :connection_activated,
       :connection_deactivated,
       :connection_saml_certificate_renewal_required,
       :connection_saml_certificate_renewed,
+      :connection_saml_certificate_replaced,
       :connection_deleted,
       :dsync_activated,
       :dsync_deleted,
@@ -158,10 +201,21 @@ defmodule WorkOS.CreateWebhookEndpointEvents do
       :flag_deleted,
       :flag_updated,
       :flag_rule_updated,
+      :feature_flags_flag_created,
+      :feature_flags_flag_updated,
+      :feature_flags_flag_deleted,
+      :feature_flags_flag_rule_created,
+      :feature_flags_flag_rule_updated,
+      :feature_flags_flag_target_created,
+      :feature_flags_flag_rule_deleted,
+      :feature_flags_flag_target_deleted,
       :invitation_accepted,
       :invitation_created,
       :invitation_resent,
       :invitation_revoked,
+      :issuer_trust_created,
+      :issuer_trust_deleted,
+      :issuer_trust_updated,
       :magic_auth_created,
       :organization_created,
       :organization_deleted,
@@ -188,10 +242,18 @@ defmodule WorkOS.CreateWebhookEndpointEvents do
       :permission_created,
       :permission_deleted,
       :permission_updated,
+      :pipes_account_connection_add_failed,
+      :pipes_account_connection_connected,
+      :pipes_account_connection_connection_failed,
+      :pipes_account_connection_disconnected,
+      :pipes_account_connection_reauthorization_needed,
       :pipes_connected_account_connected,
       :pipes_connected_account_connection_failed,
       :pipes_connected_account_disconnected,
       :pipes_connected_account_reauthorization_needed,
+      :protected_resource_created,
+      :protected_resource_deleted,
+      :protected_resource_updated,
       :session_created,
       :session_revoked,
       :waitlist_user_approved,
@@ -201,6 +263,15 @@ defmodule WorkOS.CreateWebhookEndpointEvents do
 
   @doc "Casts a wire string to its atom; unknown values pass through unchanged."
   @spec cast(String.t() | nil) :: t() | String.t() | nil
+  def cast("agent.blueprint.created"), do: :agent_blueprint_created
+  def cast("agent.blueprint.deleted"), do: :agent_blueprint_deleted
+  def cast("agent.blueprint.updated"), do: :agent_blueprint_updated
+  def cast("agent.identity.deleted"), do: :agent_identity_deleted
+  def cast("agent.identity.merged"), do: :agent_identity_merged
+  def cast("agent.instance.created"), do: :agent_instance_created
+  def cast("agent.instance.deleted"), do: :agent_instance_deleted
+  def cast("agent.instance.session.created"), do: :agent_instance_session_created
+  def cast("agent.instance.session.revoked"), do: :agent_instance_session_revoked
   def cast("agent.registration.created"), do: :agent_registration_created
 
   def cast("agent.registration.claim.attempt.created"),
@@ -242,6 +313,8 @@ defmodule WorkOS.CreateWebhookEndpointEvents do
   def cast("api_key.created"), do: :api_key_created
   def cast("api_key.revoked"), do: :api_key_revoked
   def cast("api_key.updated"), do: :api_key_updated
+  def cast("application.token_exchange_failed"), do: :application_token_exchange_failed
+  def cast("application.token_exchange_succeeded"), do: :application_token_exchange_succeeded
   def cast("connection.activated"), do: :connection_activated
   def cast("connection.deactivated"), do: :connection_deactivated
 
@@ -249,6 +322,7 @@ defmodule WorkOS.CreateWebhookEndpointEvents do
     do: :connection_saml_certificate_renewal_required
 
   def cast("connection.saml_certificate_renewed"), do: :connection_saml_certificate_renewed
+  def cast("connection.saml_certificate_replaced"), do: :connection_saml_certificate_replaced
   def cast("connection.deleted"), do: :connection_deleted
   def cast("dsync.activated"), do: :dsync_activated
   def cast("dsync.deleted"), do: :dsync_deleted
@@ -270,10 +344,21 @@ defmodule WorkOS.CreateWebhookEndpointEvents do
   def cast("flag.deleted"), do: :flag_deleted
   def cast("flag.updated"), do: :flag_updated
   def cast("flag.rule_updated"), do: :flag_rule_updated
+  def cast("feature_flags.flag.created"), do: :feature_flags_flag_created
+  def cast("feature_flags.flag.updated"), do: :feature_flags_flag_updated
+  def cast("feature_flags.flag.deleted"), do: :feature_flags_flag_deleted
+  def cast("feature_flags.flag_rule.created"), do: :feature_flags_flag_rule_created
+  def cast("feature_flags.flag_rule.updated"), do: :feature_flags_flag_rule_updated
+  def cast("feature_flags.flag_target.created"), do: :feature_flags_flag_target_created
+  def cast("feature_flags.flag_rule.deleted"), do: :feature_flags_flag_rule_deleted
+  def cast("feature_flags.flag_target.deleted"), do: :feature_flags_flag_target_deleted
   def cast("invitation.accepted"), do: :invitation_accepted
   def cast("invitation.created"), do: :invitation_created
   def cast("invitation.resent"), do: :invitation_resent
   def cast("invitation.revoked"), do: :invitation_revoked
+  def cast("issuer_trust.created"), do: :issuer_trust_created
+  def cast("issuer_trust.deleted"), do: :issuer_trust_deleted
+  def cast("issuer_trust.updated"), do: :issuer_trust_updated
   def cast("magic_auth.created"), do: :magic_auth_created
   def cast("organization.created"), do: :organization_created
   def cast("organization.deleted"), do: :organization_deleted
@@ -303,6 +388,17 @@ defmodule WorkOS.CreateWebhookEndpointEvents do
   def cast("permission.created"), do: :permission_created
   def cast("permission.deleted"), do: :permission_deleted
   def cast("permission.updated"), do: :permission_updated
+  def cast("pipes.account_connection.add_failed"), do: :pipes_account_connection_add_failed
+  def cast("pipes.account_connection.connected"), do: :pipes_account_connection_connected
+
+  def cast("pipes.account_connection.connection_failed"),
+    do: :pipes_account_connection_connection_failed
+
+  def cast("pipes.account_connection.disconnected"), do: :pipes_account_connection_disconnected
+
+  def cast("pipes.account_connection.reauthorization_needed"),
+    do: :pipes_account_connection_reauthorization_needed
+
   def cast("pipes.connected_account.connected"), do: :pipes_connected_account_connected
 
   def cast("pipes.connected_account.connection_failed"),
@@ -313,6 +409,9 @@ defmodule WorkOS.CreateWebhookEndpointEvents do
   def cast("pipes.connected_account.reauthorization_needed"),
     do: :pipes_connected_account_reauthorization_needed
 
+  def cast("protected_resource.created"), do: :protected_resource_created
+  def cast("protected_resource.deleted"), do: :protected_resource_deleted
+  def cast("protected_resource.updated"), do: :protected_resource_updated
   def cast("session.created"), do: :session_created
   def cast("session.revoked"), do: :session_revoked
   def cast("waitlist_user.approved"), do: :waitlist_user_approved
@@ -322,6 +421,15 @@ defmodule WorkOS.CreateWebhookEndpointEvents do
 
   @doc "Dumps an atom back to its wire string."
   @spec dump(t() | String.t()) :: String.t()
+  def dump(:agent_blueprint_created), do: "agent.blueprint.created"
+  def dump(:agent_blueprint_deleted), do: "agent.blueprint.deleted"
+  def dump(:agent_blueprint_updated), do: "agent.blueprint.updated"
+  def dump(:agent_identity_deleted), do: "agent.identity.deleted"
+  def dump(:agent_identity_merged), do: "agent.identity.merged"
+  def dump(:agent_instance_created), do: "agent.instance.created"
+  def dump(:agent_instance_deleted), do: "agent.instance.deleted"
+  def dump(:agent_instance_session_created), do: "agent.instance.session.created"
+  def dump(:agent_instance_session_revoked), do: "agent.instance.session.revoked"
   def dump(:agent_registration_created), do: "agent.registration.created"
 
   def dump(:agent_registration_claim_attempt_created),
@@ -363,6 +471,8 @@ defmodule WorkOS.CreateWebhookEndpointEvents do
   def dump(:api_key_created), do: "api_key.created"
   def dump(:api_key_revoked), do: "api_key.revoked"
   def dump(:api_key_updated), do: "api_key.updated"
+  def dump(:application_token_exchange_failed), do: "application.token_exchange_failed"
+  def dump(:application_token_exchange_succeeded), do: "application.token_exchange_succeeded"
   def dump(:connection_activated), do: "connection.activated"
   def dump(:connection_deactivated), do: "connection.deactivated"
 
@@ -370,6 +480,7 @@ defmodule WorkOS.CreateWebhookEndpointEvents do
     do: "connection.saml_certificate_renewal_required"
 
   def dump(:connection_saml_certificate_renewed), do: "connection.saml_certificate_renewed"
+  def dump(:connection_saml_certificate_replaced), do: "connection.saml_certificate_replaced"
   def dump(:connection_deleted), do: "connection.deleted"
   def dump(:dsync_activated), do: "dsync.activated"
   def dump(:dsync_deleted), do: "dsync.deleted"
@@ -391,10 +502,21 @@ defmodule WorkOS.CreateWebhookEndpointEvents do
   def dump(:flag_deleted), do: "flag.deleted"
   def dump(:flag_updated), do: "flag.updated"
   def dump(:flag_rule_updated), do: "flag.rule_updated"
+  def dump(:feature_flags_flag_created), do: "feature_flags.flag.created"
+  def dump(:feature_flags_flag_updated), do: "feature_flags.flag.updated"
+  def dump(:feature_flags_flag_deleted), do: "feature_flags.flag.deleted"
+  def dump(:feature_flags_flag_rule_created), do: "feature_flags.flag_rule.created"
+  def dump(:feature_flags_flag_rule_updated), do: "feature_flags.flag_rule.updated"
+  def dump(:feature_flags_flag_target_created), do: "feature_flags.flag_target.created"
+  def dump(:feature_flags_flag_rule_deleted), do: "feature_flags.flag_rule.deleted"
+  def dump(:feature_flags_flag_target_deleted), do: "feature_flags.flag_target.deleted"
   def dump(:invitation_accepted), do: "invitation.accepted"
   def dump(:invitation_created), do: "invitation.created"
   def dump(:invitation_resent), do: "invitation.resent"
   def dump(:invitation_revoked), do: "invitation.revoked"
+  def dump(:issuer_trust_created), do: "issuer_trust.created"
+  def dump(:issuer_trust_deleted), do: "issuer_trust.deleted"
+  def dump(:issuer_trust_updated), do: "issuer_trust.updated"
   def dump(:magic_auth_created), do: "magic_auth.created"
   def dump(:organization_created), do: "organization.created"
   def dump(:organization_deleted), do: "organization.deleted"
@@ -424,6 +546,17 @@ defmodule WorkOS.CreateWebhookEndpointEvents do
   def dump(:permission_created), do: "permission.created"
   def dump(:permission_deleted), do: "permission.deleted"
   def dump(:permission_updated), do: "permission.updated"
+  def dump(:pipes_account_connection_add_failed), do: "pipes.account_connection.add_failed"
+  def dump(:pipes_account_connection_connected), do: "pipes.account_connection.connected"
+
+  def dump(:pipes_account_connection_connection_failed),
+    do: "pipes.account_connection.connection_failed"
+
+  def dump(:pipes_account_connection_disconnected), do: "pipes.account_connection.disconnected"
+
+  def dump(:pipes_account_connection_reauthorization_needed),
+    do: "pipes.account_connection.reauthorization_needed"
+
   def dump(:pipes_connected_account_connected), do: "pipes.connected_account.connected"
 
   def dump(:pipes_connected_account_connection_failed),
@@ -434,6 +567,9 @@ defmodule WorkOS.CreateWebhookEndpointEvents do
   def dump(:pipes_connected_account_reauthorization_needed),
     do: "pipes.connected_account.reauthorization_needed"
 
+  def dump(:protected_resource_created), do: "protected_resource.created"
+  def dump(:protected_resource_deleted), do: "protected_resource.deleted"
+  def dump(:protected_resource_updated), do: "protected_resource.updated"
   def dump(:session_created), do: "session.created"
   def dump(:session_revoked), do: "session.revoked"
   def dump(:waitlist_user_approved), do: "waitlist_user.approved"

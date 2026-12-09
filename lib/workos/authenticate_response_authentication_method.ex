@@ -12,7 +12,6 @@ defmodule WorkOS.AuthenticateResponseAuthenticationMethod do
           | :apple_oauth
           | :bitbucket_oauth
           | :cross_app_auth
-          | :discord_oauth
           | :external_auth
           | :git_hub_oauth
           | :git_lab_oauth
@@ -39,7 +38,6 @@ defmodule WorkOS.AuthenticateResponseAuthenticationMethod do
       :apple_oauth,
       :bitbucket_oauth,
       :cross_app_auth,
-      :discord_oauth,
       :external_auth,
       :git_hub_oauth,
       :git_lab_oauth,
@@ -65,7 +63,6 @@ defmodule WorkOS.AuthenticateResponseAuthenticationMethod do
   def cast("AppleOAuth"), do: :apple_oauth
   def cast("BitbucketOAuth"), do: :bitbucket_oauth
   def cast("CrossAppAuth"), do: :cross_app_auth
-  def cast("DiscordOAuth"), do: :discord_oauth
   def cast("ExternalAuth"), do: :external_auth
   def cast("GitHubOAuth"), do: :git_hub_oauth
   def cast("GitLabOAuth"), do: :git_lab_oauth
@@ -91,7 +88,6 @@ defmodule WorkOS.AuthenticateResponseAuthenticationMethod do
   def dump(:apple_oauth), do: "AppleOAuth"
   def dump(:bitbucket_oauth), do: "BitbucketOAuth"
   def dump(:cross_app_auth), do: "CrossAppAuth"
-  def dump(:discord_oauth), do: "DiscordOAuth"
   def dump(:external_auth), do: "ExternalAuth"
   def dump(:git_hub_oauth), do: "GitHubOAuth"
   def dump(:git_lab_oauth), do: "GitLabOAuth"

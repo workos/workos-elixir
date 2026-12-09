@@ -12,6 +12,7 @@ defmodule WorkOS.CreateOAuthApplication do
     :description,
     :scopes,
     :redirect_uris,
+    :cors_origins,
     :uses_pkce,
     :organization_id
   ]
@@ -23,6 +24,7 @@ defmodule WorkOS.CreateOAuthApplication do
           description: String.t() | nil,
           scopes: [String.t()] | nil,
           redirect_uris: [WorkOS.RedirectUriInput.t()] | nil,
+          cors_origins: [String.t()] | nil,
           uses_pkce: boolean() | nil,
           organization_id: String.t() | nil
         }
@@ -37,6 +39,7 @@ defmodule WorkOS.CreateOAuthApplication do
       description: map["description"],
       scopes: map["scopes"],
       redirect_uris: WorkOS.Cast.list(map["redirect_uris"], &WorkOS.RedirectUriInput.from_map/1),
+      cors_origins: map["cors_origins"],
       uses_pkce: map["uses_pkce"],
       organization_id: map["organization_id"]
     }
@@ -55,6 +58,7 @@ defmodule WorkOS.CreateOAuthApplication do
         WorkOS.Cast.list(struct.redirect_uris, fn item ->
           WorkOS.Cast.dump_struct(item, &WorkOS.RedirectUriInput.to_map/1)
         end),
+      "cors_origins" => struct.cors_origins,
       "uses_pkce" => struct.uses_pkce,
       "organization_id" => struct.organization_id
     })

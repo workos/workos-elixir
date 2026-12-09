@@ -46,6 +46,26 @@ defmodule WorkOS.UserManagementRoundTripTest do
            |> WorkOS.AuthenticateResponse.to_map() == serialized
   end
 
+  test "AuthkitOAuthResource round-trips between wire and struct" do
+    data = %{
+      "object" => "authkit_oauth_resource",
+      "id" => "id",
+      "uri" => "uri",
+      "default" => true,
+      "created_at" => "created_at",
+      "updated_at" => "updated_at"
+    }
+
+    serialized =
+      data |> WorkOS.AuthkitOAuthResource.from_map() |> WorkOS.AuthkitOAuthResource.to_map()
+
+    assert serialized == data
+
+    assert serialized
+           |> WorkOS.AuthkitOAuthResource.from_map()
+           |> WorkOS.AuthkitOAuthResource.to_map() == serialized
+  end
+
   test "AuthorizedConnectApplicationListData round-trips between wire and struct" do
     data = %{
       "object" => "authorized_connect_application",
@@ -262,6 +282,22 @@ defmodule WorkOS.UserManagementRoundTripTest do
 
     assert serialized |> WorkOS.JwksResponse.from_map() |> WorkOS.JwksResponse.to_map() ==
              serialized
+  end
+
+  test "LogoutUri round-trips between wire and struct" do
+    data = %{
+      "object" => "logout_uri",
+      "id" => "id",
+      "uri" => "uri",
+      "default" => true,
+      "created_at" => "2024-01-01T00:00:00.000Z",
+      "updated_at" => "2024-01-01T00:00:00.000Z"
+    }
+
+    serialized = data |> WorkOS.LogoutUri.from_map() |> WorkOS.LogoutUri.to_map()
+    assert serialized == data
+
+    assert serialized |> WorkOS.LogoutUri.from_map() |> WorkOS.LogoutUri.to_map() == serialized
   end
 
   test "MagicAuth round-trips between wire and struct" do
@@ -631,5 +667,63 @@ defmodule WorkOS.UserManagementRoundTripTest do
     assert serialized
            |> WorkOS.VerifyEmailResponse.from_map()
            |> WorkOS.VerifyEmailResponse.to_map() == serialized
+  end
+
+  test "Waitlist round-trips between wire and struct" do
+    data = %{
+      "object" => "waitlist",
+      "id" => "id",
+      "created_at" => "2024-01-01T00:00:00.000Z",
+      "updated_at" => "2024-01-01T00:00:00.000Z"
+    }
+
+    serialized = data |> WorkOS.Waitlist.from_map() |> WorkOS.Waitlist.to_map()
+    assert serialized == data
+
+    assert serialized |> WorkOS.Waitlist.from_map() |> WorkOS.Waitlist.to_map() == serialized
+  end
+
+  test "WaitlistEntry round-trips between wire and struct" do
+    data = %{
+      "id" => "id",
+      "email" => "email",
+      "state" => "pending",
+      "approved_at" => "2024-01-01T00:00:00.000Z",
+      "additional_fields" => %{},
+      "waitlist_id" => "waitlist_id",
+      "created_at" => "2024-01-01T00:00:00.000Z",
+      "updated_at" => "2024-01-01T00:00:00.000Z",
+      "object" => "waitlist_entry"
+    }
+
+    serialized = data |> WorkOS.WaitlistEntry.from_map() |> WorkOS.WaitlistEntry.to_map()
+    assert serialized == data
+
+    assert serialized |> WorkOS.WaitlistEntry.from_map() |> WorkOS.WaitlistEntry.to_map() ==
+             serialized
+  end
+
+  test "WaitlistListResponse round-trips between wire and struct" do
+    data = %{
+      "object" => "list",
+      "data" => [
+        %{
+          "object" => "waitlist",
+          "id" => "id",
+          "created_at" => "2024-01-01T00:00:00.000Z",
+          "updated_at" => "2024-01-01T00:00:00.000Z"
+        }
+      ],
+      "list_metadata" => %{"before" => "before", "after" => "after"}
+    }
+
+    serialized =
+      data |> WorkOS.WaitlistListResponse.from_map() |> WorkOS.WaitlistListResponse.to_map()
+
+    assert serialized == data
+
+    assert serialized
+           |> WorkOS.WaitlistListResponse.from_map()
+           |> WorkOS.WaitlistListResponse.to_map() == serialized
   end
 end

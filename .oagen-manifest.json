@@ -2,9 +2,13 @@
   "version": 2,
   "language": "elixir",
   "files": [
+    "lib/workos/access_denied_oauth_error_body.ex",
     "lib/workos/access_token_agent_registration_credential_issued_data_detail.ex",
+    "lib/workos/account_selection_required_error.ex",
+    "lib/workos/account_selection_required_error_body.ex",
     "lib/workos/action_authentication_denied.ex",
     "lib/workos/action_authentication_denied_data.ex",
+    "lib/workos/action_denied_error_body.ex",
     "lib/workos/action_user_registration_denied.ex",
     "lib/workos/action_user_registration_denied_data.ex",
     "lib/workos/actor.ex",
@@ -14,7 +18,77 @@
     "lib/workos/agent_admin_link_claim_attempt_to_external_user_request_user.ex",
     "lib/workos/agent_admin_validate_credential_request.ex",
     "lib/workos/agent_admin_validate_credential_request_type.ex",
+    "lib/workos/agent_blueprint.ex",
+    "lib/workos/agent_blueprint_allowed_auth_methods.ex",
+    "lib/workos/agent_blueprint_created.ex",
+    "lib/workos/agent_blueprint_created_data.ex",
+    "lib/workos/agent_blueprint_created_data_allowed_auth_methods.ex",
+    "lib/workos/agent_blueprint_created_data_invocable_as.ex",
+    "lib/workos/agent_blueprint_created_data_invocable_as_instance_types.ex",
+    "lib/workos/agent_blueprint_created_data_invocable_by.ex",
+    "lib/workos/agent_blueprint_created_data_permissions_enforcement.ex",
+    "lib/workos/agent_blueprint_created_data_scoped_permission.ex",
+    "lib/workos/agent_blueprint_created_data_scoped_permission_instance_types.ex",
+    "lib/workos/agent_blueprint_created_data_session_setting.ex",
+    "lib/workos/agent_blueprint_deleted.ex",
+    "lib/workos/agent_blueprint_deleted_data.ex",
+    "lib/workos/agent_blueprint_invocable_as.ex",
+    "lib/workos/agent_blueprint_invocable_as_instance_types.ex",
+    "lib/workos/agent_blueprint_invocable_by.ex",
+    "lib/workos/agent_blueprint_permissions_enforcement.ex",
+    "lib/workos/agent_blueprint_scoped_permission.ex",
+    "lib/workos/agent_blueprint_scoped_permission_instance_types.ex",
+    "lib/workos/agent_blueprint_session_setting.ex",
+    "lib/workos/agent_blueprint_updated.ex",
+    "lib/workos/agent_blueprint_updated_data.ex",
+    "lib/workos/agent_blueprint_updated_data_allowed_auth_methods.ex",
+    "lib/workos/agent_blueprint_updated_data_invocable_as.ex",
+    "lib/workos/agent_blueprint_updated_data_invocable_as_instance_types.ex",
+    "lib/workos/agent_blueprint_updated_data_invocable_by.ex",
+    "lib/workos/agent_blueprint_updated_data_permissions_enforcement.ex",
+    "lib/workos/agent_blueprint_updated_data_scoped_permission.ex",
+    "lib/workos/agent_blueprint_updated_data_scoped_permission_instance_types.ex",
+    "lib/workos/agent_blueprint_updated_data_session_setting.ex",
+    "lib/workos/agent_blueprints_create_request.ex",
+    "lib/workos/agent_blueprints_create_request_allowed_auth_methods.ex",
+    "lib/workos/agent_blueprints_create_request_invocable_as.ex",
+    "lib/workos/agent_blueprints_create_request_invocable_as_instance_types.ex",
+    "lib/workos/agent_blueprints_create_request_invocable_by.ex",
+    "lib/workos/agent_blueprints_create_request_permission.ex",
+    "lib/workos/agent_blueprints_create_request_permission_instance_types.ex",
+    "lib/workos/agent_blueprints_create_request_permissions_enforcement.ex",
+    "lib/workos/agent_blueprints_create_request_session_setting.ex",
+    "lib/workos/agent_blueprints_token_mint_token_request.ex",
+    "lib/workos/agent_blueprints_token_mint_token_request_type.ex",
+    "lib/workos/agent_blueprints_token_validate_token_request.ex",
+    "lib/workos/agent_blueprints_update_request.ex",
+    "lib/workos/agent_blueprints_update_request_allowed_auth_methods.ex",
+    "lib/workos/agent_blueprints_update_request_invocable_as.ex",
+    "lib/workos/agent_blueprints_update_request_invocable_as_instance_types.ex",
+    "lib/workos/agent_blueprints_update_request_invocable_by.ex",
+    "lib/workos/agent_blueprints_update_request_permission.ex",
+    "lib/workos/agent_blueprints_update_request_permission_instance_types.ex",
+    "lib/workos/agent_blueprints_update_request_permissions_enforcement.ex",
+    "lib/workos/agent_blueprints_update_request_session_setting.ex",
     "lib/workos/agent_credential_validation.ex",
+    "lib/workos/agent_identity_deleted.ex",
+    "lib/workos/agent_identity_deleted_data.ex",
+    "lib/workos/agent_identity_merged.ex",
+    "lib/workos/agent_identity_merged_data.ex",
+    "lib/workos/agent_instance.ex",
+    "lib/workos/agent_instance_created.ex",
+    "lib/workos/agent_instance_created_data.ex",
+    "lib/workos/agent_instance_created_data_type.ex",
+    "lib/workos/agent_instance_deleted.ex",
+    "lib/workos/agent_instance_deleted_data.ex",
+    "lib/workos/agent_instance_deleted_data_type.ex",
+    "lib/workos/agent_instance_session.ex",
+    "lib/workos/agent_instance_session_created.ex",
+    "lib/workos/agent_instance_session_created_data.ex",
+    "lib/workos/agent_instance_session_revoked.ex",
+    "lib/workos/agent_instance_session_revoked_data.ex",
+    "lib/workos/agent_instance_session_status.ex",
+    "lib/workos/agent_instance_type.ex",
     "lib/workos/agent_registration.ex",
     "lib/workos/agent_registration_agent_identity.ex",
     "lib/workos/agent_registration_claim.ex",
@@ -45,11 +119,15 @@
     "lib/workos/agent_registration_revoked.ex",
     "lib/workos/agent_registration_revoked_data.ex",
     "lib/workos/agent_registration_status.ex",
+    "lib/workos/agent_token.ex",
+    "lib/workos/agent_token_validation.ex",
     "lib/workos/agents.ex",
+    "lib/workos/already_claimed_error_body.ex",
     "lib/workos/api_key.ex",
     "lib/workos/api_key_created.ex",
     "lib/workos/api_key_created_data.ex",
     "lib/workos/api_key_created_data_owner.ex",
+    "lib/workos/api_key_data_integration_vended_credential.ex",
     "lib/workos/api_key_installation.ex",
     "lib/workos/api_key_owner.ex",
     "lib/workos/api_key_revoked.ex",
@@ -61,7 +139,30 @@
     "lib/workos/api_key_updated_data_previous_attribute.ex",
     "lib/workos/api_key_validation_response.ex",
     "lib/workos/api_keys.ex",
+    "lib/workos/application_client_access_denied.ex",
+    "lib/workos/application_client_access_denied_data.ex",
+    "lib/workos/application_consent_required_error_body.ex",
     "lib/workos/application_credentials_list_item.ex",
+    "lib/workos/application_grant_created.ex",
+    "lib/workos/application_grant_created_data.ex",
+    "lib/workos/application_grant_created_data_application_actor.ex",
+    "lib/workos/application_grant_created_data_application_actor_kind.ex",
+    "lib/workos/application_grant_created_data_application_authorization.ex",
+    "lib/workos/application_grant_created_data_application_authorization_kind.ex",
+    "lib/workos/application_grant_created_data_authkit_oauth_resource.ex",
+    "lib/workos/application_grant_created_data_authkit_oauth_resource_kind.ex",
+    "lib/workos/application_grant_created_data_kind.ex",
+    "lib/workos/application_grant_downscoped.ex",
+    "lib/workos/application_grant_downscoped_data.ex",
+    "lib/workos/application_grant_downscoped_data_kind.ex",
+    "lib/workos/application_grant_revoked.ex",
+    "lib/workos/application_grant_revoked_data.ex",
+    "lib/workos/application_grant_revoked_data_kind.ex",
+    "lib/workos/application_token_exchange_failed.ex",
+    "lib/workos/application_token_exchange_failed_data.ex",
+    "lib/workos/application_token_exchange_failed_data_error.ex",
+    "lib/workos/application_token_exchange_succeeded.ex",
+    "lib/workos/application_token_exchange_succeeded_data.ex",
     "lib/workos/applications_registration_types.ex",
     "lib/workos/assign_role.ex",
     "lib/workos/audit_log_action.ex",
@@ -88,6 +189,7 @@
     "lib/workos/audit_logs.ex",
     "lib/workos/audit_logs_retention.ex",
     "lib/workos/auth_method_mismatch_error.ex",
+    "lib/workos/auth_method_mismatch_error_body.ex",
     "lib/workos/authenticate_response.ex",
     "lib/workos/authenticate_response_authentication_method.ex",
     "lib/workos/authenticate_response_impersonator.ex",
@@ -115,6 +217,8 @@
     "lib/workos/authentication_magic_auth_failed_data_error.ex",
     "lib/workos/authentication_magic_auth_succeeded.ex",
     "lib/workos/authentication_magic_auth_succeeded_data.ex",
+    "lib/workos/authentication_method_not_allowed_error_body.ex",
+    "lib/workos/authentication_method_not_allowed_oauth_error_body.ex",
     "lib/workos/authentication_mfa_failed.ex",
     "lib/workos/authentication_mfa_failed_data.ex",
     "lib/workos/authentication_mfa_failed_data_error.ex",
@@ -154,21 +258,36 @@
     "lib/workos/authentication_sso_timed_out_data.ex",
     "lib/workos/authentication_sso_timed_out_data_error.ex",
     "lib/workos/authentication_sso_timed_out_data_sso.ex",
+    "lib/workos/authkit_oauth_resource.ex",
     "lib/workos/authorization.ex",
     "lib/workos/authorization_assignment.ex",
     "lib/workos/authorization_check.ex",
     "lib/workos/authorization_code_session_authenticate_request.ex",
+    "lib/workos/authorization_pending_oauth_error_body.ex",
     "lib/workos/authorization_permission.ex",
     "lib/workos/authorization_resource.ex",
+    "lib/workos/authorization_url_not_found_error_body.ex",
+    "lib/workos/authorization_url_not_found_error_body_code.ex",
+    "lib/workos/authorization_url_request_error_body.ex",
+    "lib/workos/authorization_url_request_error_body_code.ex",
     "lib/workos/authorized_connect_application_list_data.ex",
+    "lib/workos/blocked_tld.ex",
+    "lib/workos/bot_detection.ex",
+    "lib/workos/brute_force_attack.ex",
     "lib/workos/challenge_authentication_factor.ex",
     "lib/workos/check_authorization.ex",
     "lib/workos/claim_view_response.ex",
+    "lib/workos/claim_view_response_agent_client.ex",
+    "lib/workos/claim_view_response_agent_profile.ex",
+    "lib/workos/claim_view_response_agent_profile_permissions_enforcement.ex",
     "lib/workos/claim_view_response_organization.ex",
+    "lib/workos/claim_view_response_resource.ex",
     "lib/workos/claim_view_response_status.ex",
     "lib/workos/client_api.ex",
     "lib/workos/client_api_token.ex",
     "lib/workos/client_api_token_response.ex",
+    "lib/workos/client_credentials_data_integration_vended_credential.ex",
+    "lib/workos/code_challenge_not_found_error_body.ex",
     "lib/workos/configure_data_integration_body.ex",
     "lib/workos/confirm_email_change.ex",
     "lib/workos/connect.ex",
@@ -179,9 +298,12 @@
     "lib/workos/connect_application_redirect_uri.ex",
     "lib/workos/connected_account.ex",
     "lib/workos/connected_account_auth_method.ex",
+    "lib/workos/connected_account_connection_role.ex",
     "lib/workos/connected_account_input.ex",
     "lib/workos/connected_account_input_state.ex",
+    "lib/workos/connected_account_limit_reached_error_body.ex",
     "lib/workos/connected_account_state.ex",
+    "lib/workos/connected_account_warning.ex",
     "lib/workos/connection.ex",
     "lib/workos/connection_activated.ex",
     "lib/workos/connection_activated_data.ex",
@@ -189,6 +311,11 @@
     "lib/workos/connection_activated_data_domain.ex",
     "lib/workos/connection_activated_data_state.ex",
     "lib/workos/connection_activated_data_status.ex",
+    "lib/workos/connection_could_not_be_verified_error_body.ex",
+    "lib/workos/connection_creation_conflict_error_body.ex",
+    "lib/workos/connection_creation_conflict_error_body_code.ex",
+    "lib/workos/connection_creation_not_found_error_body.ex",
+    "lib/workos/connection_creation_not_found_error_body_code.ex",
     "lib/workos/connection_deactivated.ex",
     "lib/workos/connection_deactivated_data.ex",
     "lib/workos/connection_deactivated_data_connection_type.ex",
@@ -200,6 +327,8 @@
     "lib/workos/connection_deleted_data_connection_type.ex",
     "lib/workos/connection_deleted_data_state.ex",
     "lib/workos/connection_domain.ex",
+    "lib/workos/connection_finish_error_body.ex",
+    "lib/workos/connection_finish_error_body_code.ex",
     "lib/workos/connection_saml_certificate_renewal_required.ex",
     "lib/workos/connection_saml_certificate_renewal_required_data.ex",
     "lib/workos/connection_saml_certificate_renewal_required_data_certificate.ex",
@@ -210,47 +339,80 @@
     "lib/workos/connection_saml_certificate_renewed_data_certificate.ex",
     "lib/workos/connection_saml_certificate_renewed_data_certificate_certificate_type.ex",
     "lib/workos/connection_saml_certificate_renewed_data_connection.ex",
+    "lib/workos/connection_saml_certificate_replaced.ex",
+    "lib/workos/connection_saml_certificate_replaced_data.ex",
+    "lib/workos/connection_saml_certificate_replaced_data_certificate.ex",
+    "lib/workos/connection_saml_certificate_replaced_data_certificate_certificate_type.ex",
+    "lib/workos/connection_saml_certificate_replaced_data_connection.ex",
     "lib/workos/connection_state.ex",
     "lib/workos/connection_status.ex",
     "lib/workos/connection_type.ex",
+    "lib/workos/connection_type_not_updatable_error_body.ex",
     "lib/workos/connections_connection_type.ex",
+    "lib/workos/connections_state.ex",
     "lib/workos/cors_origin_response.ex",
     "lib/workos/create_application_secret.ex",
+    "lib/workos/create_authkit_oauth_resource.ex",
     "lib/workos/create_authorization_permission.ex",
     "lib/workos/create_authorization_resource.ex",
+    "lib/workos/create_connected_account.ex",
+    "lib/workos/create_connected_account_state.ex",
+    "lib/workos/create_connection.ex",
+    "lib/workos/create_connection_attribute_maps.ex",
+    "lib/workos/create_connection_key_pair.ex",
+    "lib/workos/create_connection_oidc_options.ex",
+    "lib/workos/create_connection_oidc_options_id_token_signature_algorithm.ex",
+    "lib/workos/create_connection_oidc_options_token_authentication_method.ex",
+    "lib/workos/create_connection_saml_options.ex",
+    "lib/workos/create_connection_standard_attributes.ex",
     "lib/workos/create_cors_origin.ex",
     "lib/workos/create_data_integration.ex",
     "lib/workos/create_data_integration_auth_methods.ex",
+    "lib/workos/create_data_integration_ownership.ex",
     "lib/workos/create_data_key_request.ex",
     "lib/workos/create_data_key_response.ex",
     "lib/workos/create_group.ex",
     "lib/workos/create_group_membership.ex",
     "lib/workos/create_group_role_assignment.ex",
+    "lib/workos/create_it_contact.ex",
     "lib/workos/create_m2m_application.ex",
     "lib/workos/create_magic_code_and_return.ex",
+    "lib/workos/create_magic_code_and_return_locale.ex",
     "lib/workos/create_oauth_application.ex",
     "lib/workos/create_object_request.ex",
     "lib/workos/create_organization_api_key.ex",
+    "lib/workos/create_organization_connected_account.ex",
+    "lib/workos/create_organization_connected_account_state.ex",
     "lib/workos/create_organization_domain.ex",
     "lib/workos/create_organization_role.ex",
     "lib/workos/create_password_reset.ex",
     "lib/workos/create_password_reset_token.ex",
+    "lib/workos/create_password_reset_token_locale.ex",
     "lib/workos/create_redirect_uri.ex",
     "lib/workos/create_role.ex",
+    "lib/workos/create_saml_idp_signing_certificate.ex",
+    "lib/workos/create_team.ex",
     "lib/workos/create_user.ex",
     "lib/workos/create_user_api_key.ex",
     "lib/workos/create_user_invite_options.ex",
     "lib/workos/create_user_invite_options_locale.ex",
     "lib/workos/create_user_organization_membership.ex",
     "lib/workos/create_user_password_hash_type.ex",
+    "lib/workos/create_user_password_salt_position.ex",
+    "lib/workos/create_waitlist_entry.ex",
     "lib/workos/create_webhook_endpoint.ex",
     "lib/workos/create_webhook_endpoint_events.ex",
     "lib/workos/custom_provider_definition.ex",
     "lib/workos/custom_provider_definition_authenticate_via.ex",
+    "lib/workos/daily_quota_exceeded_error_body.ex",
     "lib/workos/data_integration.ex",
     "lib/workos/data_integration_access_token_response.ex",
     "lib/workos/data_integration_access_token_response_access_token.ex",
     "lib/workos/data_integration_access_token_response_error.ex",
+    "lib/workos/data_integration_access_token_response_with_access_token.ex",
+    "lib/workos/data_integration_access_token_response_with_access_token_access_token.ex",
+    "lib/workos/data_integration_access_token_response_with_error.ex",
+    "lib/workos/data_integration_access_token_response_with_error_error.ex",
     "lib/workos/data_integration_auth_methods.ex",
     "lib/workos/data_integration_authorize_url_response.ex",
     "lib/workos/data_integration_configuration_list_response.ex",
@@ -262,27 +424,51 @@
     "lib/workos/data_integration_credentials_input.ex",
     "lib/workos/data_integration_credentials_input_type.ex",
     "lib/workos/data_integration_credentials_response.ex",
-    "lib/workos/data_integration_credentials_response_credential.ex",
     "lib/workos/data_integration_credentials_response_error.ex",
+    "lib/workos/data_integration_credentials_response_with_credential.ex",
+    "lib/workos/data_integration_credentials_response_with_error.ex",
+    "lib/workos/data_integration_credentials_response_with_error_error.ex",
     "lib/workos/data_integration_custom_provider.ex",
     "lib/workos/data_integration_custom_provider_authenticate_via.ex",
+    "lib/workos/data_integration_finish_connection_response.ex",
     "lib/workos/data_integration_installation.ex",
+    "lib/workos/data_integration_installation_connection_role.ex",
+    "lib/workos/data_integration_ownership.ex",
     "lib/workos/data_integration_state.ex",
+    "lib/workos/data_integration_vended_credential.ex",
+    "lib/workos/data_integration_vended_credential_auth_method.ex",
+    "lib/workos/data_integrations_create_api_key_connection_request.ex",
+    "lib/workos/data_integrations_create_api_key_connection_request_connection_owner.ex",
+    "lib/workos/data_integrations_create_client_credentials_connection_request.ex",
+    "lib/workos/data_integrations_create_client_credentials_connection_request_connection_owner.ex",
+    "lib/workos/data_integrations_finish_connection_request.ex",
     "lib/workos/data_integrations_get_data_integration_authorize_url_request.ex",
+    "lib/workos/data_integrations_get_data_integration_authorize_url_request_connection_intent.ex",
+    "lib/workos/data_integrations_get_data_integration_authorize_url_request_connection_owner.ex",
     "lib/workos/data_integrations_get_user_token_request.ex",
+    "lib/workos/data_integrations_get_user_token_request_connection_owner.ex",
     "lib/workos/data_integrations_list_response.ex",
     "lib/workos/data_integrations_list_response_data.ex",
     "lib/workos/data_integrations_list_response_data_auth_methods.ex",
     "lib/workos/data_integrations_list_response_data_connected_account.ex",
     "lib/workos/data_integrations_list_response_data_connected_account_auth_method.ex",
+    "lib/workos/data_integrations_list_response_data_connected_account_connection_role.ex",
     "lib/workos/data_integrations_list_response_data_connected_account_state.ex",
+    "lib/workos/data_integrations_list_response_data_connected_account_warning.ex",
+    "lib/workos/data_integrations_list_response_data_connection_owner.ex",
     "lib/workos/data_integrations_list_response_data_ownership.ex",
     "lib/workos/data_integrations_upsert_api_key_request.ex",
+    "lib/workos/data_integrations_upsert_api_key_request_connection_owner.ex",
+    "lib/workos/data_integrations_upsert_client_credentials_request.ex",
+    "lib/workos/data_integrations_upsert_client_credentials_request_connection_owner.ex",
     "lib/workos/data_integrations_vend_credentials_request.ex",
+    "lib/workos/data_integrations_vend_credentials_request_connection_owner.ex",
     "lib/workos/decrypt_request.ex",
     "lib/workos/decrypt_response.ex",
+    "lib/workos/default_redirect_uri_required_error_body.ex",
     "lib/workos/delete_group_role_assignments_by_criteria.ex",
     "lib/workos/delete_object_response.ex",
+    "lib/workos/delete_vault_key_response.ex",
     "lib/workos/device_authorization_response.ex",
     "lib/workos/device_code_session_authenticate_request.ex",
     "lib/workos/directory.ex",
@@ -291,6 +477,8 @@
     "lib/workos/directory_metadata_user.ex",
     "lib/workos/directory_state.ex",
     "lib/workos/directory_sync.ex",
+    "lib/workos/directory_sync_rate_limit_error.ex",
+    "lib/workos/directory_sync_response.ex",
     "lib/workos/directory_type.ex",
     "lib/workos/directory_user.ex",
     "lib/workos/directory_user_email.ex",
@@ -298,6 +486,7 @@
     "lib/workos/directory_user_with_groups.ex",
     "lib/workos/directory_user_with_groups_email.ex",
     "lib/workos/directory_user_with_groups_state.ex",
+    "lib/workos/domain_protections.ex",
     "lib/workos/dsync_activated.ex",
     "lib/workos/dsync_activated_data.ex",
     "lib/workos/dsync_activated_data_domain.ex",
@@ -325,14 +514,40 @@
     "lib/workos/dsync_user_updated_data.ex",
     "lib/workos/dsync_user_updated_data_email.ex",
     "lib/workos/dsync_user_updated_data_state.ex",
+    "lib/workos/email_already_in_use_error_body.ex",
+    "lib/workos/email_already_verified_error_body.ex",
     "lib/workos/email_change.ex",
     "lib/workos/email_change_confirmation.ex",
     "lib/workos/email_change_confirmation_user.ex",
+    "lib/workos/email_change_not_allowed_error_body.ex",
+    "lib/workos/email_completion_required_error_body_with_email_completion_token.ex",
+    "lib/workos/email_completion_session_authenticate_request.ex",
+    "lib/workos/email_domain_not_deliverable_error_body.ex",
+    "lib/workos/email_not_available_error_body.ex",
+    "lib/workos/email_password_auth_disabled_error_body.ex",
     "lib/workos/email_verification.ex",
     "lib/workos/email_verification_code_session_authenticate_request.ex",
     "lib/workos/email_verification_created.ex",
     "lib/workos/email_verification_created_data.ex",
+    "lib/workos/email_verification_required_error_body.ex",
     "lib/workos/enroll_user_authentication_factor.ex",
+    "lib/workos/entity_not_found_error_body.ex",
+    "lib/workos/entity_not_found_error_body_with_entity_id.ex",
+    "lib/workos/entity_not_found_error_body_with_ids_list.ex",
+    "lib/workos/error_body.ex",
+    "lib/workos/error_body_code.ex",
+    "lib/workos/error_body_with_code.ex",
+    "lib/workos/error_body_with_code_errors.ex",
+    "lib/workos/error_body_with_code_field_error.ex",
+    "lib/workos/error_body_with_code_field_errors.ex",
+    "lib/workos/error_body_with_code_instance_path_error.ex",
+    "lib/workos/error_body_with_code_instance_path_errors.ex",
+    "lib/workos/error_body_with_code_status_code.ex",
+    "lib/workos/error_body_with_constraints_property_error.ex",
+    "lib/workos/error_body_with_constraints_property_errors.ex",
+    "lib/workos/error_body_with_error.ex",
+    "lib/workos/error_body_with_error_message_list.ex",
+    "lib/workos/error_body_with_message_or_message_list.ex",
     "lib/workos/error_response.ex",
     "lib/workos/event_context.ex",
     "lib/workos/event_context_actor.ex",
@@ -341,10 +556,57 @@
     "lib/workos/event_schema.ex",
     "lib/workos/events.ex",
     "lib/workos/expire_api_key.ex",
+    "lib/workos/expired_token_oauth_error_body.ex",
     "lib/workos/external_auth_complete_response.ex",
+    "lib/workos/external_auth_session_already_completed_error_body.ex",
+    "lib/workos/external_id_already_used_error_body.ex",
+    "lib/workos/extra_attributes_required_oauth_error_body.ex",
     "lib/workos/feature_flag.ex",
     "lib/workos/feature_flag_owner.ex",
     "lib/workos/feature_flags.ex",
+    "lib/workos/feature_flags_flag_created.ex",
+    "lib/workos/feature_flags_flag_created_context.ex",
+    "lib/workos/feature_flags_flag_created_context_actor.ex",
+    "lib/workos/feature_flags_flag_created_context_actor_source.ex",
+    "lib/workos/feature_flags_flag_created_data.ex",
+    "lib/workos/feature_flags_flag_created_data_owner.ex",
+    "lib/workos/feature_flags_flag_deleted.ex",
+    "lib/workos/feature_flags_flag_deleted_context.ex",
+    "lib/workos/feature_flags_flag_deleted_context_actor.ex",
+    "lib/workos/feature_flags_flag_deleted_context_actor_source.ex",
+    "lib/workos/feature_flags_flag_deleted_data.ex",
+    "lib/workos/feature_flags_flag_deleted_data_owner.ex",
+    "lib/workos/feature_flags_flag_rule_created.ex",
+    "lib/workos/feature_flags_flag_rule_created_context.ex",
+    "lib/workos/feature_flags_flag_rule_created_context_actor.ex",
+    "lib/workos/feature_flags_flag_rule_created_context_actor_source.ex",
+    "lib/workos/feature_flags_flag_rule_deleted.ex",
+    "lib/workos/feature_flags_flag_rule_deleted_context.ex",
+    "lib/workos/feature_flags_flag_rule_deleted_context_actor.ex",
+    "lib/workos/feature_flags_flag_rule_deleted_context_actor_source.ex",
+    "lib/workos/feature_flags_flag_rule_updated.ex",
+    "lib/workos/feature_flags_flag_rule_updated_context.ex",
+    "lib/workos/feature_flags_flag_rule_updated_context_actor.ex",
+    "lib/workos/feature_flags_flag_rule_updated_context_actor_source.ex",
+    "lib/workos/feature_flags_flag_rule_updated_context_previous_attribute.ex",
+    "lib/workos/feature_flags_flag_rule_updated_context_previous_attribute_data.ex",
+    "lib/workos/feature_flags_flag_target_created.ex",
+    "lib/workos/feature_flags_flag_target_created_context.ex",
+    "lib/workos/feature_flags_flag_target_created_context_actor.ex",
+    "lib/workos/feature_flags_flag_target_created_context_actor_source.ex",
+    "lib/workos/feature_flags_flag_target_deleted.ex",
+    "lib/workos/feature_flags_flag_target_deleted_context.ex",
+    "lib/workos/feature_flags_flag_target_deleted_context_actor.ex",
+    "lib/workos/feature_flags_flag_target_deleted_context_actor_source.ex",
+    "lib/workos/feature_flags_flag_updated.ex",
+    "lib/workos/feature_flags_flag_updated_context.ex",
+    "lib/workos/feature_flags_flag_updated_context_actor.ex",
+    "lib/workos/feature_flags_flag_updated_context_actor_source.ex",
+    "lib/workos/feature_flags_flag_updated_context_previous_attribute.ex",
+    "lib/workos/feature_flags_flag_updated_context_previous_attribute_data.ex",
+    "lib/workos/feature_flags_flag_updated_context_previous_attribute_data_owner.ex",
+    "lib/workos/feature_flags_flag_updated_data.ex",
+    "lib/workos/feature_flags_flag_updated_data_owner.ex",
     "lib/workos/flag.ex",
     "lib/workos/flag_created.ex",
     "lib/workos/flag_created_context.ex",
@@ -359,6 +621,7 @@
     "lib/workos/flag_deleted_data.ex",
     "lib/workos/flag_deleted_data_owner.ex",
     "lib/workos/flag_owner.ex",
+    "lib/workos/flag_rule.ex",
     "lib/workos/flag_rule_updated.ex",
     "lib/workos/flag_rule_updated_context.ex",
     "lib/workos/flag_rule_updated_context_access_type.ex",
@@ -376,12 +639,16 @@
     "lib/workos/flag_rule_updated_context_previous_attribute_data.ex",
     "lib/workos/flag_rule_updated_data.ex",
     "lib/workos/flag_rule_updated_data_owner.ex",
+    "lib/workos/flag_target.ex",
+    "lib/workos/flag_target_with_rule_id.ex",
+    "lib/workos/flag_target_with_value_type.ex",
     "lib/workos/flag_updated.ex",
     "lib/workos/flag_updated_context.ex",
     "lib/workos/flag_updated_context_actor.ex",
     "lib/workos/flag_updated_context_actor_source.ex",
     "lib/workos/flag_updated_context_previous_attribute.ex",
     "lib/workos/flag_updated_context_previous_attribute_data.ex",
+    "lib/workos/flag_updated_context_previous_attribute_data_owner.ex",
     "lib/workos/flag_updated_data.ex",
     "lib/workos/flag_updated_data_owner.ex",
     "lib/workos/generate_link.ex",
@@ -398,13 +665,41 @@
     "lib/workos/group_role_assignment_resource.ex",
     "lib/workos/group_updated.ex",
     "lib/workos/groups.ex",
+    "lib/workos/idp_metadata_fetch_failed_error_body.ex",
+    "lib/workos/impossible_travel.ex",
+    "lib/workos/insufficient_scope_error_body_with_required_scope.ex",
+    "lib/workos/invalid_client_oauth_error_body.ex",
+    "lib/workos/invalid_connection_oauth_error_body.ex",
+    "lib/workos/invalid_credentials_error_body.ex",
+    "lib/workos/invalid_email_error_body.ex",
+    "lib/workos/invalid_grant_oauth_error_body.ex",
+    "lib/workos/invalid_idp_sso_url_error_body.ex",
+    "lib/workos/invalid_link_authorization_code_oauth_error_body.ex",
+    "lib/workos/invalid_locale_error_body.ex",
+    "lib/workos/invalid_logout_uri_error_body.ex",
+    "lib/workos/invalid_metadata_error_body.ex",
+    "lib/workos/invalid_one_time_code_error_body.ex",
+    "lib/workos/invalid_organization_id_error_body.ex",
+    "lib/workos/invalid_organization_membership_error_body.ex",
+    "lib/workos/invalid_password_hash_error_body.ex",
+    "lib/workos/invalid_pending_authentication_token_error_body.ex",
+    "lib/workos/invalid_profile_oauth_error_body.ex",
+    "lib/workos/invalid_refresh_token_error_body.ex",
+    "lib/workos/invalid_request_oauth_error_body.ex",
+    "lib/workos/invalid_request_parameters_error_body.ex",
+    "lib/workos/invalid_request_parameters_error_body_with_errors.ex",
+    "lib/workos/invalid_role_error_body.ex",
+    "lib/workos/invalid_url_error_body.ex",
+    "lib/workos/invalid_wildcard_logout_uri_error_body.ex",
     "lib/workos/invitation.ex",
     "lib/workos/invitation_accepted.ex",
     "lib/workos/invitation_accepted_data.ex",
     "lib/workos/invitation_accepted_data_state.ex",
+    "lib/workos/invitation_cannot_be_used_for_email_oauth_error_body.ex",
     "lib/workos/invitation_created.ex",
     "lib/workos/invitation_created_data.ex",
     "lib/workos/invitation_created_data_state.ex",
+    "lib/workos/invitation_invalid_oauth_error_body.ex",
     "lib/workos/invitation_resent.ex",
     "lib/workos/invitation_resent_data.ex",
     "lib/workos/invitation_resent_data_state.ex",
@@ -412,28 +707,59 @@
     "lib/workos/invitation_revoked_data.ex",
     "lib/workos/invitation_revoked_data_state.ex",
     "lib/workos/invitation_state.ex",
+    "lib/workos/invite_it_contact.ex",
+    "lib/workos/invite_it_contact_intents.ex",
+    "lib/workos/issuer_trust.ex",
+    "lib/workos/issuer_trust_created.ex",
+    "lib/workos/issuer_trust_deleted.ex",
+    "lib/workos/issuer_trust_list.ex",
+    "lib/workos/issuer_trust_list_list_metadata.ex",
+    "lib/workos/issuer_trust_updated.ex",
+    "lib/workos/issuer_trusts_create_request.ex",
+    "lib/workos/issuer_trusts_update_request.ex",
+    "lib/workos/it_contact.ex",
+    "lib/workos/it_contact_list.ex",
+    "lib/workos/it_contact_list_list_metadata.ex",
     "lib/workos/jwks_response.ex",
     "lib/workos/jwks_response_keys.ex",
     "lib/workos/jwt_template_response.ex",
     "lib/workos/list_metadata.ex",
+    "lib/workos/logout_uri.ex",
+    "lib/workos/logout_uris_create_request.ex",
     "lib/workos/magic_auth.ex",
     "lib/workos/magic_auth_code_session_authenticate_request.ex",
     "lib/workos/magic_auth_created.ex",
     "lib/workos/magic_auth_created_data.ex",
     "lib/workos/magic_auth_send_magic_auth_code_and_return_response.ex",
+    "lib/workos/mfa_challenge_error_body.ex",
+    "lib/workos/mfa_enrollment_error_body.ex",
+    "lib/workos/mfa_enrollment_oauth_error_body.ex",
     "lib/workos/mfa_totp_session_authenticate_request.ex",
     "lib/workos/multi_factor_auth.ex",
+    "lib/workos/multiple_roles_not_enabled_error_body.ex",
+    "lib/workos/must_use_sso_for_selected_organization_message_error_body.ex",
     "lib/workos/new_connect_application_secret.ex",
+    "lib/workos/normalized_email.ex",
+    "lib/workos/oauth_data_integration_vended_credential.ex",
+    "lib/workos/oauth_error_body.ex",
     "lib/workos/object_metadata.ex",
     "lib/workos/object_summary.ex",
     "lib/workos/object_version.ex",
     "lib/workos/object_without_value.ex",
+    "lib/workos/one_time_code_expired_error_body.ex",
+    "lib/workos/one_time_code_previously_used_error_body.ex",
+    "lib/workos/one_time_code_too_many_attempts_error_body.ex",
     "lib/workos/organization.ex",
     "lib/workos/organization_api_key.ex",
     "lib/workos/organization_api_key_owner.ex",
     "lib/workos/organization_api_key_with_value.ex",
     "lib/workos/organization_api_key_with_value_owner.ex",
+    "lib/workos/organization_authentication_methods_required_oauth_error_body.ex",
     "lib/workos/organization_authorized_connect_application_list_data.ex",
+    "lib/workos/organization_connected_account.ex",
+    "lib/workos/organization_connected_account_import_error_body.ex",
+    "lib/workos/organization_connected_account_import_error_body_code.ex",
+    "lib/workos/organization_connected_account_state.ex",
     "lib/workos/organization_created.ex",
     "lib/workos/organization_created_data.ex",
     "lib/workos/organization_created_data_domain.ex",
@@ -480,17 +806,22 @@
     "lib/workos/organization_membership_deleted.ex",
     "lib/workos/organization_membership_deleted_data.ex",
     "lib/workos/organization_membership_deleted_data_status.ex",
+    "lib/workos/organization_membership_not_found_oauth_error_body.ex",
     "lib/workos/organization_membership_service.ex",
     "lib/workos/organization_membership_status.ex",
     "lib/workos/organization_membership_updated.ex",
     "lib/workos/organization_membership_updated_data.ex",
     "lib/workos/organization_membership_updated_data_status.ex",
+    "lib/workos/organization_not_found_oauth_error_body.ex",
     "lib/workos/organization_role_created.ex",
     "lib/workos/organization_role_created_data.ex",
     "lib/workos/organization_role_deleted.ex",
     "lib/workos/organization_role_deleted_data.ex",
     "lib/workos/organization_role_updated.ex",
     "lib/workos/organization_role_updated_data.ex",
+    "lib/workos/organization_selection_required_error_body.ex",
+    "lib/workos/organization_selection_required_error_body_with_organization.ex",
+    "lib/workos/organization_selection_required_error_body_with_organizations.ex",
     "lib/workos/organization_selection_session_authenticate_request.ex",
     "lib/workos/organization_updated.ex",
     "lib/workos/organization_updated_data.ex",
@@ -498,13 +829,30 @@
     "lib/workos/organization_updated_data_domain_state.ex",
     "lib/workos/organization_updated_data_domain_verification_strategy.ex",
     "lib/workos/organizations.ex",
+    "lib/workos/organizations_issuer_trusts.ex",
     "lib/workos/pagination_order.ex",
+    "lib/workos/passkey_progressive_enrollment_error_body.ex",
+    "lib/workos/password_and_password_hash_provided_error_body.ex",
+    "lib/workos/password_and_password_hash_type_provided_error_body.ex",
     "lib/workos/password_reset.ex",
     "lib/workos/password_reset_created.ex",
     "lib/workos/password_reset_created_data.ex",
     "lib/workos/password_reset_succeeded.ex",
     "lib/workos/password_reset_succeeded_data.ex",
+    "lib/workos/password_salt_position_requires_password_hash_error_body.ex",
     "lib/workos/password_session_authenticate_request.ex",
+    "lib/workos/password_strength_error_error_body_with_errors.ex",
+    "lib/workos/patch_connection.ex",
+    "lib/workos/patch_connection_attribute_maps.ex",
+    "lib/workos/patch_connection_oidc_options.ex",
+    "lib/workos/patch_connection_oidc_options_id_token_signature_algorithm.ex",
+    "lib/workos/patch_connection_oidc_options_token_authentication_method.ex",
+    "lib/workos/patch_connection_saml_options.ex",
+    "lib/workos/patch_connection_standard_attributes.ex",
+    "lib/workos/patch_group_memberships.ex",
+    "lib/workos/patch_group_role_assignments.ex",
+    "lib/workos/patch_role_assignment_entry.ex",
+    "lib/workos/patch_role_assignments.ex",
     "lib/workos/permission.ex",
     "lib/workos/permission_created.ex",
     "lib/workos/permission_created_data.ex",
@@ -512,27 +860,98 @@
     "lib/workos/permission_deleted_data.ex",
     "lib/workos/permission_updated.ex",
     "lib/workos/permission_updated_data.ex",
+    "lib/workos/phone_number_required_error_body.ex",
     "lib/workos/pipe_connected_account.ex",
+    "lib/workos/pipe_connected_account_auth_method.ex",
+    "lib/workos/pipe_connected_account_connection_role.ex",
     "lib/workos/pipe_connected_account_state.ex",
     "lib/workos/pipes.ex",
+    "lib/workos/pipes_account_connection_add_failed.ex",
+    "lib/workos/pipes_account_connection_add_failed_data.ex",
+    "lib/workos/pipes_account_connection_connected.ex",
+    "lib/workos/pipes_account_connection_connection_failed.ex",
+    "lib/workos/pipes_account_connection_connection_failed_data.ex",
+    "lib/workos/pipes_account_connection_disconnected.ex",
+    "lib/workos/pipes_account_connection_reauthorization_needed.ex",
     "lib/workos/pipes_connected_account_connected.ex",
     "lib/workos/pipes_connected_account_connection_failed.ex",
     "lib/workos/pipes_connected_account_connection_failed_data.ex",
     "lib/workos/pipes_connected_account_disconnected.ex",
     "lib/workos/pipes_connected_account_reauthorization_needed.ex",
-    "lib/workos/pipes_provider.ex",
+    "lib/workos/pipes_ownership.ex",
+    "lib/workos/pkce_not_supported_oauth_error_body.ex",
+    "lib/workos/platform_teams.ex",
+    "lib/workos/policy_denied_error_body.ex",
     "lib/workos/portal_link_response.ex",
     "lib/workos/profile.ex",
     "lib/workos/profile_connection_type.ex",
+    "lib/workos/protected_resource.ex",
+    "lib/workos/protected_resource_created.ex",
+    "lib/workos/protected_resource_deleted.ex",
+    "lib/workos/protected_resource_kind.ex",
+    "lib/workos/protected_resource_permission.ex",
+    "lib/workos/protected_resource_permission_kind.ex",
+    "lib/workos/protected_resource_updated.ex",
+    "lib/workos/protected_resources.ex",
+    "lib/workos/protected_resources_create_request.ex",
+    "lib/workos/protected_resources_create_request_kind.ex",
+    "lib/workos/protected_resources_create_request_permission.ex",
+    "lib/workos/protected_resources_create_request_permission_kind.ex",
+    "lib/workos/protected_resources_link_permission_request.ex",
+    "lib/workos/protected_resources_link_permission_request_kind.ex",
+    "lib/workos/protected_resources_link_permissions_request.ex",
+    "lib/workos/protected_resources_link_permissions_request_permission.ex",
+    "lib/workos/protected_resources_link_permissions_request_permission_kind.ex",
+    "lib/workos/protected_resources_update_request.ex",
     "lib/workos/radar.ex",
     "lib/workos/radar_challenge.ex",
     "lib/workos/radar_challenge_created.ex",
     "lib/workos/radar_challenge_created_data.ex",
+    "lib/workos/radar_challenge_error_body.ex",
+    "lib/workos/radar_detection.ex",
+    "lib/workos/radar_detection_action.ex",
+    "lib/workos/radar_detection_allowed_by.ex",
+    "lib/workos/radar_detection_auth_method.ex",
+    "lib/workos/radar_detection_bot_detection_details.ex",
+    "lib/workos/radar_detection_bot_detection_details_browser_signals.ex",
+    "lib/workos/radar_detection_bot_detection_details_decided_by.ex",
+    "lib/workos/radar_detection_bot_detection_details_email_pattern.ex",
+    "lib/workos/radar_detection_bot_detection_details_ip_risk.ex",
+    "lib/workos/radar_detection_bot_detection_signal.ex",
+    "lib/workos/radar_detection_bot_detection_signal_action.ex",
+    "lib/workos/radar_detection_bot_detection_signal_signal.ex",
+    "lib/workos/radar_detection_brute_force_attack_details.ex",
+    "lib/workos/radar_detection_brute_force_attack_details_matched_on.ex",
+    "lib/workos/radar_detection_challenge_type.ex",
+    "lib/workos/radar_detection_control.ex",
+    "lib/workos/radar_detection_domain_protections_details.ex",
+    "lib/workos/radar_detection_domain_sign_ups.ex",
+    "lib/workos/radar_detection_evidence.ex",
+    "lib/workos/radar_detection_evidence_restriction.ex",
+    "lib/workos/radar_detection_impossible_travel_details.ex",
+    "lib/workos/radar_detection_ip_sign_ups.ex",
+    "lib/workos/radar_detection_list.ex",
+    "lib/workos/radar_detection_list_action.ex",
+    "lib/workos/radar_detection_list_type.ex",
+    "lib/workos/radar_detection_location.ex",
+    "lib/workos/radar_detection_previous_attempt.ex",
+    "lib/workos/radar_detection_previous_attempt_location.ex",
+    "lib/workos/radar_detection_repeat_sign_up_details.ex",
+    "lib/workos/radar_detection_repeat_sign_up_details_email.ex",
+    "lib/workos/radar_detection_restriction_details.ex",
+    "lib/workos/radar_detection_restriction_details_list.ex",
+    "lib/workos/radar_detection_stale_account_details.ex",
+    "lib/workos/radar_detection_unrecognized_device_details.ex",
+    "lib/workos/radar_detection_verdict.ex",
     "lib/workos/radar_email_challenge_code_session_authenticate_request.ex",
+    "lib/workos/radar_email_challenge_error_body.ex",
     "lib/workos/radar_list_action.ex",
     "lib/workos/radar_list_entry_already_present_response.ex",
     "lib/workos/radar_list_type.ex",
+    "lib/workos/radar_sign_up_challenge_error_body.ex",
     "lib/workos/radar_sms_challenge_code_session_authenticate_request.ex",
+    "lib/workos/radar_sms_challenge_error_body.ex",
+    "lib/workos/radar_sms_sign_in_challenge_error_body.ex",
     "lib/workos/radar_standalone_assess_request.ex",
     "lib/workos/radar_standalone_assess_request_action.ex",
     "lib/workos/radar_standalone_assess_request_auth_method.ex",
@@ -543,18 +962,34 @@
     "lib/workos/radar_standalone_response_verdict.ex",
     "lib/workos/radar_standalone_update_radar_attempt_request.ex",
     "lib/workos/radar_standalone_update_radar_list_request.ex",
+    "lib/workos/rate_limit_exceeded_error_body_with_retry_after.ex",
     "lib/workos/redirect_uri.ex",
     "lib/workos/redirect_uri_input.ex",
     "lib/workos/refresh_token_session_authenticate_request.ex",
     "lib/workos/rekey_request.ex",
     "lib/workos/remove_role.ex",
+    "lib/workos/repeat_sign_up.ex",
     "lib/workos/replace_group_role_assignment_entry.ex",
     "lib/workos/replace_group_role_assignments.ex",
     "lib/workos/resend_user_invite_options.ex",
     "lib/workos/resend_user_invite_options_locale.ex",
     "lib/workos/reset_password_response.ex",
+    "lib/workos/resource_export_completed.ex",
+    "lib/workos/resource_export_completed_data.ex",
+    "lib/workos/resource_export_completed_data_resource_type.ex",
+    "lib/workos/resource_export_created.ex",
+    "lib/workos/resource_export_created_data.ex",
+    "lib/workos/resource_export_created_data_resource_type.ex",
+    "lib/workos/resource_export_downloaded.ex",
+    "lib/workos/resource_export_downloaded_data.ex",
+    "lib/workos/resource_export_downloaded_data_resource_type.ex",
+    "lib/workos/resource_export_failed.ex",
+    "lib/workos/resource_export_failed_data.ex",
+    "lib/workos/resource_export_failed_data_resource_type.ex",
+    "lib/workos/revoke_link.ex",
     "lib/workos/revoke_session.ex",
     "lib/workos/role.ex",
+    "lib/workos/role_assignment_update_overlap_error_body.ex",
     "lib/workos/role_created.ex",
     "lib/workos/role_created_data.ex",
     "lib/workos/role_deleted.ex",
@@ -563,9 +998,17 @@
     "lib/workos/role_type.ex",
     "lib/workos/role_updated.ex",
     "lib/workos/role_updated_data.ex",
+    "lib/workos/saml_idp_signing_certificate.ex",
+    "lib/workos/saml_idp_signing_certificate_list.ex",
+    "lib/workos/saml_sp_encryption_certificate.ex",
+    "lib/workos/saml_sp_encryption_certificate_list.ex",
+    "lib/workos/saml_sp_signing_certificate.ex",
     "lib/workos/send_email_change.ex",
+    "lib/workos/send_email_change_locale.ex",
     "lib/workos/send_radar_sms_challenge.ex",
     "lib/workos/send_radar_sms_challenge_response.ex",
+    "lib/workos/send_verification_email.ex",
+    "lib/workos/send_verification_email_locale.ex",
     "lib/workos/send_verification_email_response.ex",
     "lib/workos/session_created.ex",
     "lib/workos/session_created_data.ex",
@@ -578,17 +1021,41 @@
     "lib/workos/session_revoked_data_impersonator.ex",
     "lib/workos/session_revoked_data_status.ex",
     "lib/workos/set_role_permissions.ex",
+    "lib/workos/sign_up.ex",
+    "lib/workos/sign_up_not_allowed_oauth_error_body.ex",
     "lib/workos/slim_role.ex",
+    "lib/workos/slow_down_oauth_error_body.ex",
+    "lib/workos/sms_challenge_quota_reached_error_body.ex",
+    "lib/workos/sms_challenge_rate_limited_error_body.ex",
+    "lib/workos/sms_sign_in.ex",
+    "lib/workos/sms_sign_in_trigger.ex",
     "lib/workos/sso.ex",
     "lib/workos/sso_authorize_url_response.ex",
     "lib/workos/sso_device_authorization_request.ex",
+    "lib/workos/sso_grant_type.ex",
     "lib/workos/sso_logout_authorize_request.ex",
     "lib/workos/sso_logout_authorize_response.ex",
     "lib/workos/sso_provider.ex",
+    "lib/workos/sso_required_oauth_error_body_with_connection_ids_list_email.ex",
     "lib/workos/sso_token_response.ex",
     "lib/workos/sso_token_response_oauth_token.ex",
+    "lib/workos/stale_account.ex",
+    "lib/workos/sub_resource_scoped_role_not_allowed_error_body_with_role_slug.ex",
+    "lib/workos/team.ex",
+    "lib/workos/team_production_state.ex",
     "lib/workos/token_query.ex",
+    "lib/workos/token_query_grant_type.ex",
+    "lib/workos/token_too_big_oauth_error_body.ex",
+    "lib/workos/too_many_failed_verification_attempts_error_body_with_retry_after.ex",
+    "lib/workos/too_many_requests_oauth_error_body.ex",
+    "lib/workos/unauthorized_client_oauth_error_body.ex",
+    "lib/workos/unauthorized_error_body.ex",
+    "lib/workos/unrecognized_device.ex",
     "lib/workos/update_audit_logs_retention.ex",
+    "lib/workos/update_audit_logs_retention_retention_period.ex",
+    "lib/workos/update_audit_logs_retention_with_retention_period.ex",
+    "lib/workos/update_audit_logs_retention_with_retention_period_in_days.ex",
+    "lib/workos/update_audit_logs_retention_with_retention_period_retention_period.ex",
     "lib/workos/update_authorization_permission.ex",
     "lib/workos/update_authorization_resource.ex",
     "lib/workos/update_custom_provider_definition.ex",
@@ -600,10 +1067,16 @@
     "lib/workos/update_object_request.ex",
     "lib/workos/update_organization.ex",
     "lib/workos/update_organization_role.ex",
+    "lib/workos/update_redirect_uri.ex",
     "lib/workos/update_role.ex",
     "lib/workos/update_user.ex",
     "lib/workos/update_user_organization_membership.ex",
+    "lib/workos/update_user_organization_membership_with_role_slug.ex",
+    "lib/workos/update_user_organization_membership_with_role_slugs.ex",
     "lib/workos/update_user_password_hash_type.ex",
+    "lib/workos/update_user_password_salt_position.ex",
+    "lib/workos/update_vault_key_request.ex",
+    "lib/workos/update_vault_key_response.ex",
     "lib/workos/update_webhook_endpoint.ex",
     "lib/workos/update_webhook_endpoint_events.ex",
     "lib/workos/update_webhook_endpoint_status.ex",
@@ -616,10 +1089,14 @@
     "lib/workos/user_api_key_with_value.ex",
     "lib/workos/user_api_key_with_value_owner.ex",
     "lib/workos/user_authentication_factor_enroll_response.ex",
+    "lib/workos/user_connected_account_import_error_body.ex",
+    "lib/workos/user_connected_account_import_error_body_code.ex",
     "lib/workos/user_consent_option.ex",
     "lib/workos/user_consent_option_choice.ex",
+    "lib/workos/user_consent_options_not_supported_error_body.ex",
     "lib/workos/user_create_response.ex",
     "lib/workos/user_created.ex",
+    "lib/workos/user_creation_error_error_body_with_errors.ex",
     "lib/workos/user_deleted.ex",
     "lib/workos/user_identities_get_item.ex",
     "lib/workos/user_identities_get_item_provider.ex",
@@ -630,6 +1107,8 @@
     "lib/workos/user_management_authentication_screen_hint.ex",
     "lib/workos/user_management_login_request.ex",
     "lib/workos/user_management_organization_membership_statuses.ex",
+    "lib/workos/user_management_waitlists_state.ex",
+    "lib/workos/user_mismatch_error_body.ex",
     "lib/workos/user_object.ex",
     "lib/workos/user_organization_membership.ex",
     "lib/workos/user_organization_membership_base_list_data.ex",
@@ -638,6 +1117,7 @@
     "lib/workos/user_role_assignment.ex",
     "lib/workos/user_role_assignment_resource.ex",
     "lib/workos/user_role_assignment_source.ex",
+    "lib/workos/user_role_assignment_source_group.ex",
     "lib/workos/user_role_assignment_source_type.ex",
     "lib/workos/user_sessions_auth_method.ex",
     "lib/workos/user_sessions_impersonator.ex",
@@ -669,12 +1149,22 @@
     "lib/workos/vault_dek_read.ex",
     "lib/workos/vault_dek_read_data.ex",
     "lib/workos/vault_dek_read_data_actor_source.ex",
+    "lib/workos/vault_dek_rekeyed.ex",
+    "lib/workos/vault_dek_rekeyed_data.ex",
+    "lib/workos/vault_dek_rekeyed_data_actor_source.ex",
     "lib/workos/vault_kek_created.ex",
     "lib/workos/vault_kek_created_data.ex",
     "lib/workos/vault_kek_created_data_actor_source.ex",
     "lib/workos/vault_kek_deleted.ex",
     "lib/workos/vault_kek_deleted_data.ex",
     "lib/workos/vault_kek_deleted_data_actor_source.ex",
+    "lib/workos/vault_key.ex",
+    "lib/workos/vault_key_metadata_request.ex",
+    "lib/workos/vault_key_metadata_response.ex",
+    "lib/workos/vault_key_provider.ex",
+    "lib/workos/vault_key_rotation.ex",
+    "lib/workos/vault_key_summary.ex",
+    "lib/workos/vault_key_summary_provider.ex",
     "lib/workos/vault_metadata_read.ex",
     "lib/workos/vault_metadata_read_data.ex",
     "lib/workos/vault_metadata_read_data_actor_source.ex",
@@ -683,9 +1173,15 @@
     "lib/workos/vault_names_listed_data_actor_source.ex",
     "lib/workos/vault_object.ex",
     "lib/workos/vault_order.ex",
+    "lib/workos/verification_id_required_error_body.ex",
     "lib/workos/verify_email_address.ex",
     "lib/workos/verify_email_response.ex",
     "lib/workos/version_list_response.ex",
+    "lib/workos/waitlist.ex",
+    "lib/workos/waitlist_entry.ex",
+    "lib/workos/waitlist_entry_state.ex",
+    "lib/workos/waitlist_list_response.ex",
+    "lib/workos/waitlist_list_response_list_metadata.ex",
     "lib/workos/waitlist_user.ex",
     "lib/workos/waitlist_user_approved.ex",
     "lib/workos/waitlist_user_created.ex",
@@ -698,10 +1194,24 @@
     "lib/workos/widget_session_token_response.ex",
     "lib/workos/widget_session_token_scopes.ex",
     "lib/workos/widgets.ex",
+    "lib/workos/wildcard_default_redirect_uri_not_allowed_error_body.ex",
     "test/support/fixtures/admin_portal/generate_link.json",
+    "test/support/fixtures/agents/create_blueprint.json",
+    "test/support/fixtures/agents/create_blueprint_token.json",
     "test/support/fixtures/agents/create_validate.json",
+    "test/support/fixtures/agents/get_blueprint.json",
+    "test/support/fixtures/agents/get_instance.json",
     "test/support/fixtures/agents/get_registration.json",
+    "test/support/fixtures/agents/get_session.json",
+    "test/support/fixtures/agents/list_blueprints.json",
+    "test/support/fixtures/agents/list_instances.json",
+    "test/support/fixtures/agents/list_registrations.json",
+    "test/support/fixtures/agents/list_sessions.json",
+    "test/support/fixtures/agents/revoke_registration.json",
+    "test/support/fixtures/agents/revoke_session.json",
     "test/support/fixtures/agents/update_attempts.json",
+    "test/support/fixtures/agents/update_blueprint.json",
+    "test/support/fixtures/agents/validate_blueprint_token.json",
     "test/support/fixtures/api_keys/create_api_key_expire.json",
     "test/support/fixtures/api_keys/create_organization_api_key.json",
     "test/support/fixtures/api_keys/create_validation.json",
@@ -761,12 +1271,17 @@
     "test/support/fixtures/connect/list_application_client_secrets.json",
     "test/support/fixtures/connect/list_applications.json",
     "test/support/fixtures/connect/update_application.json",
+    "test/support/fixtures/directory_sync/create_directory_sync.json",
     "test/support/fixtures/directory_sync/get_directory.json",
     "test/support/fixtures/directory_sync/get_group.json",
+    "test/support/fixtures/directory_sync/get_group_for_directory.json",
     "test/support/fixtures/directory_sync/get_user.json",
+    "test/support/fixtures/directory_sync/get_user_for_directory.json",
     "test/support/fixtures/directory_sync/list_directories.json",
     "test/support/fixtures/directory_sync/list_groups.json",
+    "test/support/fixtures/directory_sync/list_groups_for_directory.json",
     "test/support/fixtures/directory_sync/list_users.json",
+    "test/support/fixtures/directory_sync/list_users_for_directory.json",
     "test/support/fixtures/events/list_events.json",
     "test/support/fixtures/feature_flags/disable_feature_flag.json",
     "test/support/fixtures/feature_flags/enable_feature_flag.json",
@@ -796,34 +1311,67 @@
     "test/support/fixtures/organization_membership/list_organization_memberships.json",
     "test/support/fixtures/organization_membership/reactivate_organization_membership.json",
     "test/support/fixtures/organization_membership/update_organization_membership.json",
+    "test/support/fixtures/organizations/create_it_contact.json",
     "test/support/fixtures/organizations/create_organization.json",
     "test/support/fixtures/organizations/get_audit_log_configuration.json",
     "test/support/fixtures/organizations/get_organization.json",
     "test/support/fixtures/organizations/get_organization_by_external_id.json",
     "test/support/fixtures/organizations/list_authorized_applications.json",
+    "test/support/fixtures/organizations/list_it_contacts.json",
     "test/support/fixtures/organizations/list_organizations.json",
     "test/support/fixtures/organizations/update_organization.json",
+    "test/support/fixtures/organizations_issuer_trusts/create_organization_issuer_trust.json",
+    "test/support/fixtures/organizations_issuer_trusts/get_organization_issuer_trust.json",
+    "test/support/fixtures/organizations_issuer_trusts/list_organization_issuer_trusts.json",
+    "test/support/fixtures/organizations_issuer_trusts/update_organization_issuer_trust.json",
     "test/support/fixtures/pipes/authorize_data_integration.json",
     "test/support/fixtures/pipes/create_data_integration.json",
+    "test/support/fixtures/pipes/create_data_integration_api_key.json",
+    "test/support/fixtures/pipes/create_data_integration_client_credential.json",
     "test/support/fixtures/pipes/create_data_integration_credential.json",
+    "test/support/fixtures/pipes/create_organization_connected_account.json",
     "test/support/fixtures/pipes/create_user_connected_account.json",
+    "test/support/fixtures/pipes/finish_connection.json",
     "test/support/fixtures/pipes/get_access_token.json",
     "test/support/fixtures/pipes/get_data_integration.json",
+    "test/support/fixtures/pipes/get_organization_connected_account.json",
     "test/support/fixtures/pipes/get_user_connected_account.json",
+    "test/support/fixtures/pipes/list_data_integration_organization.json",
     "test/support/fixtures/pipes/list_data_integrations.json",
+    "test/support/fixtures/pipes/list_organization_data_integration_configurations.json",
+    "test/support/fixtures/pipes/list_organization_data_providers.json",
     "test/support/fixtures/pipes/list_user_data_providers.json",
     "test/support/fixtures/pipes/update_data_integration.json",
     "test/support/fixtures/pipes/update_data_integration_api_key.json",
+    "test/support/fixtures/pipes/update_data_integration_client_credentials.json",
+    "test/support/fixtures/pipes/update_data_integration_organization.json",
+    "test/support/fixtures/pipes/update_organization_connected_account.json",
+    "test/support/fixtures/pipes/update_organization_data_integration_configuration.json",
     "test/support/fixtures/pipes/update_user_connected_account.json",
-    "test/support/fixtures/pipes_provider/list_organization_data_integration_configurations.json",
-    "test/support/fixtures/pipes_provider/update_organization_data_integration_configuration.json",
+    "test/support/fixtures/platform_teams/create_team.json",
+    "test/support/fixtures/platform_teams/get_team.json",
+    "test/support/fixtures/protected_resources/create_protected_resource.json",
+    "test/support/fixtures/protected_resources/get_protected_resource.json",
+    "test/support/fixtures/protected_resources/list_protected_resource_indicators.json",
+    "test/support/fixtures/protected_resources/list_protected_resource_permissions.json",
+    "test/support/fixtures/protected_resources/list_protected_resources.json",
+    "test/support/fixtures/protected_resources/update_protected_resource.json",
     "test/support/fixtures/radar/add_list_entry.json",
     "test/support/fixtures/radar/create_attempt.json",
+    "test/support/fixtures/radar/get_detection.json",
     "test/support/fixtures/sso/authorize_logout.json",
+    "test/support/fixtures/sso/create_connection.json",
+    "test/support/fixtures/sso/create_connection_saml_idp_signing_cert.json",
+    "test/support/fixtures/sso/create_connection_saml_sp_encryption_cert.json",
+    "test/support/fixtures/sso/create_connection_saml_sp_signing_cert.json",
     "test/support/fixtures/sso/get_connection.json",
     "test/support/fixtures/sso/get_profile.json",
     "test/support/fixtures/sso/get_profile_and_token.json",
+    "test/support/fixtures/sso/list_connection_saml_idp_signing_certs.json",
+    "test/support/fixtures/sso/list_connection_saml_sp_encryption_certs.json",
+    "test/support/fixtures/sso/list_connection_saml_sp_signing_cert.json",
     "test/support/fixtures/sso/list_connections.json",
+    "test/support/fixtures/sso/update_connection.json",
     "test/support/fixtures/user_management/accept_invitation.json",
     "test/support/fixtures/user_management/authenticate_with_code.json",
     "test/support/fixtures/user_management/authenticate_with_device_code.json",
@@ -838,31 +1386,43 @@
     "test/support/fixtures/user_management/confirm_email_change.json",
     "test/support/fixtures/user_management/confirm_password_reset.json",
     "test/support/fixtures/user_management/create_authenticate.json",
+    "test/support/fixtures/user_management/create_authkit_oauth_resource.json",
     "test/support/fixtures/user_management/create_cors_origin.json",
     "test/support/fixtures/user_management/create_device.json",
+    "test/support/fixtures/user_management/create_logout_uris.json",
     "test/support/fixtures/user_management/create_magic_auth.json",
     "test/support/fixtures/user_management/create_radar_challenge.json",
     "test/support/fixtures/user_management/create_redirect_uri.json",
     "test/support/fixtures/user_management/create_user.json",
     "test/support/fixtures/user_management/create_user_api_key.json",
+    "test/support/fixtures/user_management/create_waitlist_entry.json",
+    "test/support/fixtures/user_management/create_waitlist_entry_approve.json",
+    "test/support/fixtures/user_management/create_waitlist_entry_deny.json",
     "test/support/fixtures/user_management/find_invitation_by_token.json",
     "test/support/fixtures/user_management/get_email_verification.json",
+    "test/support/fixtures/user_management/get_identity.json",
     "test/support/fixtures/user_management/get_invitation.json",
     "test/support/fixtures/user_management/get_jwks.json",
     "test/support/fixtures/user_management/get_magic_auth.json",
     "test/support/fixtures/user_management/get_password_reset.json",
     "test/support/fixtures/user_management/get_radar_challenge.json",
+    "test/support/fixtures/user_management/get_redirect_uris.json",
     "test/support/fixtures/user_management/get_user.json",
     "test/support/fixtures/user_management/get_user_by_external_id.json",
     "test/support/fixtures/user_management/get_user_identities.json",
+    "test/support/fixtures/user_management/get_waitlist.json",
+    "test/support/fixtures/user_management/list_authkit_oauth_resources.json",
     "test/support/fixtures/user_management/list_cors_origins.json",
     "test/support/fixtures/user_management/list_invitations.json",
     "test/support/fixtures/user_management/list_jwt_template.json",
+    "test/support/fixtures/user_management/list_logout_uris.json",
     "test/support/fixtures/user_management/list_redirect_uris.json",
     "test/support/fixtures/user_management/list_sessions.json",
     "test/support/fixtures/user_management/list_user_api_keys.json",
     "test/support/fixtures/user_management/list_user_authorized_applications.json",
     "test/support/fixtures/user_management/list_users.json",
+    "test/support/fixtures/user_management/list_waitlist_entries.json",
+    "test/support/fixtures/user_management/list_waitlists.json",
     "test/support/fixtures/user_management/resend_invitation.json",
     "test/support/fixtures/user_management/reset_password.json",
     "test/support/fixtures/user_management/revoke_invitation.json",
@@ -870,20 +1430,27 @@
     "test/support/fixtures/user_management/send_invitation.json",
     "test/support/fixtures/user_management/send_verification_email.json",
     "test/support/fixtures/user_management/update_jwt_template.json",
+    "test/support/fixtures/user_management/update_redirect_uris.json",
     "test/support/fixtures/user_management/update_user.json",
     "test/support/fixtures/user_management/verify_email.json",
     "test/support/fixtures/vault/create_data_key.json",
     "test/support/fixtures/vault/create_decrypt.json",
     "test/support/fixtures/vault/create_kv.json",
     "test/support/fixtures/vault/create_rekey.json",
+    "test/support/fixtures/vault/delete_key.json",
     "test/support/fixtures/vault/delete_kv.json",
+    "test/support/fixtures/vault/get_key.json",
     "test/support/fixtures/vault/get_kv.json",
     "test/support/fixtures/vault/get_name.json",
+    "test/support/fixtures/vault/list_keys.json",
     "test/support/fixtures/vault/list_kv.json",
     "test/support/fixtures/vault/list_kv_metadata.json",
     "test/support/fixtures/vault/list_kv_versions.json",
+    "test/support/fixtures/vault/update_key.json",
     "test/support/fixtures/vault/update_kv.json",
+    "test/support/fixtures/vault/update_metadata.json",
     "test/support/fixtures/webhooks/create_webhook_endpoint.json",
+    "test/support/fixtures/webhooks/get_webhook_endpoint.json",
     "test/support/fixtures/webhooks/list_webhook_endpoints.json",
     "test/support/fixtures/webhooks/update_webhook_endpoint.json",
     "test/support/fixtures/widgets/create_token.json",
@@ -915,12 +1482,16 @@
     "test/workos/organization_domains_test.exs",
     "test/workos/organization_membership_service_round_trip_test.exs",
     "test/workos/organization_membership_service_test.exs",
+    "test/workos/organizations_issuer_trusts_round_trip_test.exs",
+    "test/workos/organizations_issuer_trusts_test.exs",
     "test/workos/organizations_round_trip_test.exs",
     "test/workos/organizations_test.exs",
-    "test/workos/pipes_provider_round_trip_test.exs",
-    "test/workos/pipes_provider_test.exs",
     "test/workos/pipes_round_trip_test.exs",
     "test/workos/pipes_test.exs",
+    "test/workos/platform_teams_round_trip_test.exs",
+    "test/workos/platform_teams_test.exs",
+    "test/workos/protected_resources_round_trip_test.exs",
+    "test/workos/protected_resources_test.exs",
     "test/workos/radar_round_trip_test.exs",
     "test/workos/radar_test.exs",
     "test/workos/sso_round_trip_test.exs",
@@ -935,6 +1506,34 @@
     "test/workos/widgets_test.exs"
   ],
   "operations": {
+    "GET /agents/blueprints": {
+      "sdkMethod": "list_blueprints",
+      "service": "agents"
+    },
+    "POST /agents/blueprints": {
+      "sdkMethod": "create_blueprint",
+      "service": "agents"
+    },
+    "GET /agents/blueprints/{agent_blueprint_id}": {
+      "sdkMethod": "get_blueprint",
+      "service": "agents"
+    },
+    "PATCH /agents/blueprints/{agent_blueprint_id}": {
+      "sdkMethod": "update_blueprint",
+      "service": "agents"
+    },
+    "DELETE /agents/blueprints/{agent_blueprint_id}": {
+      "sdkMethod": "delete_blueprint",
+      "service": "agents"
+    },
+    "POST /agents/blueprints/{agent_blueprint_id}/tokens": {
+      "sdkMethod": "create_blueprint_token",
+      "service": "agents"
+    },
+    "POST /agents/blueprints/{agent_blueprint_id}/tokens/validate": {
+      "sdkMethod": "validate_blueprint_token",
+      "service": "agents"
+    },
     "PATCH /agents/claims/attempts": {
       "sdkMethod": "update_attempts",
       "service": "agents"
@@ -943,8 +1542,40 @@
       "sdkMethod": "create_validate",
       "service": "agents"
     },
+    "GET /agents/registrations": {
+      "sdkMethod": "list_registrations",
+      "service": "agents"
+    },
     "GET /agents/registrations/{id}": {
       "sdkMethod": "get_registration",
+      "service": "agents"
+    },
+    "POST /agents/registrations/{id}/revoke": {
+      "sdkMethod": "revoke_registration",
+      "service": "agents"
+    },
+    "GET /agents/instances": {
+      "sdkMethod": "list_instances",
+      "service": "agents"
+    },
+    "GET /agents/instances/{agent_instance_id}": {
+      "sdkMethod": "get_instance",
+      "service": "agents"
+    },
+    "DELETE /agents/instances/{agent_instance_id}": {
+      "sdkMethod": "delete_instance",
+      "service": "agents"
+    },
+    "GET /agents/sessions": {
+      "sdkMethod": "list_sessions",
+      "service": "agents"
+    },
+    "GET /agents/sessions/{agent_instance_session_id}": {
+      "sdkMethod": "get_session",
+      "service": "agents"
+    },
+    "POST /agents/sessions/{agent_instance_session_id}/revoke": {
+      "sdkMethod": "revoke_session",
       "service": "agents"
     },
     "POST /auth/challenges/{id}/verify": {
@@ -983,6 +1614,10 @@
       "sdkMethod": "update_group_role_assignments",
       "service": "authorization"
     },
+    "PATCH /authorization/groups/{group_id}/role_assignments": {
+      "sdkMethod": "patch_group_role_assignments",
+      "service": "authorization"
+    },
     "DELETE /authorization/groups/{group_id}/role_assignments": {
       "sdkMethod": "delete_group_role_assignments",
       "service": "authorization"
@@ -1017,6 +1652,10 @@
     },
     "POST /authorization/organization_memberships/{organization_membership_id}/role_assignments": {
       "sdkMethod": "assign_role",
+      "service": "authorization"
+    },
+    "PATCH /authorization/organization_memberships/{organization_membership_id}/role_assignments": {
+      "sdkMethod": "update_role_assignments",
       "service": "authorization"
     },
     "DELETE /authorization/organization_memberships/{organization_membership_id}/role_assignments": {
@@ -1197,49 +1836,57 @@
       "sdkMethod": "list_connections",
       "service": "sso"
     },
+    "POST /connections": {
+      "sdkMethod": "create_connection",
+      "service": "sso"
+    },
+    "GET /connections/{connectionId}/saml_idp_signing_certs": {
+      "sdkMethod": "list_connection_saml_idp_signing_certs",
+      "service": "sso"
+    },
+    "POST /connections/{connectionId}/saml_idp_signing_certs": {
+      "sdkMethod": "create_connection_saml_idp_signing_cert",
+      "service": "sso"
+    },
+    "DELETE /connections/{connectionId}/saml_idp_signing_certs/{certificateId}": {
+      "sdkMethod": "delete_connection_saml_idp_signing_cert",
+      "service": "sso"
+    },
+    "GET /connections/{connectionId}/saml_sp_encryption_certs": {
+      "sdkMethod": "list_connection_saml_sp_encryption_certs",
+      "service": "sso"
+    },
+    "POST /connections/{connectionId}/saml_sp_encryption_certs": {
+      "sdkMethod": "create_connection_saml_sp_encryption_cert",
+      "service": "sso"
+    },
+    "DELETE /connections/{connectionId}/saml_sp_encryption_certs/{certificateId}": {
+      "sdkMethod": "delete_connection_saml_sp_encryption_cert",
+      "service": "sso"
+    },
+    "GET /connections/{connectionId}/saml_sp_signing_cert": {
+      "sdkMethod": "list_connection_saml_sp_signing_cert",
+      "service": "sso"
+    },
+    "POST /connections/{connectionId}/saml_sp_signing_cert": {
+      "sdkMethod": "create_connection_saml_sp_signing_cert",
+      "service": "sso"
+    },
+    "DELETE /connections/{connectionId}/saml_sp_signing_cert/{certificateId}": {
+      "sdkMethod": "delete_connection_saml_sp_signing_cert",
+      "service": "sso"
+    },
     "GET /connections/{id}": {
       "sdkMethod": "get_connection",
+      "service": "sso"
+    },
+    "PATCH /connections/{id}": {
+      "sdkMethod": "update_connection",
       "service": "sso"
     },
     "DELETE /connections/{id}": {
       "sdkMethod": "delete_connection",
       "service": "sso"
-    },
-    "GET /data-integrations": {
-      "sdkMethod": "list_data_integrations",
-      "service": "pipes"
-    },
-    "POST /data-integrations": {
-      "sdkMethod": "create_data_integration",
-      "service": "pipes"
-    },
-    "GET /data-integrations/{slug}": {
-      "sdkMethod": "get_data_integration",
-      "service": "pipes"
-    },
-    "PUT /data-integrations/{slug}": {
-      "sdkMethod": "update_data_integration",
-      "service": "pipes"
-    },
-    "DELETE /data-integrations/{slug}": {
-      "sdkMethod": "delete_data_integration",
-      "service": "pipes"
-    },
-    "PUT /data-integrations/{slug}/api-key": {
-      "sdkMethod": "update_data_integration_api_key",
-      "service": "pipes"
-    },
-    "POST /data-integrations/{slug}/authorize": {
-      "sdkMethod": "authorize_data_integration",
-      "service": "pipes"
-    },
-    "POST /data-integrations/{slug}/credentials": {
-      "sdkMethod": "create_data_integration_credential",
-      "service": "pipes"
-    },
-    "POST /data-integrations/{provider}/token": {
-      "sdkMethod": "get_access_token",
-      "service": "pipes"
     },
     "GET /directories": {
       "sdkMethod": "list_directories",
@@ -1253,20 +1900,24 @@
       "sdkMethod": "delete_directory",
       "service": "directory_sync"
     },
-    "GET /directory_groups": {
-      "sdkMethod": "list_groups",
+    "POST /directories/{id}/sync": {
+      "sdkMethod": "create_directory_sync",
       "service": "directory_sync"
     },
-    "GET /directory_groups/{id}": {
-      "sdkMethod": "get_group",
+    "GET /directories/{directoryId}/groups": {
+      "sdkMethod": "list_groups_for_directory",
       "service": "directory_sync"
     },
-    "GET /directory_users": {
-      "sdkMethod": "list_users",
+    "GET /directories/{directoryId}/groups/{groupId}": {
+      "sdkMethod": "get_group_for_directory",
       "service": "directory_sync"
     },
-    "GET /directory_users/{id}": {
-      "sdkMethod": "get_user",
+    "GET /directories/{directoryId}/users": {
+      "sdkMethod": "list_users_for_directory",
+      "service": "directory_sync"
+    },
+    "GET /directories/{directoryId}/users/{userId}": {
+      "sdkMethod": "get_user_for_directory",
       "service": "directory_sync"
     },
     "GET /events": {
@@ -1349,6 +2000,14 @@
       "sdkMethod": "update_organization_audit_logs_retention",
       "service": "audit_logs"
     },
+    "GET /organizations/{organizationId}/data_integration_configurations": {
+      "sdkMethod": "list_organization_data_integration_configurations",
+      "service": "pipes"
+    },
+    "PUT /organizations/{organizationId}/data_integration_configurations/{slug}": {
+      "sdkMethod": "update_organization_data_integration_configuration",
+      "service": "pipes"
+    },
     "GET /organizations/{organizationId}/api_keys": {
       "sdkMethod": "list_organization_api_keys",
       "service": "api_keys"
@@ -1356,14 +2015,6 @@
     "POST /organizations/{organizationId}/api_keys": {
       "sdkMethod": "create_organization_api_key",
       "service": "api_keys"
-    },
-    "GET /organizations/{organizationId}/data_integration_configurations": {
-      "sdkMethod": "list_organization_data_integration_configurations",
-      "service": "pipes_provider"
-    },
-    "PUT /organizations/{organizationId}/data_integration_configurations/{slug}": {
-      "sdkMethod": "update_organization_data_integration_configuration",
-      "service": "pipes_provider"
     },
     "GET /organizations/{organizationId}/feature-flags": {
       "sdkMethod": "list_organization_feature_flags",
@@ -1397,6 +2048,10 @@
       "sdkMethod": "create_group_organization_membership",
       "service": "groups"
     },
+    "PATCH /organizations/{organizationId}/groups/{groupId}/organization-memberships": {
+      "sdkMethod": "update_group_organization_memberships",
+      "service": "groups"
+    },
     "DELETE /organizations/{organizationId}/groups/{groupId}/organization-memberships/{omId}": {
       "sdkMethod": "delete_group_organization_membership",
       "service": "groups"
@@ -1405,9 +2060,137 @@
       "sdkMethod": "list_authorized_applications",
       "service": "organizations"
     },
+    "GET /organizations/{organization_id}/connected_accounts/{slug}": {
+      "sdkMethod": "get_organization_connected_account",
+      "service": "pipes"
+    },
+    "POST /organizations/{organization_id}/connected_accounts/{slug}": {
+      "sdkMethod": "create_organization_connected_account",
+      "service": "pipes"
+    },
+    "PUT /organizations/{organization_id}/connected_accounts/{slug}": {
+      "sdkMethod": "update_organization_connected_account",
+      "service": "pipes"
+    },
+    "DELETE /organizations/{organization_id}/connected_accounts/{slug}": {
+      "sdkMethod": "delete_organization_connected_account",
+      "service": "pipes"
+    },
+    "GET /organizations/{organization_id}/data_providers": {
+      "sdkMethod": "list_organization_data_providers",
+      "service": "pipes"
+    },
+    "GET /organizations/{organization_id}/issuer_trusts": {
+      "sdkMethod": "list_organization_issuer_trusts",
+      "service": "organizations_issuer_trusts"
+    },
+    "POST /organizations/{organization_id}/issuer_trusts": {
+      "sdkMethod": "create_organization_issuer_trust",
+      "service": "organizations_issuer_trusts"
+    },
+    "GET /organizations/{organization_id}/issuer_trusts/{id}": {
+      "sdkMethod": "get_organization_issuer_trust",
+      "service": "organizations_issuer_trusts"
+    },
+    "PATCH /organizations/{organization_id}/issuer_trusts/{id}": {
+      "sdkMethod": "update_organization_issuer_trust",
+      "service": "organizations_issuer_trusts"
+    },
+    "DELETE /organizations/{organization_id}/issuer_trusts/{id}": {
+      "sdkMethod": "delete_organization_issuer_trust",
+      "service": "organizations_issuer_trusts"
+    },
+    "GET /organizations/{organization_id}/it_contacts": {
+      "sdkMethod": "list_it_contacts",
+      "service": "organizations"
+    },
+    "POST /organizations/{organization_id}/it_contacts": {
+      "sdkMethod": "create_it_contact",
+      "service": "organizations"
+    },
+    "DELETE /organizations/{organization_id}/it_contacts/{contact_id}": {
+      "sdkMethod": "delete_it_contact",
+      "service": "organizations"
+    },
+    "POST /organizations/{organization_id}/it_contacts/{contact_id}/invite": {
+      "sdkMethod": "invite_it_contact",
+      "service": "organizations"
+    },
+    "POST /organizations/{organization_id}/it_contacts/{contact_id}/revoke": {
+      "sdkMethod": "revoke_it_contact",
+      "service": "organizations"
+    },
+    "POST /platform/teams": {
+      "sdkMethod": "create_team",
+      "service": "platform_teams"
+    },
+    "GET /platform/teams/{team_id}": {
+      "sdkMethod": "get_team",
+      "service": "platform_teams"
+    },
     "POST /portal/generate_link": {
       "sdkMethod": "generate_link",
       "service": "admin_portal"
+    },
+    "POST /portal/revoke_link": {
+      "sdkMethod": "revoke_link",
+      "service": "admin_portal"
+    },
+    "GET /protected_resources": {
+      "sdkMethod": "list_protected_resources",
+      "service": "protected_resources"
+    },
+    "POST /protected_resources": {
+      "sdkMethod": "create_protected_resource",
+      "service": "protected_resources"
+    },
+    "GET /protected_resources/{id}": {
+      "sdkMethod": "get_protected_resource",
+      "service": "protected_resources"
+    },
+    "PATCH /protected_resources/{id}": {
+      "sdkMethod": "update_protected_resource",
+      "service": "protected_resources"
+    },
+    "DELETE /protected_resources/{id}": {
+      "sdkMethod": "delete_protected_resource",
+      "service": "protected_resources"
+    },
+    "PUT /protected_resources/{id}/agent_blueprints/{agent_blueprint_id}": {
+      "sdkMethod": "update_protected_resource_agent_blueprint",
+      "service": "protected_resources"
+    },
+    "DELETE /protected_resources/{id}/agent_blueprints/{agent_blueprint_id}": {
+      "sdkMethod": "delete_protected_resource_agent_blueprint",
+      "service": "protected_resources"
+    },
+    "GET /protected_resources/{id}/indicators": {
+      "sdkMethod": "list_protected_resource_indicators",
+      "service": "protected_resources"
+    },
+    "PUT /protected_resources/{id}/indicators/{indicator_id}": {
+      "sdkMethod": "update_protected_resource_indicator",
+      "service": "protected_resources"
+    },
+    "DELETE /protected_resources/{id}/indicators/{indicator_id}": {
+      "sdkMethod": "delete_protected_resource_indicator",
+      "service": "protected_resources"
+    },
+    "GET /protected_resources/{id}/permissions": {
+      "sdkMethod": "list_protected_resource_permissions",
+      "service": "protected_resources"
+    },
+    "POST /protected_resources/{id}/permissions": {
+      "sdkMethod": "create_protected_resource_permission",
+      "service": "protected_resources"
+    },
+    "PUT /protected_resources/{id}/permissions/{permission_slug}": {
+      "sdkMethod": "update_protected_resource_permission",
+      "service": "protected_resources"
+    },
+    "DELETE /protected_resources/{id}/permissions/{permission_slug}": {
+      "sdkMethod": "delete_protected_resource_permission",
+      "service": "protected_resources"
     },
     "POST /radar/attempts": {
       "sdkMethod": "create_attempt",
@@ -1415,6 +2198,10 @@
     },
     "PUT /radar/attempts/{id}": {
       "sdkMethod": "update_attempt",
+      "service": "radar"
+    },
+    "GET /radar/detections/{id}": {
+      "sdkMethod": "get_detection",
       "service": "radar"
     },
     "POST /radar/lists/{type}/{action}": {
@@ -1499,12 +2286,28 @@
       "sdkMethod": "revoke_session",
       "service": "user_management"
     },
+    "GET /user_management/authkit_oauth_resources": {
+      "sdkMethod": "list_authkit_oauth_resources",
+      "service": "user_management"
+    },
+    "POST /user_management/authkit_oauth_resources": {
+      "sdkMethod": "create_authkit_oauth_resource",
+      "service": "user_management"
+    },
+    "DELETE /user_management/authkit_oauth_resources/{id}": {
+      "sdkMethod": "delete_authkit_oauth_resource",
+      "service": "user_management"
+    },
     "GET /user_management/cors_origins": {
       "sdkMethod": "list_cors_origins",
       "service": "user_management"
     },
     "POST /user_management/cors_origins": {
       "sdkMethod": "create_cors_origin",
+      "service": "user_management"
+    },
+    "DELETE /user_management/cors_origins/{id}": {
+      "sdkMethod": "delete_cors_origin",
       "service": "user_management"
     },
     "GET /user_management/email_verification/{id}": {
@@ -1533,6 +2336,10 @@
     },
     "GET /user_management/users/external_id/{external_id}": {
       "sdkMethod": "get_user_by_external_id",
+      "service": "user_management"
+    },
+    "GET /user_management/users/identities/{provider}/{idp_id}": {
+      "sdkMethod": "get_identity",
       "service": "user_management"
     },
     "GET /user_management/users/{id}": {
@@ -1607,6 +2414,18 @@
       "sdkMethod": "update_jwt_template",
       "service": "user_management"
     },
+    "GET /user_management/logout_uris": {
+      "sdkMethod": "list_logout_uris",
+      "service": "user_management"
+    },
+    "POST /user_management/logout_uris": {
+      "sdkMethod": "create_logout_uris",
+      "service": "user_management"
+    },
+    "DELETE /user_management/logout_uris/{id}": {
+      "sdkMethod": "delete_logout_uris",
+      "service": "user_management"
+    },
     "POST /user_management/magic_auth": {
       "sdkMethod": "create_magic_auth",
       "service": "user_management"
@@ -1655,6 +2474,14 @@
       "sdkMethod": "create_redirect_uri",
       "service": "user_management"
     },
+    "GET /user_management/redirect_uris/{id}": {
+      "sdkMethod": "get_redirect_uris",
+      "service": "user_management"
+    },
+    "PATCH /user_management/redirect_uris/{id}": {
+      "sdkMethod": "update_redirect_uris",
+      "service": "user_management"
+    },
     "DELETE /user_management/redirect_uris/{id}": {
       "sdkMethod": "delete_redirect_uris",
       "service": "user_management"
@@ -1699,6 +2526,38 @@
       "sdkMethod": "create_user_auth_factor",
       "service": "multi_factor_auth"
     },
+    "DELETE /user_management/waitlist_entries/{id}": {
+      "sdkMethod": "delete_waitlist_entry",
+      "service": "user_management"
+    },
+    "POST /user_management/waitlist_entries/{id}/approve": {
+      "sdkMethod": "create_waitlist_entry_approve",
+      "service": "user_management"
+    },
+    "POST /user_management/waitlist_entries/{id}/deny": {
+      "sdkMethod": "create_waitlist_entry_deny",
+      "service": "user_management"
+    },
+    "GET /user_management/waitlists": {
+      "sdkMethod": "list_waitlists",
+      "service": "user_management"
+    },
+    "GET /user_management/waitlists/{id}": {
+      "sdkMethod": "get_waitlist",
+      "service": "user_management"
+    },
+    "GET /user_management/waitlists/{id}/entries": {
+      "sdkMethod": "list_waitlist_entries",
+      "service": "user_management"
+    },
+    "POST /user_management/waitlists/{id}/entries": {
+      "sdkMethod": "create_waitlist_entry",
+      "service": "user_management"
+    },
+    "GET /vault/v1/keys": {
+      "sdkMethod": "list_keys",
+      "service": "vault"
+    },
     "POST /vault/v1/keys/data-key": {
       "sdkMethod": "create_data_key",
       "service": "vault"
@@ -1707,8 +2566,24 @@
       "sdkMethod": "create_decrypt",
       "service": "vault"
     },
+    "PUT /vault/v1/keys/metadata": {
+      "sdkMethod": "update_metadata",
+      "service": "vault"
+    },
     "POST /vault/v1/keys/rekey": {
       "sdkMethod": "create_rekey",
+      "service": "vault"
+    },
+    "GET /vault/v1/keys/{id}": {
+      "sdkMethod": "get_key",
+      "service": "vault"
+    },
+    "PUT /vault/v1/keys/{id}": {
+      "sdkMethod": "update_key",
+      "service": "vault"
+    },
+    "DELETE /vault/v1/keys/{id}": {
+      "sdkMethod": "delete_key",
       "service": "vault"
     },
     "GET /vault/v1/kv": {
@@ -1749,6 +2624,10 @@
     },
     "POST /webhook_endpoints": {
       "sdkMethod": "create_webhook_endpoint",
+      "service": "webhooks"
+    },
+    "GET /webhook_endpoints/{id}": {
+      "sdkMethod": "get_webhook_endpoint",
       "service": "webhooks"
     },
     "PATCH /webhook_endpoints/{id}": {
@@ -1806,6 +2685,86 @@
     "GET /audit_logs/exports/{auditLogExportId}": {
       "sdkMethod": "get_export",
       "service": "audit_logs"
+    },
+    "GET /data-integrations": {
+      "sdkMethod": "list_data_integrations",
+      "service": "pipes"
+    },
+    "POST /data-integrations": {
+      "sdkMethod": "create_data_integration",
+      "service": "pipes"
+    },
+    "POST /data-integrations/finish": {
+      "sdkMethod": "finish_connection",
+      "service": "pipes"
+    },
+    "GET /data-integrations/{slug}": {
+      "sdkMethod": "get_data_integration",
+      "service": "pipes"
+    },
+    "PUT /data-integrations/{slug}": {
+      "sdkMethod": "update_data_integration",
+      "service": "pipes"
+    },
+    "DELETE /data-integrations/{slug}": {
+      "sdkMethod": "delete_data_integration",
+      "service": "pipes"
+    },
+    "POST /data-integrations/{slug}/api-key": {
+      "sdkMethod": "create_data_integration_api_key",
+      "service": "pipes"
+    },
+    "PUT /data-integrations/{slug}/api-key": {
+      "sdkMethod": "update_data_integration_api_key",
+      "service": "pipes"
+    },
+    "POST /data-integrations/{slug}/authorize": {
+      "sdkMethod": "authorize_data_integration",
+      "service": "pipes"
+    },
+    "POST /data-integrations/{slug}/client-credentials": {
+      "sdkMethod": "create_data_integration_client_credential",
+      "service": "pipes"
+    },
+    "PUT /data-integrations/{slug}/client-credentials": {
+      "sdkMethod": "update_data_integration_client_credentials",
+      "service": "pipes"
+    },
+    "POST /data-integrations/{slug}/credentials": {
+      "sdkMethod": "create_data_integration_credential",
+      "service": "pipes"
+    },
+    "GET /data-integrations/{slug}/organization": {
+      "sdkMethod": "list_data_integration_organization",
+      "service": "pipes"
+    },
+    "PUT /data-integrations/{slug}/organization": {
+      "sdkMethod": "update_data_integration_organization",
+      "service": "pipes"
+    },
+    "DELETE /data-integrations/{slug}/organization": {
+      "sdkMethod": "delete_data_integration_organization",
+      "service": "pipes"
+    },
+    "POST /data-integrations/{provider}/token": {
+      "sdkMethod": "get_access_token",
+      "service": "pipes"
+    },
+    "GET /directory_groups": {
+      "sdkMethod": "list_groups",
+      "service": "directory_sync"
+    },
+    "GET /directory_groups/{id}": {
+      "sdkMethod": "get_group",
+      "service": "directory_sync"
+    },
+    "GET /directory_users": {
+      "sdkMethod": "list_users",
+      "service": "directory_sync"
+    },
+    "GET /directory_users/{id}": {
+      "sdkMethod": "get_user",
+      "service": "directory_sync"
     }
   }
 }

@@ -2,7 +2,7 @@
 
 defmodule WorkOS.FlagCreatedDataOwner do
   @moduledoc """
-  FlagCreatedDataOwner model.
+  The owner of the Feature Flag.
   """
 
   defstruct [
