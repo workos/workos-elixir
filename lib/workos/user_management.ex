@@ -12,7 +12,7 @@ defmodule WorkOS.UserManagement do
 
   ## Parameters
 
-    * `client_id` — Identifies the application making the request to the WorkOS server. You can obtain your client ID from the [API Keys](https://dashboard.workos.com/api-keys) page in the dashboard.
+    * `client_id` — Identifies the application making the request to the WorkOS server. You can find your client ID on the [Applications](https://dashboard.workos.com/applications) page in the dashboard.
     * `opts` — per-request options (see `WorkOS.Client.request/5`)
   """
   @spec get_jwks(WorkOS.Client.t(), String.t(), keyword()) ::

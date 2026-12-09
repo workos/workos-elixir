@@ -15,7 +15,7 @@ defmodule WorkOS.RepeatSignUp do
   @type t :: %__MODULE__{
           summary: String.t(),
           control: String.t(),
-          details: WorkOS.RadarDetectionRepeatSignUpDetails.t(),
+          details: WorkOS.RadarDetectionRepeatSignUpDetailsEmail.t() | WorkOS.NormalizedEmail.t(),
           allowed_by: WorkOS.RadarDetectionAllowedBy.t() | nil
         }
 
@@ -26,7 +26,10 @@ defmodule WorkOS.RepeatSignUp do
       summary: map["summary"],
       control: map["control"],
       details:
-        WorkOS.Cast.nested(map["details"], &WorkOS.RadarDetectionRepeatSignUpDetails.from_map/1),
+        WorkOS.Cast.discriminated(map["details"], "matched_on", %{
+          "email" => &WorkOS.RadarDetectionRepeatSignUpDetailsEmail.from_map/1,
+          "normalized_email" => &WorkOS.NormalizedEmail.from_map/1
+        }),
       allowed_by:
         WorkOS.Cast.nested(map["allowed_by"], &WorkOS.RadarDetectionAllowedBy.from_map/1)
     }
@@ -39,10 +42,13 @@ defmodule WorkOS.RepeatSignUp do
       "summary" => struct.summary,
       "control" => struct.control,
       "details" =>
-        WorkOS.Cast.dump_struct(
-          struct.details,
-          &WorkOS.RadarDetectionRepeatSignUpDetails.to_map/1
-        ),
+        WorkOS.Cast.dump_struct(struct.details, fn
+          %WorkOS.RadarDetectionRepeatSignUpDetailsEmail{} = variant ->
+            WorkOS.RadarDetectionRepeatSignUpDetailsEmail.to_map(variant)
+
+          %WorkOS.NormalizedEmail{} = variant ->
+            WorkOS.NormalizedEmail.to_map(variant)
+        end),
       "allowed_by" =>
         WorkOS.Cast.dump_struct(struct.allowed_by, &WorkOS.RadarDetectionAllowedBy.to_map/1)
     })

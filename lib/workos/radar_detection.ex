@@ -31,7 +31,16 @@ defmodule WorkOS.RadarDetection do
           control: WorkOS.RadarDetectionControl.t(),
           verdict: WorkOS.RadarDetectionVerdict.t(),
           challenge_type: WorkOS.RadarDetectionChallengeType.t() | nil,
-          evidence: WorkOS.RadarDetectionEvidence.t() | nil,
+          evidence:
+            WorkOS.BotDetection.t()
+            | WorkOS.BruteForceAttack.t()
+            | WorkOS.DomainProtections.t()
+            | WorkOS.ImpossibleTravel.t()
+            | WorkOS.RepeatSignUp.t()
+            | WorkOS.StaleAccount.t()
+            | WorkOS.UnrecognizedDevice.t()
+            | WorkOS.RadarDetectionEvidenceRestriction.t()
+            | nil,
           ip_address: String.t(),
           location: WorkOS.RadarDetectionLocation.t(),
           user_agent: String.t(),
@@ -54,7 +63,17 @@ defmodule WorkOS.RadarDetection do
       verdict: WorkOS.Cast.enum(map["verdict"], &WorkOS.RadarDetectionVerdict.cast/1),
       challenge_type:
         WorkOS.Cast.enum(map["challenge_type"], &WorkOS.RadarDetectionChallengeType.cast/1),
-      evidence: WorkOS.Cast.nested(map["evidence"], &WorkOS.RadarDetectionEvidence.from_map/1),
+      evidence:
+        WorkOS.Cast.discriminated(map["evidence"], "control", %{
+          "bot_detection" => &WorkOS.BotDetection.from_map/1,
+          "brute_force_attack" => &WorkOS.BruteForceAttack.from_map/1,
+          "domain_protections" => &WorkOS.DomainProtections.from_map/1,
+          "impossible_travel" => &WorkOS.ImpossibleTravel.from_map/1,
+          "repeat_sign_up" => &WorkOS.RepeatSignUp.from_map/1,
+          "stale_account" => &WorkOS.StaleAccount.from_map/1,
+          "unrecognized_device" => &WorkOS.UnrecognizedDevice.from_map/1,
+          "restriction" => &WorkOS.RadarDetectionEvidenceRestriction.from_map/1
+        }),
       ip_address: map["ip_address"],
       location: WorkOS.Cast.nested(map["location"], &WorkOS.RadarDetectionLocation.from_map/1),
       user_agent: map["user_agent"],
@@ -79,7 +98,31 @@ defmodule WorkOS.RadarDetection do
       "challenge_type" =>
         WorkOS.Cast.enum(struct.challenge_type, &WorkOS.RadarDetectionChallengeType.dump/1),
       "evidence" =>
-        WorkOS.Cast.dump_struct(struct.evidence, &WorkOS.RadarDetectionEvidence.to_map/1),
+        WorkOS.Cast.dump_struct(struct.evidence, fn
+          %WorkOS.BotDetection{} = variant ->
+            WorkOS.BotDetection.to_map(variant)
+
+          %WorkOS.BruteForceAttack{} = variant ->
+            WorkOS.BruteForceAttack.to_map(variant)
+
+          %WorkOS.DomainProtections{} = variant ->
+            WorkOS.DomainProtections.to_map(variant)
+
+          %WorkOS.ImpossibleTravel{} = variant ->
+            WorkOS.ImpossibleTravel.to_map(variant)
+
+          %WorkOS.RepeatSignUp{} = variant ->
+            WorkOS.RepeatSignUp.to_map(variant)
+
+          %WorkOS.StaleAccount{} = variant ->
+            WorkOS.StaleAccount.to_map(variant)
+
+          %WorkOS.UnrecognizedDevice{} = variant ->
+            WorkOS.UnrecognizedDevice.to_map(variant)
+
+          %WorkOS.RadarDetectionEvidenceRestriction{} = variant ->
+            WorkOS.RadarDetectionEvidenceRestriction.to_map(variant)
+        end),
       "ip_address" => struct.ip_address,
       "location" =>
         WorkOS.Cast.dump_struct(struct.location, &WorkOS.RadarDetectionLocation.to_map/1),

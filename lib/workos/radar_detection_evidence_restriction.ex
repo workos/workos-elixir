@@ -15,7 +15,11 @@ defmodule WorkOS.RadarDetectionEvidenceRestriction do
   @type t :: %__MODULE__{
           summary: String.t(),
           control: String.t(),
-          details: WorkOS.RadarDetectionRestrictionDetails.t(),
+          details:
+            WorkOS.RadarDetectionRestrictionDetailsList.t()
+            | WorkOS.BlockedTld.t()
+            | WorkOS.SignUp.t()
+            | WorkOS.SmsSignIn.t(),
           allowed_by: WorkOS.RadarDetectionAllowedBy.t() | nil
         }
 
@@ -26,7 +30,12 @@ defmodule WorkOS.RadarDetectionEvidenceRestriction do
       summary: map["summary"],
       control: map["control"],
       details:
-        WorkOS.Cast.nested(map["details"], &WorkOS.RadarDetectionRestrictionDetails.from_map/1),
+        WorkOS.Cast.discriminated(map["details"], "type", %{
+          "list" => &WorkOS.RadarDetectionRestrictionDetailsList.from_map/1,
+          "blocked_tld" => &WorkOS.BlockedTld.from_map/1,
+          "sign_up" => &WorkOS.SignUp.from_map/1,
+          "sms_sign_in" => &WorkOS.SmsSignIn.from_map/1
+        }),
       allowed_by:
         WorkOS.Cast.nested(map["allowed_by"], &WorkOS.RadarDetectionAllowedBy.from_map/1)
     }
@@ -39,7 +48,19 @@ defmodule WorkOS.RadarDetectionEvidenceRestriction do
       "summary" => struct.summary,
       "control" => struct.control,
       "details" =>
-        WorkOS.Cast.dump_struct(struct.details, &WorkOS.RadarDetectionRestrictionDetails.to_map/1),
+        WorkOS.Cast.dump_struct(struct.details, fn
+          %WorkOS.RadarDetectionRestrictionDetailsList{} = variant ->
+            WorkOS.RadarDetectionRestrictionDetailsList.to_map(variant)
+
+          %WorkOS.BlockedTld{} = variant ->
+            WorkOS.BlockedTld.to_map(variant)
+
+          %WorkOS.SignUp{} = variant ->
+            WorkOS.SignUp.to_map(variant)
+
+          %WorkOS.SmsSignIn{} = variant ->
+            WorkOS.SmsSignIn.to_map(variant)
+        end),
       "allowed_by" =>
         WorkOS.Cast.dump_struct(struct.allowed_by, &WorkOS.RadarDetectionAllowedBy.to_map/1)
     })

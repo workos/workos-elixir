@@ -16,6 +16,30 @@
         "workos_managed": true
       },
       "entry": "entry"
+    },
+    "control": "bot_detection",
+    "details": {
+      "signals": [
+        {}
+      ],
+      "decided_by": "risky_ip",
+      "ip_risk": [
+        "abuser"
+      ],
+      "email_pattern": [
+        "generated_looking"
+      ],
+      "browser_signals": [
+        "automation_framework"
+      ],
+      "ip_sign_ups": {
+        "count": 1,
+        "window_minutes": 1
+      },
+      "domain_sign_ups": {
+        "root_domain": "root_domain",
+        "count": 1
+      }
     }
   },
   "ip_address": "ip_address",
