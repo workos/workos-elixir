@@ -12,13 +12,40 @@ defaults:
 # and `<package>-vX.Y.Z` for each workload identity provider package. Each
 # published release runs this workflow once, and the tag decides which one job
 # publishes.
+#
+# The jobs publish with Hex Workload Identity (OIDC), not with a stored key.
+# `mix hex.publish` exchanges the OIDC token of the job for a Hex token. The Hex
+# token can publish one package only, and it expires after 15 minutes. The
+# exchange needs Hex 2.6.0 or later, OTP 27 or later, and the `id-token: write`
+# permission. `mix hex.publish` uses a Hex key if it finds one. Do not set
+# `HEX_API_KEY` in a step that publishes with OIDC.
+#
+# Each job runs in a GitHub environment that has the name of its package. Each
+# package has one workload identity on hex.pm (package page, Settings > Workload
+# identities) with these values:
+#
+#   Repository owner: workos
+#   Repositories:     workos-elixir
+#   Workflow:         release.yml
+#   Environment:      the name of the package
+#
+# This repository is public, and hex.pm accepts a token from a public repository
+# only if the workload identity names an environment. With one environment for
+# each package, the token of one job cannot publish a different package. A new
+# provider needs a new environment name and a new workload identity.
+#
+# A workload identity cannot publish the first release of a package. If a
+# provider package is not on hex.pm, its job publishes with the `HEX_API_KEY`
+# secret. Add the workload identity to the package after its first release.
 jobs:
   publish:
     name: Publish to Hex
     if: startsWith(github.event.release.tag_name, 'v')
     runs-on: ubuntu-latest
+    environment: workos
     permissions:
       contents: read
+      id-token: write
     steps:
       - name: Checkout
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
@@ -49,15 +76,15 @@ jobs:
 
       - name: Publish to Hex
         run: mix hex.publish --yes
-        env:
-          HEX_API_KEY: ${{ secrets.HEX_API_KEY }}
 
   publish-workload-identity-github-actions:
     name: Publish workos_workload_identity_github_actions to Hex
     if: startsWith(github.event.release.tag_name, 'workos_workload_identity_github_actions-v')
     runs-on: ubuntu-latest
+    environment: workos_workload_identity_github_actions
     permissions:
       contents: read
+      id-token: write
     defaults:
       run:
         shell: bash
@@ -85,7 +112,31 @@ jobs:
             exit 1
           fi
 
+      # A workload identity cannot publish the first release of a package, so
+      # the job must know if the package is on hex.pm.
+      - name: Find the package on Hex
+        id: hex-package
+        run: |
+          STATUS="$(curl -sS --retry 3 -o /dev/null -w '%{http_code}' \
+            https://hex.pm/api/packages/workos_workload_identity_github_actions)"
+          case "$STATUS" in
+            200) echo "exists=true" >> "$GITHUB_OUTPUT" ;;
+            404) echo "exists=false" >> "$GITHUB_OUTPUT" ;;
+            *)
+              echo "hex.pm returned HTTP $STATUS for the package lookup" >&2
+              exit 1
+              ;;
+          esac
+
       - name: Publish to Hex
+        if: steps.hex-package.outputs.exists == 'true'
+        run: mix hex.publish --yes
+
+      # This step is for the first release only. When the package is on hex.pm,
+      # remove this step and the lookup step. Then remove the `if` line from the
+      # step before this one.
+      - name: Publish the first release to Hex
+        if: steps.hex-package.outputs.exists == 'false'
         run: mix hex.publish --yes
         env:
           HEX_API_KEY: ${{ secrets.HEX_API_KEY }}
@@ -94,8 +145,10 @@ jobs:
     name: Publish workos_workload_identity_gcp to Hex
     if: startsWith(github.event.release.tag_name, 'workos_workload_identity_gcp-v')
     runs-on: ubuntu-latest
+    environment: workos_workload_identity_gcp
     permissions:
       contents: read
+      id-token: write
     defaults:
       run:
         shell: bash
@@ -123,7 +176,31 @@ jobs:
             exit 1
           fi
 
+      # A workload identity cannot publish the first release of a package, so
+      # the job must know if the package is on hex.pm.
+      - name: Find the package on Hex
+        id: hex-package
+        run: |
+          STATUS="$(curl -sS --retry 3 -o /dev/null -w '%{http_code}' \
+            https://hex.pm/api/packages/workos_workload_identity_gcp)"
+          case "$STATUS" in
+            200) echo "exists=true" >> "$GITHUB_OUTPUT" ;;
+            404) echo "exists=false" >> "$GITHUB_OUTPUT" ;;
+            *)
+              echo "hex.pm returned HTTP $STATUS for the package lookup" >&2
+              exit 1
+              ;;
+          esac
+
       - name: Publish to Hex
+        if: steps.hex-package.outputs.exists == 'true'
+        run: mix hex.publish --yes
+
+      # This step is for the first release only. When the package is on hex.pm,
+      # remove this step and the lookup step. Then remove the `if` line from the
+      # step before this one.
+      - name: Publish the first release to Hex
+        if: steps.hex-package.outputs.exists == 'false'
         run: mix hex.publish --yes
         env:
           HEX_API_KEY: ${{ secrets.HEX_API_KEY }}
@@ -132,8 +209,10 @@ jobs:
     name: Publish workos_workload_identity_aws to Hex
     if: startsWith(github.event.release.tag_name, 'workos_workload_identity_aws-v')
     runs-on: ubuntu-latest
+    environment: workos_workload_identity_aws
     permissions:
       contents: read
+      id-token: write
     defaults:
       run:
         shell: bash
@@ -161,7 +240,31 @@ jobs:
             exit 1
           fi
 
+      # A workload identity cannot publish the first release of a package, so
+      # the job must know if the package is on hex.pm.
+      - name: Find the package on Hex
+        id: hex-package
+        run: |
+          STATUS="$(curl -sS --retry 3 -o /dev/null -w '%{http_code}' \
+            https://hex.pm/api/packages/workos_workload_identity_aws)"
+          case "$STATUS" in
+            200) echo "exists=true" >> "$GITHUB_OUTPUT" ;;
+            404) echo "exists=false" >> "$GITHUB_OUTPUT" ;;
+            *)
+              echo "hex.pm returned HTTP $STATUS for the package lookup" >&2
+              exit 1
+              ;;
+          esac
+
       - name: Publish to Hex
+        if: steps.hex-package.outputs.exists == 'true'
+        run: mix hex.publish --yes
+
+      # This step is for the first release only. When the package is on hex.pm,
+      # remove this step and the lookup step. Then remove the `if` line from the
+      # step before this one.
+      - name: Publish the first release to Hex
+        if: steps.hex-package.outputs.exists == 'false'
         run: mix hex.publish --yes
         env:
           HEX_API_KEY: ${{ secrets.HEX_API_KEY }}
