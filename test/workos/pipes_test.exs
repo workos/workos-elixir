@@ -13,114 +13,138 @@ defmodule WorkOS.PipesTest do
     {:ok, client: client}
   end
 
-  test "list_data_integrations succeeds", %{client: client} do
+  test "list_organization_data_integration_configurations succeeds", %{client: client} do
     Req.Test.stub(WorkOS.Client, fn conn ->
       assert conn.method == "GET"
-      assert conn.request_path == "/data-integrations"
-      Req.Test.json(conn, WorkOS.TestFixtures.fixture("pipes/list_data_integrations"))
+
+      assert conn.request_path ==
+               "/organizations/test_organization_id/data_integration_configurations"
+
+      Req.Test.json(
+        conn,
+        WorkOS.TestFixtures.fixture("pipes/list_organization_data_integration_configurations")
+      )
+    end)
+
+    assert {:ok, %WorkOS.DataIntegrationConfigurationListResponse{object: "list"}} =
+             WorkOS.Pipes.list_organization_data_integration_configurations(
+               client,
+               "test_organization_id"
+             )
+  end
+
+  test "update_organization_data_integration_configuration succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "PUT"
+
+      assert conn.request_path ==
+               "/organizations/test_organization_id/data_integration_configurations/test_slug"
+
+      Req.Test.json(
+        conn,
+        WorkOS.TestFixtures.fixture("pipes/update_organization_data_integration_configuration")
+      )
     end)
 
     assert {:ok,
-            %WorkOS.Page{
-              data: [%WorkOS.DataIntegration{object: "data_integration", id: "id"} | _]
-            }} = WorkOS.Pipes.list_data_integrations(client)
+            %WorkOS.DataIntegrationConfigurationResponse{
+              object: "data_integration_configuration",
+              id: "id"
+            }} =
+             WorkOS.Pipes.update_organization_data_integration_configuration(
+               client,
+               "test_organization_id",
+               "test_slug"
+             )
   end
 
-  test "list_data_integrations handles an empty page", %{client: client} do
-    Req.Test.stub(WorkOS.Client, fn conn ->
-      Req.Test.json(conn, %{"data" => [], "list_metadata" => %{"after" => nil}})
-    end)
-
-    assert {:ok, %WorkOS.Page{data: []} = page} = WorkOS.Pipes.list_data_integrations(client)
-    refute WorkOS.Page.has_more?(page)
-    assert page |> WorkOS.Page.stream() |> Enum.to_list() == []
-  end
-
-  test "create_data_integration succeeds", %{client: client} do
-    Req.Test.stub(WorkOS.Client, fn conn ->
-      assert conn.method == "POST"
-      assert conn.request_path == "/data-integrations"
-      Req.Test.json(conn, WorkOS.TestFixtures.fixture("pipes/create_data_integration"))
-    end)
-
-    assert {:ok, %WorkOS.DataIntegration{object: "data_integration", id: "id"}} =
-             WorkOS.Pipes.create_data_integration(client)
-  end
-
-  test "get_data_integration succeeds", %{client: client} do
+  test "get_organization_connected_account succeeds", %{client: client} do
     Req.Test.stub(WorkOS.Client, fn conn ->
       assert conn.method == "GET"
-      assert conn.request_path == "/data-integrations/test_slug"
-      Req.Test.json(conn, WorkOS.TestFixtures.fixture("pipes/get_data_integration"))
-    end)
 
-    assert {:ok, %WorkOS.DataIntegration{object: "data_integration", id: "id"}} =
-             WorkOS.Pipes.get_data_integration(client, "test_slug")
-  end
+      assert conn.request_path ==
+               "/organizations/test_organization_id/connected_accounts/test_slug"
 
-  test "update_data_integration succeeds", %{client: client} do
-    Req.Test.stub(WorkOS.Client, fn conn ->
-      assert conn.method == "PUT"
-      assert conn.request_path == "/data-integrations/test_slug"
-      Req.Test.json(conn, WorkOS.TestFixtures.fixture("pipes/update_data_integration"))
-    end)
-
-    assert {:ok, %WorkOS.DataIntegration{object: "data_integration", id: "id"}} =
-             WorkOS.Pipes.update_data_integration(client, "test_slug")
-  end
-
-  test "delete_data_integration succeeds", %{client: client} do
-    Req.Test.stub(WorkOS.Client, fn conn ->
-      assert conn.method == "DELETE"
-      assert conn.request_path == "/data-integrations/test_slug"
-      Plug.Conn.send_resp(conn, 204, "")
-    end)
-
-    assert {:ok, _} = WorkOS.Pipes.delete_data_integration(client, "test_slug")
-  end
-
-  test "update_data_integration_api_key succeeds", %{client: client} do
-    Req.Test.stub(WorkOS.Client, fn conn ->
-      assert conn.method == "PUT"
-      assert conn.request_path == "/data-integrations/test_slug/api-key"
-      Req.Test.json(conn, WorkOS.TestFixtures.fixture("pipes/update_data_integration_api_key"))
+      Req.Test.json(conn, WorkOS.TestFixtures.fixture("pipes/get_organization_connected_account"))
     end)
 
     assert {:ok, %WorkOS.ConnectedAccount{object: "connected_account", id: "id"}} =
-             WorkOS.Pipes.update_data_integration_api_key(client, "test_slug")
+             WorkOS.Pipes.get_organization_connected_account(
+               client,
+               "test_organization_id",
+               "test_slug"
+             )
   end
 
-  test "authorize_data_integration succeeds", %{client: client} do
+  test "create_organization_connected_account succeeds", %{client: client} do
     Req.Test.stub(WorkOS.Client, fn conn ->
       assert conn.method == "POST"
-      assert conn.request_path == "/data-integrations/test_slug/authorize"
-      Req.Test.json(conn, WorkOS.TestFixtures.fixture("pipes/authorize_data_integration"))
+
+      assert conn.request_path ==
+               "/organizations/test_organization_id/connected_accounts/test_slug"
+
+      Req.Test.json(
+        conn,
+        WorkOS.TestFixtures.fixture("pipes/create_organization_connected_account")
+      )
     end)
 
-    assert {:ok, %WorkOS.DataIntegrationAuthorizeUrlResponse{url: "url"}} =
-             WorkOS.Pipes.authorize_data_integration(client, "test_slug")
+    assert {:ok, %WorkOS.ConnectedAccount{object: "connected_account", id: "id"}} =
+             WorkOS.Pipes.create_organization_connected_account(
+               client,
+               "test_organization_id",
+               "test_slug"
+             )
   end
 
-  test "create_data_integration_credential succeeds", %{client: client} do
+  test "update_organization_connected_account succeeds", %{client: client} do
     Req.Test.stub(WorkOS.Client, fn conn ->
-      assert conn.method == "POST"
-      assert conn.request_path == "/data-integrations/test_slug/credentials"
-      Req.Test.json(conn, WorkOS.TestFixtures.fixture("pipes/create_data_integration_credential"))
+      assert conn.method == "PUT"
+
+      assert conn.request_path ==
+               "/organizations/test_organization_id/connected_accounts/test_slug"
+
+      Req.Test.json(
+        conn,
+        WorkOS.TestFixtures.fixture("pipes/update_organization_connected_account")
+      )
     end)
 
-    assert {:ok, %WorkOS.DataIntegrationCredentialsResponse{active: true}} =
-             WorkOS.Pipes.create_data_integration_credential(client, "test_slug")
+    assert {:ok, %WorkOS.ConnectedAccount{object: "connected_account", id: "id"}} =
+             WorkOS.Pipes.update_organization_connected_account(
+               client,
+               "test_organization_id",
+               "test_slug"
+             )
   end
 
-  test "get_access_token succeeds", %{client: client} do
+  test "delete_organization_connected_account succeeds", %{client: client} do
     Req.Test.stub(WorkOS.Client, fn conn ->
-      assert conn.method == "POST"
-      assert conn.request_path == "/data-integrations/test_provider/token"
-      Req.Test.json(conn, WorkOS.TestFixtures.fixture("pipes/get_access_token"))
+      assert conn.method == "DELETE"
+
+      assert conn.request_path ==
+               "/organizations/test_organization_id/connected_accounts/test_slug"
+
+      Plug.Conn.send_resp(conn, 204, "")
     end)
 
-    assert {:ok, %WorkOS.DataIntegrationAccessTokenResponse{active: true}} =
-             WorkOS.Pipes.get_access_token(client, "test_provider")
+    assert {:ok, _} =
+             WorkOS.Pipes.delete_organization_connected_account(
+               client,
+               "test_organization_id",
+               "test_slug"
+             )
+  end
+
+  test "list_organization_data_providers succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "GET"
+      assert conn.request_path == "/organizations/test_organization_id/data_providers"
+      Req.Test.json(conn, WorkOS.TestFixtures.fixture("pipes/list_organization_data_providers"))
+    end)
+
+    assert {:ok, %WorkOS.DataIntegrationsListResponse{object: "list"}} =
+             WorkOS.Pipes.list_organization_data_providers(client, "test_organization_id")
   end
 
   test "get_user_connected_account succeeds", %{client: client} do
@@ -190,25 +214,234 @@ defmodule WorkOS.PipesTest do
              WorkOS.Pipes.list_user_data_providers(client, "test_user_id")
   end
 
-  test "list_data_integrations encodes query parameters", %{client: client} do
+  test "list_data_integrations succeeds", %{client: client} do
     Req.Test.stub(WorkOS.Client, fn conn ->
-      params = Plug.Conn.fetch_query_params(conn).query_params
-      assert params["before"] == "hello world&x"
-      refute Map.has_key?(params, "after")
+      assert conn.method == "GET"
+      assert conn.request_path == "/data-integrations"
+      Req.Test.json(conn, WorkOS.TestFixtures.fixture("pipes/list_data_integrations"))
+    end)
+
+    assert {:ok,
+            %WorkOS.Page{
+              data: [%WorkOS.DataIntegration{object: "data_integration", id: "id"} | _]
+            }} = WorkOS.Pipes.list_data_integrations(client)
+  end
+
+  test "list_data_integrations handles an empty page", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
       Req.Test.json(conn, %{"data" => [], "list_metadata" => %{"after" => nil}})
     end)
 
-    assert {:ok, _} = WorkOS.Pipes.list_data_integrations(client, %{before: "hello world&x"})
+    assert {:ok, %WorkOS.Page{data: []} = page} = WorkOS.Pipes.list_data_integrations(client)
+    refute WorkOS.Page.has_more?(page)
+    assert page |> WorkOS.Page.stream() |> Enum.to_list() == []
   end
 
-  test "list_data_integrations honors per-request options", %{client: client} do
+  test "create_data_integration succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "POST"
+      assert conn.request_path == "/data-integrations"
+      Req.Test.json(conn, WorkOS.TestFixtures.fixture("pipes/create_data_integration"))
+    end)
+
+    assert {:ok, %WorkOS.DataIntegration{object: "data_integration", id: "id"}} =
+             WorkOS.Pipes.create_data_integration(client)
+  end
+
+  test "finish_connection succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "POST"
+      assert conn.request_path == "/data-integrations/finish"
+      Req.Test.json(conn, WorkOS.TestFixtures.fixture("pipes/finish_connection"))
+    end)
+
+    assert {:ok, %WorkOS.DataIntegrationFinishConnectionResponse{}} =
+             WorkOS.Pipes.finish_connection(client)
+  end
+
+  test "get_data_integration succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "GET"
+      assert conn.request_path == "/data-integrations/test_slug"
+      Req.Test.json(conn, WorkOS.TestFixtures.fixture("pipes/get_data_integration"))
+    end)
+
+    assert {:ok, %WorkOS.DataIntegration{object: "data_integration", id: "id"}} =
+             WorkOS.Pipes.get_data_integration(client, "test_slug")
+  end
+
+  test "update_data_integration succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "PUT"
+      assert conn.request_path == "/data-integrations/test_slug"
+      Req.Test.json(conn, WorkOS.TestFixtures.fixture("pipes/update_data_integration"))
+    end)
+
+    assert {:ok, %WorkOS.DataIntegration{object: "data_integration", id: "id"}} =
+             WorkOS.Pipes.update_data_integration(client, "test_slug")
+  end
+
+  test "delete_data_integration succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "DELETE"
+      assert conn.request_path == "/data-integrations/test_slug"
+      Plug.Conn.send_resp(conn, 204, "")
+    end)
+
+    assert {:ok, _} = WorkOS.Pipes.delete_data_integration(client, "test_slug")
+  end
+
+  test "create_data_integration_api_key succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "POST"
+      assert conn.request_path == "/data-integrations/test_slug/api-key"
+      Req.Test.json(conn, WorkOS.TestFixtures.fixture("pipes/create_data_integration_api_key"))
+    end)
+
+    assert {:ok, %WorkOS.ConnectedAccount{object: "connected_account", id: "id"}} =
+             WorkOS.Pipes.create_data_integration_api_key(client, "test_slug")
+  end
+
+  test "update_data_integration_api_key succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "PUT"
+      assert conn.request_path == "/data-integrations/test_slug/api-key"
+      Req.Test.json(conn, WorkOS.TestFixtures.fixture("pipes/update_data_integration_api_key"))
+    end)
+
+    assert {:ok, %WorkOS.ConnectedAccount{object: "connected_account", id: "id"}} =
+             WorkOS.Pipes.update_data_integration_api_key(client, "test_slug")
+  end
+
+  test "authorize_data_integration succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "POST"
+      assert conn.request_path == "/data-integrations/test_slug/authorize"
+      Req.Test.json(conn, WorkOS.TestFixtures.fixture("pipes/authorize_data_integration"))
+    end)
+
+    assert {:ok, %WorkOS.DataIntegrationAuthorizeUrlResponse{url: "url", state: "state"}} =
+             WorkOS.Pipes.authorize_data_integration(client, "test_slug")
+  end
+
+  test "create_data_integration_client_credential succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "POST"
+      assert conn.request_path == "/data-integrations/test_slug/client-credentials"
+
+      Req.Test.json(
+        conn,
+        WorkOS.TestFixtures.fixture("pipes/create_data_integration_client_credential")
+      )
+    end)
+
+    assert {:ok, %WorkOS.ConnectedAccount{object: "connected_account", id: "id"}} =
+             WorkOS.Pipes.create_data_integration_client_credential(client, "test_slug")
+  end
+
+  test "update_data_integration_client_credentials succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "PUT"
+      assert conn.request_path == "/data-integrations/test_slug/client-credentials"
+
+      Req.Test.json(
+        conn,
+        WorkOS.TestFixtures.fixture("pipes/update_data_integration_client_credentials")
+      )
+    end)
+
+    assert {:ok, %WorkOS.ConnectedAccount{object: "connected_account", id: "id"}} =
+             WorkOS.Pipes.update_data_integration_client_credentials(client, "test_slug")
+  end
+
+  test "create_data_integration_credential succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "POST"
+      assert conn.request_path == "/data-integrations/test_slug/credentials"
+      Req.Test.json(conn, WorkOS.TestFixtures.fixture("pipes/create_data_integration_credential"))
+    end)
+
+    assert {:ok, %WorkOS.DataIntegrationCredentialsResponse{active: true}} =
+             WorkOS.Pipes.create_data_integration_credential(client, "test_slug")
+  end
+
+  test "list_data_integration_organization succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "GET"
+      assert conn.request_path == "/data-integrations/test_slug/organization"
+      Req.Test.json(conn, WorkOS.TestFixtures.fixture("pipes/list_data_integration_organization"))
+    end)
+
+    assert {:ok, %WorkOS.DataIntegration{object: "data_integration", id: "id"}} =
+             WorkOS.Pipes.list_data_integration_organization(client, "test_slug")
+  end
+
+  test "update_data_integration_organization succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "PUT"
+      assert conn.request_path == "/data-integrations/test_slug/organization"
+
+      Req.Test.json(
+        conn,
+        WorkOS.TestFixtures.fixture("pipes/update_data_integration_organization")
+      )
+    end)
+
+    assert {:ok, %WorkOS.DataIntegration{object: "data_integration", id: "id"}} =
+             WorkOS.Pipes.update_data_integration_organization(client, "test_slug")
+  end
+
+  test "delete_data_integration_organization succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "DELETE"
+      assert conn.request_path == "/data-integrations/test_slug/organization"
+      Plug.Conn.send_resp(conn, 204, "")
+    end)
+
+    assert {:ok, _} = WorkOS.Pipes.delete_data_integration_organization(client, "test_slug")
+  end
+
+  test "get_access_token succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "POST"
+      assert conn.request_path == "/data-integrations/test_provider/token"
+      Req.Test.json(conn, WorkOS.TestFixtures.fixture("pipes/get_access_token"))
+    end)
+
+    assert {:ok, %WorkOS.DataIntegrationAccessTokenResponse{active: true}} =
+             WorkOS.Pipes.get_access_token(client, "test_provider")
+  end
+
+  test "get_organization_connected_account encodes query parameters", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      params = Plug.Conn.fetch_query_params(conn).query_params
+      assert params["supports_multiple_connections"] == "hello world&x"
+      refute Map.has_key?(params, "connected_account_id")
+      Req.Test.json(conn, %{"data" => [], "list_metadata" => %{"after" => nil}})
+    end)
+
+    assert {:ok, _} =
+             WorkOS.Pipes.get_organization_connected_account(
+               client,
+               "test_organization_id",
+               "test_slug",
+               %{supports_multiple_connections: "hello world&x"}
+             )
+  end
+
+  test "list_organization_data_integration_configurations honors per-request options", %{
+    client: client
+  } do
     Req.Test.stub(WorkOS.Client, fn conn ->
       assert Plug.Conn.get_req_header(conn, "x-custom") == ["value"]
       assert conn.host == "override.example.com"
       Plug.Conn.send_resp(conn, 204, "")
     end)
 
-    WorkOS.Pipes.list_data_integrations(client, %{},
+    WorkOS.Pipes.list_organization_data_integration_configurations(
+      client,
+      "test_organization_id",
+      %{},
       headers: [{"x-custom", "value"}],
       base_url: "https://override.example.com"
     )
@@ -221,6 +454,10 @@ defmodule WorkOS.PipesTest do
       |> Req.Test.json(%{"message" => "Unauthorized"})
     end)
 
-    assert {:error, %WorkOS.ApiError{status: 401}} = WorkOS.Pipes.list_data_integrations(client)
+    assert {:error, %WorkOS.ApiError{status: 401}} =
+             WorkOS.Pipes.list_organization_data_integration_configurations(
+               client,
+               "test_organization_id"
+             )
   end
 end

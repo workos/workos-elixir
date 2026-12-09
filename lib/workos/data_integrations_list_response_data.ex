@@ -3,6 +3,10 @@
 defmodule WorkOS.DataIntegrationsListResponseData do
   @moduledoc """
   DataIntegrationsListResponseData model.
+
+  ## Deprecated fields
+
+    * `:ownership` — Use `connection_owner` instead. Legacy spelling of the same value: `userland_user` corresponds to `connection_owner: "user"` and `organization` to `connection_owner: "organization"`.
   """
 
   defstruct [
@@ -14,10 +18,12 @@ defmodule WorkOS.DataIntegrationsListResponseData do
     :integration_type,
     :credentials_type,
     :scopes,
+    :connection_owner,
     :ownership,
     :created_at,
     :updated_at,
     :connected_account,
+    :connected_accounts,
     :auth_methods
   ]
 
@@ -30,10 +36,12 @@ defmodule WorkOS.DataIntegrationsListResponseData do
           integration_type: String.t(),
           credentials_type: String.t(),
           scopes: [String.t()] | nil,
+          connection_owner: WorkOS.DataIntegrationsListResponseDataConnectionOwner.t(),
           ownership: WorkOS.DataIntegrationsListResponseDataOwnership.t(),
           created_at: String.t(),
           updated_at: String.t(),
           connected_account: WorkOS.DataIntegrationsListResponseDataConnectedAccount.t() | nil,
+          connected_accounts: [WorkOS.DataIntegrationsListResponseDataConnectedAccount.t()],
           auth_methods: [WorkOS.DataIntegrationsListResponseDataAuthMethods.t()] | nil
         }
 
@@ -49,6 +57,11 @@ defmodule WorkOS.DataIntegrationsListResponseData do
       integration_type: map["integration_type"],
       credentials_type: map["credentials_type"],
       scopes: map["scopes"],
+      connection_owner:
+        WorkOS.Cast.enum(
+          map["connection_owner"],
+          &WorkOS.DataIntegrationsListResponseDataConnectionOwner.cast/1
+        ),
       ownership:
         WorkOS.Cast.enum(
           map["ownership"],
@@ -59,6 +72,11 @@ defmodule WorkOS.DataIntegrationsListResponseData do
       connected_account:
         WorkOS.Cast.nested(
           map["connected_account"],
+          &WorkOS.DataIntegrationsListResponseDataConnectedAccount.from_map/1
+        ),
+      connected_accounts:
+        WorkOS.Cast.list(
+          map["connected_accounts"],
           &WorkOS.DataIntegrationsListResponseDataConnectedAccount.from_map/1
         ),
       auth_methods:
@@ -81,6 +99,11 @@ defmodule WorkOS.DataIntegrationsListResponseData do
       "integration_type" => struct.integration_type,
       "credentials_type" => struct.credentials_type,
       "scopes" => struct.scopes,
+      "connection_owner" =>
+        WorkOS.Cast.enum(
+          struct.connection_owner,
+          &WorkOS.DataIntegrationsListResponseDataConnectionOwner.dump/1
+        ),
       "ownership" =>
         WorkOS.Cast.enum(
           struct.ownership,
@@ -93,6 +116,13 @@ defmodule WorkOS.DataIntegrationsListResponseData do
           struct.connected_account,
           &WorkOS.DataIntegrationsListResponseDataConnectedAccount.to_map/1
         ),
+      "connected_accounts" =>
+        WorkOS.Cast.list(struct.connected_accounts, fn item ->
+          WorkOS.Cast.dump_struct(
+            item,
+            &WorkOS.DataIntegrationsListResponseDataConnectedAccount.to_map/1
+          )
+        end),
       "auth_methods" =>
         WorkOS.Cast.list(
           struct.auth_methods,

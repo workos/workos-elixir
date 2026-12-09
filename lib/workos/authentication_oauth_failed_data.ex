@@ -12,7 +12,8 @@ defmodule WorkOS.AuthenticationOAuthFailedData do
     :user_agent,
     :user_id,
     :email,
-    :error
+    :error,
+    :provider
   ]
 
   @type t :: %__MODULE__{
@@ -22,7 +23,8 @@ defmodule WorkOS.AuthenticationOAuthFailedData do
           user_agent: String.t() | nil,
           user_id: String.t() | nil,
           email: String.t() | nil,
-          error: WorkOS.AuthenticationOAuthFailedDataError.t()
+          error: WorkOS.AuthenticationOAuthFailedDataError.t(),
+          provider: String.t() | nil
         }
 
   @doc false
@@ -36,7 +38,8 @@ defmodule WorkOS.AuthenticationOAuthFailedData do
       user_id: map["user_id"],
       email: map["email"],
       error:
-        WorkOS.Cast.nested(map["error"], &WorkOS.AuthenticationOAuthFailedDataError.from_map/1)
+        WorkOS.Cast.nested(map["error"], &WorkOS.AuthenticationOAuthFailedDataError.from_map/1),
+      provider: map["provider"]
     }
   end
 
@@ -51,7 +54,8 @@ defmodule WorkOS.AuthenticationOAuthFailedData do
       "user_id" => struct.user_id,
       "email" => struct.email,
       "error" =>
-        WorkOS.Cast.dump_struct(struct.error, &WorkOS.AuthenticationOAuthFailedDataError.to_map/1)
+        WorkOS.Cast.dump_struct(struct.error, &WorkOS.AuthenticationOAuthFailedDataError.to_map/1),
+      "provider" => struct.provider
     })
   end
 end

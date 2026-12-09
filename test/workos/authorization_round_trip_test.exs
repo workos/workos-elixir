@@ -236,7 +236,11 @@ defmodule WorkOS.AuthorizationRoundTripTest do
         "external_id" => "external_id",
         "resource_type_slug" => "resource_type_slug"
       },
-      "source" => %{"type" => "direct", "group_role_assignment_id" => "group_role_assignment_id"},
+      "source" => %{
+        "type" => "direct",
+        "group_role_assignment_id" => "group_role_assignment_id",
+        "group" => %{"id" => "id", "name" => "name"}
+      },
       "created_at" => "2024-01-01T00:00:00.000Z",
       "updated_at" => "2024-01-01T00:00:00.000Z"
     }

@@ -2,7 +2,7 @@
 
 defmodule WorkOS.FeatureFlags do
   @moduledoc """
-  Operations for the FeatureFlags API.
+  Manage feature flags.
   """
 
   @doc """
@@ -12,7 +12,7 @@ defmodule WorkOS.FeatureFlags do
 
   ## Parameters
 
-    * `params` — query parameters: `:before`, `:after_`, `:limit`, `:order`
+    * `params` — query parameters: `:before`, `:after`, `:limit`, `:order`
     * `opts` — per-request options (see `WorkOS.Client.request/5`)
   """
   @spec list_feature_flags(WorkOS.Client.t(), map(), keyword()) ::
@@ -22,7 +22,7 @@ defmodule WorkOS.FeatureFlags do
       fetch_next = fn cursor ->
         list_feature_flags(
           client,
-          WorkOS.Page.next_params(params, "after", cursor),
+          Map.delete(WorkOS.Page.next_params(params, "after", cursor), "before"),
           opts
         )
       end
@@ -160,7 +160,7 @@ defmodule WorkOS.FeatureFlags do
   ## Parameters
 
     * `organization_id` — Unique identifier of the Organization.
-    * `params` — query parameters: `:before`, `:after_`, `:limit`, `:order`
+    * `params` — query parameters: `:before`, `:after`, `:limit`, `:order`
     * `opts` — per-request options (see `WorkOS.Client.request/5`)
   """
   @spec list_organization_feature_flags(WorkOS.Client.t(), String.t(), map(), keyword()) ::
@@ -178,7 +178,7 @@ defmodule WorkOS.FeatureFlags do
         list_organization_feature_flags(
           client,
           organization_id,
-          WorkOS.Page.next_params(params, "after", cursor),
+          Map.delete(WorkOS.Page.next_params(params, "after", cursor), "before"),
           opts
         )
       end
@@ -195,7 +195,7 @@ defmodule WorkOS.FeatureFlags do
   ## Parameters
 
     * `user_id` — The ID of the user.
-    * `params` — query parameters: `:before`, `:after_`, `:limit`, `:order`
+    * `params` — query parameters: `:before`, `:after`, `:limit`, `:order`
     * `opts` — per-request options (see `WorkOS.Client.request/5`)
   """
   @spec list_user_feature_flags(WorkOS.Client.t(), String.t(), map(), keyword()) ::
@@ -213,7 +213,7 @@ defmodule WorkOS.FeatureFlags do
         list_user_feature_flags(
           client,
           user_id,
-          WorkOS.Page.next_params(params, "after", cursor),
+          Map.delete(WorkOS.Page.next_params(params, "after", cursor), "before"),
           opts
         )
       end

@@ -13,7 +13,8 @@ defmodule WorkOS.AuthenticationRadarRiskDetectedData do
     :ip_address,
     :user_agent,
     :user_id,
-    :email
+    :email,
+    :radar_detection_id
   ]
 
   @type t :: %__MODULE__{
@@ -24,7 +25,8 @@ defmodule WorkOS.AuthenticationRadarRiskDetectedData do
           ip_address: String.t() | nil,
           user_agent: String.t() | nil,
           user_id: String.t(),
-          email: String.t()
+          email: String.t(),
+          radar_detection_id: String.t() | nil
         }
 
   @doc false
@@ -39,7 +41,8 @@ defmodule WorkOS.AuthenticationRadarRiskDetectedData do
       ip_address: map["ip_address"],
       user_agent: map["user_agent"],
       user_id: map["user_id"],
-      email: map["email"]
+      email: map["email"],
+      radar_detection_id: map["radar_detection_id"]
     }
   end
 
@@ -55,7 +58,8 @@ defmodule WorkOS.AuthenticationRadarRiskDetectedData do
       "ip_address" => struct.ip_address,
       "user_agent" => struct.user_agent,
       "user_id" => struct.user_id,
-      "email" => struct.email
+      "email" => struct.email,
+      "radar_detection_id" => struct.radar_detection_id
     })
   end
 end

@@ -55,6 +55,95 @@ defmodule WorkOS.DirectorySyncTest do
     assert {:ok, _} = WorkOS.DirectorySync.delete_directory(client, "test_id")
   end
 
+  test "create_directory_sync succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "POST"
+      assert conn.request_path == "/directories/test_id/sync"
+      Req.Test.json(conn, WorkOS.TestFixtures.fixture("directory_sync/create_directory_sync"))
+    end)
+
+    assert {:ok, %WorkOS.DirectorySyncResponse{status: "queued"}} =
+             WorkOS.DirectorySync.create_directory_sync(client, "test_id")
+  end
+
+  test "list_groups_for_directory succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "GET"
+      assert conn.request_path == "/directories/test_directory_id/groups"
+      Req.Test.json(conn, WorkOS.TestFixtures.fixture("directory_sync/list_groups_for_directory"))
+    end)
+
+    assert {:ok,
+            %WorkOS.Page{data: [%WorkOS.DirectoryGroup{object: "directory_group", id: "id"} | _]}} =
+             WorkOS.DirectorySync.list_groups_for_directory(client, "test_directory_id")
+  end
+
+  test "list_groups_for_directory handles an empty page", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      Req.Test.json(conn, %{"data" => [], "list_metadata" => %{"after" => nil}})
+    end)
+
+    assert {:ok, %WorkOS.Page{data: []} = page} =
+             WorkOS.DirectorySync.list_groups_for_directory(client, "test_directory_id")
+
+    refute WorkOS.Page.has_more?(page)
+    assert page |> WorkOS.Page.stream() |> Enum.to_list() == []
+  end
+
+  test "get_group_for_directory succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "GET"
+      assert conn.request_path == "/directories/test_directory_id/groups/test_group_id"
+      Req.Test.json(conn, WorkOS.TestFixtures.fixture("directory_sync/get_group_for_directory"))
+    end)
+
+    assert {:ok, %WorkOS.DirectoryGroup{object: "directory_group", id: "id"}} =
+             WorkOS.DirectorySync.get_group_for_directory(
+               client,
+               "test_directory_id",
+               "test_group_id"
+             )
+  end
+
+  test "list_users_for_directory succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "GET"
+      assert conn.request_path == "/directories/test_directory_id/users"
+      Req.Test.json(conn, WorkOS.TestFixtures.fixture("directory_sync/list_users_for_directory"))
+    end)
+
+    assert {:ok,
+            %WorkOS.Page{data: [%WorkOS.DirectoryUser{object: "directory_user", id: "id"} | _]}} =
+             WorkOS.DirectorySync.list_users_for_directory(client, "test_directory_id")
+  end
+
+  test "list_users_for_directory handles an empty page", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      Req.Test.json(conn, %{"data" => [], "list_metadata" => %{"after" => nil}})
+    end)
+
+    assert {:ok, %WorkOS.Page{data: []} = page} =
+             WorkOS.DirectorySync.list_users_for_directory(client, "test_directory_id")
+
+    refute WorkOS.Page.has_more?(page)
+    assert page |> WorkOS.Page.stream() |> Enum.to_list() == []
+  end
+
+  test "get_user_for_directory succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "GET"
+      assert conn.request_path == "/directories/test_directory_id/users/test_user_id"
+      Req.Test.json(conn, WorkOS.TestFixtures.fixture("directory_sync/get_user_for_directory"))
+    end)
+
+    assert {:ok, %WorkOS.DirectoryUser{object: "directory_user", id: "id"}} =
+             WorkOS.DirectorySync.get_user_for_directory(
+               client,
+               "test_directory_id",
+               "test_user_id"
+             )
+  end
+
   test "list_groups succeeds", %{client: client} do
     Req.Test.stub(WorkOS.Client, fn conn ->
       assert conn.method == "GET"

@@ -27,6 +27,43 @@ defmodule WorkOS.OrganizationsRoundTripTest do
            |> WorkOS.AuditLogConfiguration.to_map() == serialized
   end
 
+  test "ItContact round-trips between wire and struct" do
+    data = %{
+      "object" => "it_contact",
+      "id" => "id",
+      "email" => "email",
+      "created_at" => "2024-01-01T00:00:00.000Z",
+      "updated_at" => "2024-01-01T00:00:00.000Z"
+    }
+
+    serialized = data |> WorkOS.ItContact.from_map() |> WorkOS.ItContact.to_map()
+    assert serialized == data
+
+    assert serialized |> WorkOS.ItContact.from_map() |> WorkOS.ItContact.to_map() == serialized
+  end
+
+  test "ItContactList round-trips between wire and struct" do
+    data = %{
+      "object" => "list",
+      "data" => [
+        %{
+          "object" => "it_contact",
+          "id" => "id",
+          "email" => "email",
+          "created_at" => "2024-01-01T00:00:00.000Z",
+          "updated_at" => "2024-01-01T00:00:00.000Z"
+        }
+      ],
+      "list_metadata" => %{"before" => "before", "after" => "after"}
+    }
+
+    serialized = data |> WorkOS.ItContactList.from_map() |> WorkOS.ItContactList.to_map()
+    assert serialized == data
+
+    assert serialized |> WorkOS.ItContactList.from_map() |> WorkOS.ItContactList.to_map() ==
+             serialized
+  end
+
   test "Organization round-trips between wire and struct" do
     data = %{
       "object" => "organization",

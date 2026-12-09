@@ -7,16 +7,30 @@ defmodule WorkOS.DataIntegrationsGetDataIntegrationAuthorizeUrlRequest do
 
   defstruct [
     :user_id,
+    :account_display_name,
     :organization_id,
+    :connection_owner,
     :return_to,
-    :config
+    :code_challenge,
+    :code_challenge_method,
+    :config,
+    :connection_intent,
+    :connected_account_id
   ]
 
   @type t :: %__MODULE__{
           user_id: String.t(),
+          account_display_name: String.t() | nil,
           organization_id: String.t() | nil,
+          connection_owner:
+            WorkOS.DataIntegrationsGetDataIntegrationAuthorizeUrlRequestConnectionOwner.t() | nil,
           return_to: String.t() | nil,
-          config: %{optional(String.t()) => String.t()} | nil
+          code_challenge: String.t() | nil,
+          code_challenge_method: String.t() | nil,
+          config: %{optional(String.t()) => String.t()} | nil,
+          connection_intent:
+            WorkOS.DataIntegrationsGetDataIntegrationAuthorizeUrlRequestConnectionIntent.t() | nil,
+          connected_account_id: String.t() | nil
         }
 
   @doc false
@@ -24,9 +38,23 @@ defmodule WorkOS.DataIntegrationsGetDataIntegrationAuthorizeUrlRequest do
   def from_map(map) when is_map(map) do
     %__MODULE__{
       user_id: map["user_id"],
+      account_display_name: map["account_display_name"],
       organization_id: map["organization_id"],
+      connection_owner:
+        WorkOS.Cast.enum(
+          map["connection_owner"],
+          &WorkOS.DataIntegrationsGetDataIntegrationAuthorizeUrlRequestConnectionOwner.cast/1
+        ),
       return_to: map["return_to"],
-      config: map["config"]
+      code_challenge: map["code_challenge"],
+      code_challenge_method: map["code_challenge_method"],
+      config: map["config"],
+      connection_intent:
+        WorkOS.Cast.enum(
+          map["connection_intent"],
+          &WorkOS.DataIntegrationsGetDataIntegrationAuthorizeUrlRequestConnectionIntent.cast/1
+        ),
+      connected_account_id: map["connected_account_id"]
     }
   end
 
@@ -35,9 +63,23 @@ defmodule WorkOS.DataIntegrationsGetDataIntegrationAuthorizeUrlRequest do
   def to_map(%__MODULE__{} = struct) do
     WorkOS.Cast.drop_nils(%{
       "user_id" => struct.user_id,
+      "account_display_name" => struct.account_display_name,
       "organization_id" => struct.organization_id,
+      "connection_owner" =>
+        WorkOS.Cast.enum(
+          struct.connection_owner,
+          &WorkOS.DataIntegrationsGetDataIntegrationAuthorizeUrlRequestConnectionOwner.dump/1
+        ),
       "return_to" => struct.return_to,
-      "config" => struct.config
+      "code_challenge" => struct.code_challenge,
+      "code_challenge_method" => struct.code_challenge_method,
+      "config" => struct.config,
+      "connection_intent" =>
+        WorkOS.Cast.enum(
+          struct.connection_intent,
+          &WorkOS.DataIntegrationsGetDataIntegrationAuthorizeUrlRequestConnectionIntent.dump/1
+        ),
+      "connected_account_id" => struct.connected_account_id
     })
   end
 end

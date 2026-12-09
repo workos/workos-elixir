@@ -6,18 +6,21 @@ defmodule WorkOS.SendEmailChange do
   """
 
   defstruct [
-    :new_email
+    :new_email,
+    :locale
   ]
 
   @type t :: %__MODULE__{
-          new_email: String.t()
+          new_email: String.t(),
+          locale: WorkOS.SendEmailChangeLocale.t() | nil
         }
 
   @doc false
   @spec from_map(map()) :: t()
   def from_map(map) when is_map(map) do
     %__MODULE__{
-      new_email: map["new_email"]
+      new_email: map["new_email"],
+      locale: WorkOS.Cast.enum(map["locale"], &WorkOS.SendEmailChangeLocale.cast/1)
     }
   end
 
@@ -25,7 +28,8 @@ defmodule WorkOS.SendEmailChange do
   @spec to_map(t()) :: map()
   def to_map(%__MODULE__{} = struct) do
     WorkOS.Cast.drop_nils(%{
-      "new_email" => struct.new_email
+      "new_email" => struct.new_email,
+      "locale" => WorkOS.Cast.enum(struct.locale, &WorkOS.SendEmailChangeLocale.dump/1)
     })
   end
 end

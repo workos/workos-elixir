@@ -2,8 +2,177 @@
 
 defmodule WorkOS.Agents do
   @moduledoc """
-  Operations for the Agents API.
+  Manage agent blueprints.
   """
+
+  @doc """
+  List agent blueprints
+
+  Lists the agent blueprints in the current environment.
+
+  ## Parameters
+
+    * `params` — query parameters: `:before`, `:after`, `:limit`, `:order`
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec list_blueprints(WorkOS.Client.t(), map(), keyword()) ::
+          {:ok, WorkOS.Page.t(WorkOS.AgentBlueprint.t())} | {:error, WorkOS.Error.error()}
+  def list_blueprints(client, params \\ %{}, opts \\ []) do
+    with {:ok, body} <- WorkOS.Client.request(client, :get, "/agents/blueprints", params, opts) do
+      fetch_next = fn cursor ->
+        list_blueprints(
+          client,
+          Map.delete(WorkOS.Page.next_params(params, "after", cursor), "before"),
+          opts
+        )
+      end
+
+      {:ok, WorkOS.Page.from_map(body, "data", &WorkOS.AgentBlueprint.from_map/1, fetch_next)}
+    end
+  end
+
+  @doc """
+  Create an agent blueprint
+
+  Creates an agent blueprint: the template describing what an agent may do (its permission ceiling), who may invoke it, and the lifetimes of its sessions.
+
+  ## Parameters
+
+    * `params` — request body map
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec create_blueprint(WorkOS.Client.t(), map(), keyword()) ::
+          {:ok, WorkOS.AgentBlueprint.t()} | {:error, WorkOS.Error.error()}
+  def create_blueprint(client, params \\ %{}, opts \\ []) do
+    with {:ok, body} <- WorkOS.Client.request(client, :post, "/agents/blueprints", params, opts) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.AgentBlueprint.from_map/1)}
+    end
+  end
+
+  @doc """
+  Get an agent blueprint
+
+  Retrieves an agent blueprint by ID.
+
+  ## Parameters
+
+    * `agent_blueprint_id` — The unique ID of the agent blueprint.
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec get_blueprint(WorkOS.Client.t(), String.t(), keyword()) ::
+          {:ok, WorkOS.AgentBlueprint.t()} | {:error, WorkOS.Error.error()}
+  def get_blueprint(client, agent_blueprint_id, opts \\ []) do
+    with {:ok, body} <-
+           WorkOS.Client.request(
+             client,
+             :get,
+             "/agents/blueprints/#{URI.encode(agent_blueprint_id, &URI.char_unreserved?/1)}",
+             %{},
+             opts
+           ) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.AgentBlueprint.from_map/1)}
+    end
+  end
+
+  @doc """
+  Update an agent blueprint
+
+  Updates an agent blueprint. Omitted fields are left unchanged; provided lists replace the existing configuration.
+
+  ## Parameters
+
+    * `agent_blueprint_id` — The unique ID of the agent blueprint.
+    * `params` — request body map
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec update_blueprint(WorkOS.Client.t(), String.t(), map(), keyword()) ::
+          {:ok, WorkOS.AgentBlueprint.t()} | {:error, WorkOS.Error.error()}
+  def update_blueprint(client, agent_blueprint_id, params \\ %{}, opts \\ []) do
+    with {:ok, body} <-
+           WorkOS.Client.request(
+             client,
+             :patch,
+             "/agents/blueprints/#{URI.encode(agent_blueprint_id, &URI.char_unreserved?/1)}",
+             params,
+             opts
+           ) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.AgentBlueprint.from_map/1)}
+    end
+  end
+
+  @doc """
+  Delete an agent blueprint
+
+  Deletes an agent blueprint along with its configuration, instances, and sessions.
+
+  ## Parameters
+
+    * `agent_blueprint_id` — The unique ID of the agent blueprint.
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec delete_blueprint(WorkOS.Client.t(), String.t(), keyword()) ::
+          {:ok, term()} | {:error, WorkOS.Error.error()}
+  def delete_blueprint(client, agent_blueprint_id, opts \\ []) do
+    WorkOS.Client.request(
+      client,
+      :delete,
+      "/agents/blueprints/#{URI.encode(agent_blueprint_id, &URI.char_unreserved?/1)}",
+      %{},
+      opts
+    )
+  end
+
+  @doc """
+  Mint an agent token
+
+  Mint an agent access token (and backing session) from an agent blueprint. The session can be user-delegated (exchanging a user access token), autonomous (the agent acting as itself in an organization), agent-delegated (the agent exchanging its own access token for a new session on the same instance), or a refresh of a previously issued refresh token.
+
+  ## Parameters
+
+    * `agent_blueprint_id` — The unique ID of the agent blueprint.
+    * `params` — request body map
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec create_blueprint_token(WorkOS.Client.t(), String.t(), map(), keyword()) ::
+          {:ok, WorkOS.AgentToken.t()} | {:error, WorkOS.Error.error()}
+  def create_blueprint_token(client, agent_blueprint_id, params \\ %{}, opts \\ []) do
+    with {:ok, body} <-
+           WorkOS.Client.request(
+             client,
+             :post,
+             "/agents/blueprints/#{URI.encode(agent_blueprint_id, &URI.char_unreserved?/1)}/tokens",
+             params,
+             opts
+           ) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.AgentToken.from_map/1)}
+    end
+  end
+
+  @doc """
+  Validate an agent token
+
+  Validates an agent access token: verifies its signature against the environment, that it was minted under this blueprint, and that the backing session is live (not revoked or expired, and — for delegated sessions — that the delegating user session has not ended). Returns the token claims and session metadata when valid; invalid tokens are reported as errors with stable codes.
+
+  ## Parameters
+
+    * `agent_blueprint_id` — The unique ID of the agent blueprint.
+    * `params` — request body map
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec validate_blueprint_token(WorkOS.Client.t(), String.t(), map(), keyword()) ::
+          {:ok, WorkOS.AgentTokenValidation.t()} | {:error, WorkOS.Error.error()}
+  def validate_blueprint_token(client, agent_blueprint_id, params \\ %{}, opts \\ []) do
+    with {:ok, body} <-
+           WorkOS.Client.request(
+             client,
+             :post,
+             "/agents/blueprints/#{URI.encode(agent_blueprint_id, &URI.char_unreserved?/1)}/tokens/validate",
+             params,
+             opts
+           ) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.AgentTokenValidation.from_map/1)}
+    end
+  end
 
   @doc """
   Link a claim attempt to an external user
@@ -44,6 +213,32 @@ defmodule WorkOS.Agents do
   end
 
   @doc """
+  List agent registrations
+
+  List the agent registrations in the environment of the API key used to authenticate the request, optionally filtered by organization or user.
+
+  ## Parameters
+
+    * `params` — query parameters: `:before`, `:after`, `:limit`, `:order`, `:user_id`, `:organization_id`
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec list_registrations(WorkOS.Client.t(), map(), keyword()) ::
+          {:ok, WorkOS.Page.t(WorkOS.AgentRegistration.t())} | {:error, WorkOS.Error.error()}
+  def list_registrations(client, params \\ %{}, opts \\ []) do
+    with {:ok, body} <- WorkOS.Client.request(client, :get, "/agents/registrations", params, opts) do
+      fetch_next = fn cursor ->
+        list_registrations(
+          client,
+          Map.delete(WorkOS.Page.next_params(params, "after", cursor), "before"),
+          opts
+        )
+      end
+
+      {:ok, WorkOS.Page.from_map(body, "data", &WorkOS.AgentRegistration.from_map/1, fetch_next)}
+    end
+  end
+
+  @doc """
   Get an agent registration
 
   Retrieve the details of an agent registration by ID. The registration is scoped to the environment of the API key used to authenticate the request.
@@ -65,6 +260,181 @@ defmodule WorkOS.Agents do
              opts
            ) do
       {:ok, WorkOS.Cast.nested(body, &WorkOS.AgentRegistration.from_map/1)}
+    end
+  end
+
+  @doc """
+  Revoke an agent registration
+
+  Revoke an agent registration by ID. Revocation is permanent: the registration, its identity assertions, and every access token or API key issued from it stop working, and the agent must register again. Revoking an already revoked registration succeeds and returns the original `revoked_at`. The registration is scoped to the environment of the API key used to authenticate the request.
+
+  ## Parameters
+
+    * `id` — The unique ID of the agent registration.
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec revoke_registration(WorkOS.Client.t(), String.t(), keyword()) ::
+          {:ok, WorkOS.AgentRegistration.t()} | {:error, WorkOS.Error.error()}
+  def revoke_registration(client, id, opts \\ []) do
+    with {:ok, body} <-
+           WorkOS.Client.request(
+             client,
+             :post,
+             "/agents/registrations/#{URI.encode(id, &URI.char_unreserved?/1)}/revoke",
+             %{},
+             opts
+           ) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.AgentRegistration.from_map/1)}
+    end
+  end
+
+  @doc """
+  List agent instances
+
+  Lists the agent instances in the current environment. Instances are created implicitly when tokens are minted.
+
+  ## Parameters
+
+    * `params` — query parameters: `:before`, `:after`, `:limit`, `:order`, `:organization_id`, `:agent_blueprint_id`
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec list_instances(WorkOS.Client.t(), map(), keyword()) ::
+          {:ok, WorkOS.Page.t(WorkOS.AgentInstance.t())} | {:error, WorkOS.Error.error()}
+  def list_instances(client, params \\ %{}, opts \\ []) do
+    with {:ok, body} <- WorkOS.Client.request(client, :get, "/agents/instances", params, opts) do
+      fetch_next = fn cursor ->
+        list_instances(
+          client,
+          Map.delete(WorkOS.Page.next_params(params, "after", cursor), "before"),
+          opts
+        )
+      end
+
+      {:ok, WorkOS.Page.from_map(body, "data", &WorkOS.AgentInstance.from_map/1, fetch_next)}
+    end
+  end
+
+  @doc """
+  Get an agent instance
+
+  Retrieves an agent instance by ID.
+
+  ## Parameters
+
+    * `agent_instance_id` — The unique ID of the agent instance.
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec get_instance(WorkOS.Client.t(), String.t(), keyword()) ::
+          {:ok, WorkOS.AgentInstance.t()} | {:error, WorkOS.Error.error()}
+  def get_instance(client, agent_instance_id, opts \\ []) do
+    with {:ok, body} <-
+           WorkOS.Client.request(
+             client,
+             :get,
+             "/agents/instances/#{URI.encode(agent_instance_id, &URI.char_unreserved?/1)}",
+             %{},
+             opts
+           ) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.AgentInstance.from_map/1)}
+    end
+  end
+
+  @doc """
+  Delete an agent instance
+
+  Deletes an agent instance along with its sessions, invalidating their refresh tokens.
+
+  ## Parameters
+
+    * `agent_instance_id` — The unique ID of the agent instance.
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec delete_instance(WorkOS.Client.t(), String.t(), keyword()) ::
+          {:ok, term()} | {:error, WorkOS.Error.error()}
+  def delete_instance(client, agent_instance_id, opts \\ []) do
+    WorkOS.Client.request(
+      client,
+      :delete,
+      "/agents/instances/#{URI.encode(agent_instance_id, &URI.char_unreserved?/1)}",
+      %{},
+      opts
+    )
+  end
+
+  @doc """
+  List agent instance sessions
+
+  Lists the agent instance sessions in the current environment. Sessions are created when tokens are minted.
+
+  ## Parameters
+
+    * `params` — query parameters: `:before`, `:after`, `:limit`, `:order`, `:organization_id`, `:agent_blueprint_id`, `:agent_instance_id`
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec list_sessions(WorkOS.Client.t(), map(), keyword()) ::
+          {:ok, WorkOS.Page.t(WorkOS.AgentInstanceSession.t())} | {:error, WorkOS.Error.error()}
+  def list_sessions(client, params \\ %{}, opts \\ []) do
+    with {:ok, body} <- WorkOS.Client.request(client, :get, "/agents/sessions", params, opts) do
+      fetch_next = fn cursor ->
+        list_sessions(
+          client,
+          Map.delete(WorkOS.Page.next_params(params, "after", cursor), "before"),
+          opts
+        )
+      end
+
+      {:ok,
+       WorkOS.Page.from_map(body, "data", &WorkOS.AgentInstanceSession.from_map/1, fetch_next)}
+    end
+  end
+
+  @doc """
+  Get an agent instance session
+
+  Retrieves an agent instance session by ID.
+
+  ## Parameters
+
+    * `agent_instance_session_id` — The unique ID of the agent instance session.
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec get_session(WorkOS.Client.t(), String.t(), keyword()) ::
+          {:ok, WorkOS.AgentInstanceSession.t()} | {:error, WorkOS.Error.error()}
+  def get_session(client, agent_instance_session_id, opts \\ []) do
+    with {:ok, body} <-
+           WorkOS.Client.request(
+             client,
+             :get,
+             "/agents/sessions/#{URI.encode(agent_instance_session_id, &URI.char_unreserved?/1)}",
+             %{},
+             opts
+           ) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.AgentInstanceSession.from_map/1)}
+    end
+  end
+
+  @doc """
+  Revoke an agent instance session
+
+  Revokes an agent instance session, invalidating its refresh token and every access token minted under it. Revocation is idempotent: revoking an already-revoked session keeps the original `revoked_at`, and revoking an already-expired session returns the session with `status: expired` and a null `revoked_at`.
+
+  ## Parameters
+
+    * `agent_instance_session_id` — The unique ID of the agent instance session.
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec revoke_session(WorkOS.Client.t(), String.t(), keyword()) ::
+          {:ok, WorkOS.AgentInstanceSession.t()} | {:error, WorkOS.Error.error()}
+  def revoke_session(client, agent_instance_session_id, opts \\ []) do
+    with {:ok, body} <-
+           WorkOS.Client.request(
+             client,
+             :post,
+             "/agents/sessions/#{URI.encode(agent_instance_session_id, &URI.char_unreserved?/1)}/revoke",
+             %{},
+             opts
+           ) do
+      {:ok, WorkOS.Cast.nested(body, &WorkOS.AgentInstanceSession.from_map/1)}
     end
   end
 end

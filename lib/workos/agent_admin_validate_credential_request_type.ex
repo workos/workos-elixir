@@ -3,6 +3,9 @@
 defmodule WorkOS.AgentAdminValidateCredentialRequestType do
   @moduledoc """
   AgentAdminValidateCredentialRequestType enum.
+
+  - `api_key` — The kind of credential being validated — an agent API key or an agent access token.
+  - `access_token` — The kind of credential being validated — an agent API key or an agent access token.
   """
 
   @type t :: :api_key | :access_token

@@ -34,6 +34,164 @@ defmodule WorkOS.SSOTest do
     assert page |> WorkOS.Page.stream() |> Enum.to_list() == []
   end
 
+  test "create_connection succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "POST"
+      assert conn.request_path == "/connections"
+      Req.Test.json(conn, WorkOS.TestFixtures.fixture("sso/create_connection"))
+    end)
+
+    assert {:ok, %WorkOS.Connection{object: "connection", id: "id"}} =
+             WorkOS.SSO.create_connection(client)
+  end
+
+  test "list_connection_saml_idp_signing_certs succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "GET"
+      assert conn.request_path == "/connections/test_connection_id/saml_idp_signing_certs"
+
+      Req.Test.json(
+        conn,
+        WorkOS.TestFixtures.fixture("sso/list_connection_saml_idp_signing_certs")
+      )
+    end)
+
+    assert {:ok, %WorkOS.SAMLIdpSigningCertificateList{object: "list"}} =
+             WorkOS.SSO.list_connection_saml_idp_signing_certs(client, "test_connection_id")
+  end
+
+  test "create_connection_saml_idp_signing_cert succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "POST"
+      assert conn.request_path == "/connections/test_connection_id/saml_idp_signing_certs"
+
+      Req.Test.json(
+        conn,
+        WorkOS.TestFixtures.fixture("sso/create_connection_saml_idp_signing_cert")
+      )
+    end)
+
+    assert {:ok,
+            %WorkOS.SAMLIdpSigningCertificate{object: "saml_idp_signing_certificate", id: "id"}} =
+             WorkOS.SSO.create_connection_saml_idp_signing_cert(client, "test_connection_id")
+  end
+
+  test "delete_connection_saml_idp_signing_cert succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "DELETE"
+
+      assert conn.request_path ==
+               "/connections/test_connection_id/saml_idp_signing_certs/test_certificate_id"
+
+      Plug.Conn.send_resp(conn, 204, "")
+    end)
+
+    assert {:ok, _} =
+             WorkOS.SSO.delete_connection_saml_idp_signing_cert(
+               client,
+               "test_connection_id",
+               "test_certificate_id"
+             )
+  end
+
+  test "list_connection_saml_sp_encryption_certs succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "GET"
+      assert conn.request_path == "/connections/test_connection_id/saml_sp_encryption_certs"
+
+      Req.Test.json(
+        conn,
+        WorkOS.TestFixtures.fixture("sso/list_connection_saml_sp_encryption_certs")
+      )
+    end)
+
+    assert {:ok, %WorkOS.SAMLSpEncryptionCertificateList{object: "list"}} =
+             WorkOS.SSO.list_connection_saml_sp_encryption_certs(client, "test_connection_id")
+  end
+
+  test "create_connection_saml_sp_encryption_cert succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "POST"
+      assert conn.request_path == "/connections/test_connection_id/saml_sp_encryption_certs"
+
+      Req.Test.json(
+        conn,
+        WorkOS.TestFixtures.fixture("sso/create_connection_saml_sp_encryption_cert")
+      )
+    end)
+
+    assert {:ok,
+            %WorkOS.SAMLSpEncryptionCertificate{
+              object: "saml_sp_encryption_certificate",
+              id: "id"
+            }} =
+             WorkOS.SSO.create_connection_saml_sp_encryption_cert(client, "test_connection_id")
+  end
+
+  test "delete_connection_saml_sp_encryption_cert succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "DELETE"
+
+      assert conn.request_path ==
+               "/connections/test_connection_id/saml_sp_encryption_certs/test_certificate_id"
+
+      Plug.Conn.send_resp(conn, 204, "")
+    end)
+
+    assert {:ok, _} =
+             WorkOS.SSO.delete_connection_saml_sp_encryption_cert(
+               client,
+               "test_connection_id",
+               "test_certificate_id"
+             )
+  end
+
+  test "list_connection_saml_sp_signing_cert succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "GET"
+      assert conn.request_path == "/connections/test_connection_id/saml_sp_signing_cert"
+      Req.Test.json(conn, WorkOS.TestFixtures.fixture("sso/list_connection_saml_sp_signing_cert"))
+    end)
+
+    assert {:ok,
+            %WorkOS.SAMLSpSigningCertificate{object: "saml_sp_signing_certificate", id: "id"}} =
+             WorkOS.SSO.list_connection_saml_sp_signing_cert(client, "test_connection_id")
+  end
+
+  test "create_connection_saml_sp_signing_cert succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "POST"
+      assert conn.request_path == "/connections/test_connection_id/saml_sp_signing_cert"
+
+      Req.Test.json(
+        conn,
+        WorkOS.TestFixtures.fixture("sso/create_connection_saml_sp_signing_cert")
+      )
+    end)
+
+    assert {:ok,
+            %WorkOS.SAMLSpSigningCertificate{object: "saml_sp_signing_certificate", id: "id"}} =
+             WorkOS.SSO.create_connection_saml_sp_signing_cert(client, "test_connection_id")
+  end
+
+  test "delete_connection_saml_sp_signing_cert succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "DELETE"
+
+      assert conn.request_path ==
+               "/connections/test_connection_id/saml_sp_signing_cert/test_certificate_id"
+
+      Plug.Conn.send_resp(conn, 204, "")
+    end)
+
+    assert {:ok, _} =
+             WorkOS.SSO.delete_connection_saml_sp_signing_cert(
+               client,
+               "test_connection_id",
+               "test_certificate_id"
+             )
+  end
+
   test "get_connection succeeds", %{client: client} do
     Req.Test.stub(WorkOS.Client, fn conn ->
       assert conn.method == "GET"
@@ -43,6 +201,17 @@ defmodule WorkOS.SSOTest do
 
     assert {:ok, %WorkOS.Connection{object: "connection", id: "id"}} =
              WorkOS.SSO.get_connection(client, "test_id")
+  end
+
+  test "update_connection succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "PATCH"
+      assert conn.request_path == "/connections/test_id"
+      Req.Test.json(conn, WorkOS.TestFixtures.fixture("sso/update_connection"))
+    end)
+
+    assert {:ok, %WorkOS.Connection{object: "connection", id: "id"}} =
+             WorkOS.SSO.update_connection(client, "test_id")
   end
 
   test "delete_connection succeeds", %{client: client} do

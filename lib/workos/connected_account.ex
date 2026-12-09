@@ -8,6 +8,9 @@ defmodule WorkOS.ConnectedAccount do
   defstruct [
     :object,
     :id,
+    :connection_role,
+    :account_identifier,
+    :account_display_name,
     :user_id,
     :organization_id,
     :scopes,
@@ -15,12 +18,21 @@ defmodule WorkOS.ConnectedAccount do
     :created_at,
     :updated_at,
     :auth_method,
-    :api_key_last_4
+    :api_key_last_4,
+    :client_id,
+    :client_secret_last_4,
+    :config,
+    :established_by_user_id,
+    :state_reason,
+    :warnings
   ]
 
   @type t :: %__MODULE__{
           object: String.t(),
           id: String.t(),
+          connection_role: WorkOS.ConnectedAccountConnectionRole.t(),
+          account_identifier: String.t() | nil,
+          account_display_name: String.t() | nil,
           user_id: String.t() | nil,
           organization_id: String.t() | nil,
           scopes: [String.t()],
@@ -28,7 +40,13 @@ defmodule WorkOS.ConnectedAccount do
           created_at: String.t(),
           updated_at: String.t(),
           auth_method: WorkOS.ConnectedAccountAuthMethod.t() | nil,
-          api_key_last_4: String.t() | nil
+          api_key_last_4: String.t() | nil,
+          client_id: String.t() | nil,
+          client_secret_last_4: String.t() | nil,
+          config: %{optional(String.t()) => String.t()} | nil,
+          established_by_user_id: String.t() | nil,
+          state_reason: String.t() | nil,
+          warnings: [WorkOS.ConnectedAccountWarning.t()] | nil
         }
 
   @doc false
@@ -37,6 +55,10 @@ defmodule WorkOS.ConnectedAccount do
     %__MODULE__{
       object: map["object"],
       id: map["id"],
+      connection_role:
+        WorkOS.Cast.enum(map["connection_role"], &WorkOS.ConnectedAccountConnectionRole.cast/1),
+      account_identifier: map["account_identifier"],
+      account_display_name: map["account_display_name"],
       user_id: map["user_id"],
       organization_id: map["organization_id"],
       scopes: map["scopes"],
@@ -45,7 +67,13 @@ defmodule WorkOS.ConnectedAccount do
       updated_at: map["updated_at"],
       auth_method:
         WorkOS.Cast.enum(map["auth_method"], &WorkOS.ConnectedAccountAuthMethod.cast/1),
-      api_key_last_4: map["api_key_last_4"]
+      api_key_last_4: map["api_key_last_4"],
+      client_id: map["client_id"],
+      client_secret_last_4: map["client_secret_last_4"],
+      config: map["config"],
+      established_by_user_id: map["established_by_user_id"],
+      state_reason: map["state_reason"],
+      warnings: WorkOS.Cast.list(map["warnings"], &WorkOS.ConnectedAccountWarning.from_map/1)
     }
   end
 
@@ -55,6 +83,10 @@ defmodule WorkOS.ConnectedAccount do
     WorkOS.Cast.drop_nils(%{
       "object" => struct.object,
       "id" => struct.id,
+      "connection_role" =>
+        WorkOS.Cast.enum(struct.connection_role, &WorkOS.ConnectedAccountConnectionRole.dump/1),
+      "account_identifier" => struct.account_identifier,
+      "account_display_name" => struct.account_display_name,
       "user_id" => struct.user_id,
       "organization_id" => struct.organization_id,
       "scopes" => struct.scopes,
@@ -63,7 +95,16 @@ defmodule WorkOS.ConnectedAccount do
       "updated_at" => struct.updated_at,
       "auth_method" =>
         WorkOS.Cast.enum(struct.auth_method, &WorkOS.ConnectedAccountAuthMethod.dump/1),
-      "api_key_last_4" => struct.api_key_last_4
+      "api_key_last_4" => struct.api_key_last_4,
+      "client_id" => struct.client_id,
+      "client_secret_last_4" => struct.client_secret_last_4,
+      "config" => struct.config,
+      "established_by_user_id" => struct.established_by_user_id,
+      "state_reason" => struct.state_reason,
+      "warnings" =>
+        WorkOS.Cast.list(struct.warnings, fn item ->
+          WorkOS.Cast.dump_struct(item, &WorkOS.ConnectedAccountWarning.to_map/1)
+        end)
     })
   end
 end

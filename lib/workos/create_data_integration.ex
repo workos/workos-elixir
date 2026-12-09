@@ -7,6 +7,7 @@ defmodule WorkOS.CreateDataIntegration do
 
   defstruct [
     :provider,
+    :ownership,
     :description,
     :enabled,
     :scopes,
@@ -19,6 +20,7 @@ defmodule WorkOS.CreateDataIntegration do
 
   @type t :: %__MODULE__{
           provider: String.t(),
+          ownership: WorkOS.CreateDataIntegrationOwnership.t() | nil,
           description: String.t() | nil,
           enabled: boolean() | nil,
           scopes: [String.t()] | nil,
@@ -34,6 +36,8 @@ defmodule WorkOS.CreateDataIntegration do
   def from_map(map) when is_map(map) do
     %__MODULE__{
       provider: map["provider"],
+      ownership:
+        WorkOS.Cast.enum(map["ownership"], &WorkOS.CreateDataIntegrationOwnership.cast/1),
       description: map["description"],
       enabled: map["enabled"],
       scopes: map["scopes"],
@@ -53,6 +57,8 @@ defmodule WorkOS.CreateDataIntegration do
   def to_map(%__MODULE__{} = struct) do
     WorkOS.Cast.drop_nils(%{
       "provider" => struct.provider,
+      "ownership" =>
+        WorkOS.Cast.enum(struct.ownership, &WorkOS.CreateDataIntegrationOwnership.dump/1),
       "description" => struct.description,
       "enabled" => struct.enabled,
       "scopes" => struct.scopes,

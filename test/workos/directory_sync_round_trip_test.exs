@@ -44,6 +44,49 @@ defmodule WorkOS.DirectorySyncRoundTripTest do
              serialized
   end
 
+  test "DirectorySyncResponse round-trips between wire and struct" do
+    data = %{"status" => "queued"}
+
+    serialized =
+      data |> WorkOS.DirectorySyncResponse.from_map() |> WorkOS.DirectorySyncResponse.to_map()
+
+    assert serialized == data
+
+    assert serialized
+           |> WorkOS.DirectorySyncResponse.from_map()
+           |> WorkOS.DirectorySyncResponse.to_map() == serialized
+  end
+
+  test "DirectoryUser round-trips between wire and struct" do
+    data = %{
+      "object" => "directory_user",
+      "id" => "id",
+      "directory_id" => "directory_id",
+      "organization_id" => "organization_id",
+      "idp_id" => "idp_id",
+      "email" => "email",
+      "first_name" => "first_name",
+      "last_name" => "last_name",
+      "name" => "name",
+      "emails" => [%{"primary" => true, "type" => "type", "value" => "value"}],
+      "job_title" => "job_title",
+      "username" => "username",
+      "state" => "active",
+      "raw_attributes" => %{},
+      "custom_attributes" => %{},
+      "role" => %{"slug" => "slug"},
+      "roles" => [%{"slug" => "slug"}],
+      "created_at" => "2024-01-01T00:00:00.000Z",
+      "updated_at" => "2024-01-01T00:00:00.000Z"
+    }
+
+    serialized = data |> WorkOS.DirectoryUser.from_map() |> WorkOS.DirectoryUser.to_map()
+    assert serialized == data
+
+    assert serialized |> WorkOS.DirectoryUser.from_map() |> WorkOS.DirectoryUser.to_map() ==
+             serialized
+  end
+
   test "DirectoryUserWithGroups round-trips between wire and struct" do
     data = %{
       "object" => "directory_user",

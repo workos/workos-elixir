@@ -12,8 +12,8 @@ defmodule WorkOS.DataIntegrationCredentialsResponse do
   ]
 
   @type t :: %__MODULE__{
-          active: true | nil,
-          credential: WorkOS.DataIntegrationCredentialsResponseCredential.t() | nil,
+          active: true | false | nil,
+          credential: WorkOS.DataIntegrationVendedCredential.t() | nil,
           error: WorkOS.DataIntegrationCredentialsResponseError.t() | nil
         }
 
@@ -23,10 +23,7 @@ defmodule WorkOS.DataIntegrationCredentialsResponse do
     %__MODULE__{
       active: map["active"],
       credential:
-        WorkOS.Cast.nested(
-          map["credential"],
-          &WorkOS.DataIntegrationCredentialsResponseCredential.from_map/1
-        ),
+        WorkOS.Cast.nested(map["credential"], &WorkOS.DataIntegrationVendedCredential.from_map/1),
       error:
         WorkOS.Cast.enum(map["error"], &WorkOS.DataIntegrationCredentialsResponseError.cast/1)
     }
@@ -40,7 +37,7 @@ defmodule WorkOS.DataIntegrationCredentialsResponse do
       "credential" =>
         WorkOS.Cast.dump_struct(
           struct.credential,
-          &WorkOS.DataIntegrationCredentialsResponseCredential.to_map/1
+          &WorkOS.DataIntegrationVendedCredential.to_map/1
         ),
       "error" =>
         WorkOS.Cast.enum(struct.error, &WorkOS.DataIntegrationCredentialsResponseError.dump/1)

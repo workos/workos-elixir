@@ -15,7 +15,8 @@ defmodule WorkOS.PipesConnectedAccountConnectionFailedData do
     :error_reason,
     :provider_error,
     :provider_error_description,
-    :created_at
+    :created_at,
+    :account_identifier
   ]
 
   @type t :: %__MODULE__{
@@ -28,7 +29,8 @@ defmodule WorkOS.PipesConnectedAccountConnectionFailedData do
           error_reason: String.t() | nil,
           provider_error: String.t() | nil,
           provider_error_description: String.t() | nil,
-          created_at: String.t()
+          created_at: String.t(),
+          account_identifier: String.t() | nil
         }
 
   @doc false
@@ -44,7 +46,8 @@ defmodule WorkOS.PipesConnectedAccountConnectionFailedData do
       error_reason: map["error_reason"],
       provider_error: map["provider_error"],
       provider_error_description: map["provider_error_description"],
-      created_at: map["created_at"]
+      created_at: map["created_at"],
+      account_identifier: map["account_identifier"]
     }
   end
 
@@ -61,7 +64,8 @@ defmodule WorkOS.PipesConnectedAccountConnectionFailedData do
       "error_reason" => struct.error_reason,
       "provider_error" => struct.provider_error,
       "provider_error_description" => struct.provider_error_description,
-      "created_at" => struct.created_at
+      "created_at" => struct.created_at,
+      "account_identifier" => struct.account_identifier
     })
   end
 end

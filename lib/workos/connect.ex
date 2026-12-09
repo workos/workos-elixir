@@ -2,22 +2,19 @@
 
 defmodule WorkOS.Connect do
   @moduledoc """
-  Operations for the Connect API.
+  A unified interface that simplifies authentication and authorization across customers, partners, and external SaaS tools.
   """
 
   @doc """
   Complete external authentication
 
-  Completes an external authentication flow and returns control to AuthKit. This endpoint is used with [Standalone Connect](https://workos.com/docs/authkit/connect/standalone) to bridge your existing authentication system with the Connect OAuth API infrastructure.
+  Completes a [Standalone Connect](https://workos.com/docs/authkit/connect/standalone) login by creating or updating the AuthKit user and returning a `redirect_uri` your application should redirect to so AuthKit can finish the flow.
 
-  After successfully authenticating a user in your application, calling this endpoint will:
+  The user is matched by `id`, stored as its `external_id`, and updated if found. Otherwise:
 
-  - Create or update the user in AuthKit, using the given `id` as its `external_id`.
-  - Return a `redirect_uri` your application should redirect to in order for AuthKit to complete the flow
-
-  Users are automatically created or updated based on the `id` and `email` provided. If a user with the same `id` exists, their information is updated. Otherwise, a new user is created.
-
-  If you provide a new `id` with an `email` that already belongs to an existing user, the request will fail with an error as email addresses are unique to a user.
+  - If a user with the given `email` has no `external_id`, it is linked to `id`.
+  - If a user with the given `email` has a different `external_id`, the request fails.
+  - If no user has the given `email`, a new user is created.
 
   ## Parameters
 
@@ -40,7 +37,7 @@ defmodule WorkOS.Connect do
 
   ## Parameters
 
-    * `params` — query parameters: `:before`, `:after_`, `:limit`, `:order`, `:registration_types`, `:organization_id`
+    * `params` — query parameters: `:before`, `:after`, `:limit`, `:order`, `:registration_types`, `:organization_id`
     * `opts` — per-request options (see `WorkOS.Client.request/5`)
   """
   @spec list_applications(WorkOS.Client.t(), map(), keyword()) ::
@@ -50,7 +47,7 @@ defmodule WorkOS.Connect do
       fetch_next = fn cursor ->
         list_applications(
           client,
-          WorkOS.Page.next_params(params, "after", cursor),
+          Map.delete(WorkOS.Page.next_params(params, "after", cursor), "before"),
           opts
         )
       end
@@ -60,7 +57,7 @@ defmodule WorkOS.Connect do
   end
 
   @doc """
-  Create oauth application
+  Create OAuth application
 
   Create a Connect Application
 
@@ -87,7 +84,7 @@ defmodule WorkOS.Connect do
   end
 
   @doc """
-  Create m2m application
+  Create M2M application
 
   Create a Connect Application
 

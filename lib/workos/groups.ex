@@ -2,7 +2,7 @@
 
 defmodule WorkOS.Groups do
   @moduledoc """
-  Operations for the Groups API.
+  Organize and manage user groups within organizations.
   """
 
   @doc """
@@ -13,7 +13,7 @@ defmodule WorkOS.Groups do
   ## Parameters
 
     * `organization_id` — The ID of the organization.
-    * `params` — query parameters: `:before`, `:after_`, `:limit`, `:order`
+    * `params` — query parameters: `:before`, `:after`, `:limit`, `:order`, `:search`
     * `opts` — per-request options (see `WorkOS.Client.request/5`)
   """
   @spec list_organization_groups(WorkOS.Client.t(), String.t(), map(), keyword()) ::
@@ -31,7 +31,7 @@ defmodule WorkOS.Groups do
         list_organization_groups(
           client,
           organization_id,
-          WorkOS.Page.next_params(params, "after", cursor),
+          Map.delete(WorkOS.Page.next_params(params, "after", cursor), "before"),
           opts
         )
       end
@@ -151,7 +151,7 @@ defmodule WorkOS.Groups do
 
     * `organization_id` — Unique identifier of the Organization.
     * `group_id` — Unique identifier of the Group.
-    * `params` — query parameters: `:before`, `:after_`, `:limit`, `:order`
+    * `params` — query parameters: `:before`, `:after`, `:limit`, `:order`
     * `opts` — per-request options (see `WorkOS.Client.request/5`)
   """
   @spec list_group_organization_memberships(
@@ -183,7 +183,7 @@ defmodule WorkOS.Groups do
           client,
           organization_id,
           group_id,
-          WorkOS.Page.next_params(params, "after", cursor),
+          Map.delete(WorkOS.Page.next_params(params, "after", cursor), "before"),
           opts
         )
       end
@@ -235,6 +235,42 @@ defmodule WorkOS.Groups do
            ) do
       {:ok, WorkOS.Cast.nested(body, &WorkOS.Group.from_map/1)}
     end
+  end
+
+  @doc """
+  Update Group members
+
+  Adds and removes organization memberships for a group in a single atomic operation. Organization memberships not listed in `add` or `remove` are left unchanged. Adding a member that is already in the group or removing a member that isn't in the group has no effect. A membership listed in both `add` and `remove` is rejected. `add` and `remove` must contain between 1 and 100 entries combined.
+
+  ## Parameters
+
+    * `organization_id` — Unique identifier of the Organization.
+    * `group_id` — Unique identifier of the Group.
+    * `params` — request body map
+    * `opts` — per-request options (see `WorkOS.Client.request/5`)
+  """
+  @spec update_group_organization_memberships(
+          WorkOS.Client.t(),
+          String.t(),
+          String.t(),
+          map(),
+          keyword()
+        ) ::
+          {:ok, term()} | {:error, WorkOS.Error.error()}
+  def update_group_organization_memberships(
+        client,
+        organization_id,
+        group_id,
+        params \\ %{},
+        opts \\ []
+      ) do
+    WorkOS.Client.request(
+      client,
+      :patch,
+      "/organizations/#{URI.encode(organization_id, &URI.char_unreserved?/1)}/groups/#{URI.encode(group_id, &URI.char_unreserved?/1)}/organization-memberships",
+      params,
+      opts
+    )
   end
 
   @doc """

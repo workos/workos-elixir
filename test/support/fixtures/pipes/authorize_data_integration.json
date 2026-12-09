@@ -1,3 +1,5 @@
 {
-  "url": "url"
+  "url": "url",
+  "state": "state",
+  "completion": "finish_required"
 }

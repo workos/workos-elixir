@@ -9,6 +9,7 @@ defmodule WorkOS.GenerateLink do
     :organization,
     :return_url,
     :success_url,
+    :external_user_id,
     :intent,
     :it_contact_emails
   ]
@@ -17,6 +18,7 @@ defmodule WorkOS.GenerateLink do
           organization: String.t(),
           return_url: String.t() | nil,
           success_url: String.t() | nil,
+          external_user_id: String.t() | nil,
           intent: WorkOS.GenerateLinkIntent.t() | nil,
           it_contact_emails: [String.t()] | nil
         }
@@ -28,6 +30,7 @@ defmodule WorkOS.GenerateLink do
       organization: map["organization"],
       return_url: map["return_url"],
       success_url: map["success_url"],
+      external_user_id: map["external_user_id"],
       intent: WorkOS.Cast.enum(map["intent"], &WorkOS.GenerateLinkIntent.cast/1),
       it_contact_emails: map["it_contact_emails"]
     }
@@ -40,6 +43,7 @@ defmodule WorkOS.GenerateLink do
       "organization" => struct.organization,
       "return_url" => struct.return_url,
       "success_url" => struct.success_url,
+      "external_user_id" => struct.external_user_id,
       "intent" => WorkOS.Cast.enum(struct.intent, &WorkOS.GenerateLinkIntent.dump/1),
       "it_contact_emails" => struct.it_contact_emails
     })

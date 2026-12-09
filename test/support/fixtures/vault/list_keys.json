@@ -1,0 +1,14 @@
+{
+  "data": [
+    {
+      "context": {},
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "id": "id",
+      "provider": "wos_vault"
+    }
+  ],
+  "list_metadata": {
+    "before": null,
+    "after": null
+  }
+}

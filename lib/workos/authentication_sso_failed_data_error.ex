@@ -7,12 +7,14 @@ defmodule WorkOS.AuthenticationSSOFailedDataError do
 
   defstruct [
     :code,
-    :message
+    :message,
+    :radar_detection_id
   ]
 
   @type t :: %__MODULE__{
           code: String.t(),
-          message: String.t()
+          message: String.t(),
+          radar_detection_id: String.t() | nil
         }
 
   @doc false
@@ -20,7 +22,8 @@ defmodule WorkOS.AuthenticationSSOFailedDataError do
   def from_map(map) when is_map(map) do
     %__MODULE__{
       code: map["code"],
-      message: map["message"]
+      message: map["message"],
+      radar_detection_id: map["radar_detection_id"]
     }
   end
 
@@ -29,7 +32,8 @@ defmodule WorkOS.AuthenticationSSOFailedDataError do
   def to_map(%__MODULE__{} = struct) do
     WorkOS.Cast.drop_nils(%{
       "code" => struct.code,
-      "message" => struct.message
+      "message" => struct.message,
+      "radar_detection_id" => struct.radar_detection_id
     })
   end
 end

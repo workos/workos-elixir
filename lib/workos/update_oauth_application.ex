@@ -9,14 +9,16 @@ defmodule WorkOS.UpdateOAuthApplication do
     :name,
     :description,
     :scopes,
-    :redirect_uris
+    :redirect_uris,
+    :cors_origins
   ]
 
   @type t :: %__MODULE__{
           name: String.t() | nil,
           description: String.t() | nil,
           scopes: [String.t()] | nil,
-          redirect_uris: [WorkOS.RedirectUriInput.t()] | nil
+          redirect_uris: [WorkOS.RedirectUriInput.t()] | nil,
+          cors_origins: [String.t()] | nil
         }
 
   @doc false
@@ -26,7 +28,8 @@ defmodule WorkOS.UpdateOAuthApplication do
       name: map["name"],
       description: map["description"],
       scopes: map["scopes"],
-      redirect_uris: WorkOS.Cast.list(map["redirect_uris"], &WorkOS.RedirectUriInput.from_map/1)
+      redirect_uris: WorkOS.Cast.list(map["redirect_uris"], &WorkOS.RedirectUriInput.from_map/1),
+      cors_origins: map["cors_origins"]
     }
   end
 
@@ -40,7 +43,8 @@ defmodule WorkOS.UpdateOAuthApplication do
       "redirect_uris" =>
         WorkOS.Cast.list(struct.redirect_uris, fn item ->
           WorkOS.Cast.dump_struct(item, &WorkOS.RedirectUriInput.to_map/1)
-        end)
+        end),
+      "cors_origins" => struct.cors_origins
     })
   end
 end

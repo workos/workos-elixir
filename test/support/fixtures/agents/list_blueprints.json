@@ -1,0 +1,49 @@
+{
+  "data": [
+    {
+      "object": "agent_blueprint",
+      "id": "id",
+      "name": "name",
+      "description": "description",
+      "permissions_enforcement": "rbac",
+      "allowed_auth_methods": [
+        "api_key"
+      ],
+      "permissions": [
+        "permissions"
+      ],
+      "scoped_permissions": [
+        {
+          "slug": "slug",
+          "instance_types": [
+            "delegated"
+          ]
+        }
+      ],
+      "invocable_by": {
+        "role_slugs": [
+          "role_slugs"
+        ],
+        "organization_ids": [
+          "organization_ids"
+        ]
+      },
+      "invocable_as": {
+        "instance_types": [
+          "delegated"
+        ]
+      },
+      "session_settings": {
+        "max_age_seconds": 1,
+        "access_token_ttl_seconds": 1,
+        "refresh_token_ttl_seconds": 1
+      },
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z"
+    }
+  ],
+  "list_metadata": {
+    "before": null,
+    "after": null
+  }
+}

@@ -15,7 +15,14 @@ defmodule WorkOS.PipeConnectedAccount do
     :scopes,
     :state,
     :created_at,
-    :updated_at
+    :updated_at,
+    :connection_role,
+    :account_identifier,
+    :account_display_name,
+    :auth_method,
+    :api_key_last_4,
+    :established_by_user_id,
+    :state_reason
   ]
 
   @type t :: %__MODULE__{
@@ -28,7 +35,14 @@ defmodule WorkOS.PipeConnectedAccount do
           scopes: [String.t()],
           state: WorkOS.PipeConnectedAccountState.t(),
           created_at: String.t(),
-          updated_at: String.t()
+          updated_at: String.t(),
+          connection_role: WorkOS.PipeConnectedAccountConnectionRole.t() | nil,
+          account_identifier: String.t() | nil,
+          account_display_name: String.t() | nil,
+          auth_method: WorkOS.PipeConnectedAccountAuthMethod.t() | nil,
+          api_key_last_4: String.t() | nil,
+          established_by_user_id: String.t() | nil,
+          state_reason: String.t() | nil
         }
 
   @doc false
@@ -44,7 +58,19 @@ defmodule WorkOS.PipeConnectedAccount do
       scopes: map["scopes"],
       state: WorkOS.Cast.enum(map["state"], &WorkOS.PipeConnectedAccountState.cast/1),
       created_at: map["created_at"],
-      updated_at: map["updated_at"]
+      updated_at: map["updated_at"],
+      connection_role:
+        WorkOS.Cast.enum(
+          map["connection_role"],
+          &WorkOS.PipeConnectedAccountConnectionRole.cast/1
+        ),
+      account_identifier: map["account_identifier"],
+      account_display_name: map["account_display_name"],
+      auth_method:
+        WorkOS.Cast.enum(map["auth_method"], &WorkOS.PipeConnectedAccountAuthMethod.cast/1),
+      api_key_last_4: map["api_key_last_4"],
+      established_by_user_id: map["established_by_user_id"],
+      state_reason: map["state_reason"]
     }
   end
 
@@ -61,7 +87,19 @@ defmodule WorkOS.PipeConnectedAccount do
       "scopes" => struct.scopes,
       "state" => WorkOS.Cast.enum(struct.state, &WorkOS.PipeConnectedAccountState.dump/1),
       "created_at" => struct.created_at,
-      "updated_at" => struct.updated_at
+      "updated_at" => struct.updated_at,
+      "connection_role" =>
+        WorkOS.Cast.enum(
+          struct.connection_role,
+          &WorkOS.PipeConnectedAccountConnectionRole.dump/1
+        ),
+      "account_identifier" => struct.account_identifier,
+      "account_display_name" => struct.account_display_name,
+      "auth_method" =>
+        WorkOS.Cast.enum(struct.auth_method, &WorkOS.PipeConnectedAccountAuthMethod.dump/1),
+      "api_key_last_4" => struct.api_key_last_4,
+      "established_by_user_id" => struct.established_by_user_id,
+      "state_reason" => struct.state_reason
     })
   end
 end

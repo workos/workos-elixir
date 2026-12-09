@@ -6,18 +6,24 @@ defmodule WorkOS.DataIntegrationAuthorizeUrlResponse do
   """
 
   defstruct [
-    :url
+    :url,
+    :state,
+    :completion
   ]
 
   @type t :: %__MODULE__{
-          url: String.t()
+          url: String.t(),
+          state: String.t(),
+          completion: String.t() | nil
         }
 
   @doc false
   @spec from_map(map()) :: t()
   def from_map(map) when is_map(map) do
     %__MODULE__{
-      url: map["url"]
+      url: map["url"],
+      state: map["state"],
+      completion: map["completion"]
     }
   end
 
@@ -25,7 +31,9 @@ defmodule WorkOS.DataIntegrationAuthorizeUrlResponse do
   @spec to_map(t()) :: map()
   def to_map(%__MODULE__{} = struct) do
     WorkOS.Cast.drop_nils(%{
-      "url" => struct.url
+      "url" => struct.url,
+      "state" => struct.state,
+      "completion" => struct.completion
     })
   end
 end

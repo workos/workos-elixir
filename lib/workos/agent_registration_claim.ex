@@ -2,7 +2,7 @@
 
 defmodule WorkOS.AgentRegistrationClaim do
   @moduledoc """
-  AgentRegistrationClaim model.
+  The claim associated with this registration, or `null` if the registration has no claim.
   """
 
   defstruct [

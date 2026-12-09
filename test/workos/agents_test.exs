@@ -13,6 +13,94 @@ defmodule WorkOS.AgentsTest do
     {:ok, client: client}
   end
 
+  test "list_blueprints succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "GET"
+      assert conn.request_path == "/agents/blueprints"
+      Req.Test.json(conn, WorkOS.TestFixtures.fixture("agents/list_blueprints"))
+    end)
+
+    assert {:ok,
+            %WorkOS.Page{data: [%WorkOS.AgentBlueprint{object: "agent_blueprint", id: "id"} | _]}} =
+             WorkOS.Agents.list_blueprints(client)
+  end
+
+  test "list_blueprints handles an empty page", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      Req.Test.json(conn, %{"data" => [], "list_metadata" => %{"after" => nil}})
+    end)
+
+    assert {:ok, %WorkOS.Page{data: []} = page} = WorkOS.Agents.list_blueprints(client)
+    refute WorkOS.Page.has_more?(page)
+    assert page |> WorkOS.Page.stream() |> Enum.to_list() == []
+  end
+
+  test "create_blueprint succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "POST"
+      assert conn.request_path == "/agents/blueprints"
+      Req.Test.json(conn, WorkOS.TestFixtures.fixture("agents/create_blueprint"))
+    end)
+
+    assert {:ok, %WorkOS.AgentBlueprint{object: "agent_blueprint", id: "id"}} =
+             WorkOS.Agents.create_blueprint(client)
+  end
+
+  test "get_blueprint succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "GET"
+      assert conn.request_path == "/agents/blueprints/test_agent_blueprint_id"
+      Req.Test.json(conn, WorkOS.TestFixtures.fixture("agents/get_blueprint"))
+    end)
+
+    assert {:ok, %WorkOS.AgentBlueprint{object: "agent_blueprint", id: "id"}} =
+             WorkOS.Agents.get_blueprint(client, "test_agent_blueprint_id")
+  end
+
+  test "update_blueprint succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "PATCH"
+      assert conn.request_path == "/agents/blueprints/test_agent_blueprint_id"
+      Req.Test.json(conn, WorkOS.TestFixtures.fixture("agents/update_blueprint"))
+    end)
+
+    assert {:ok, %WorkOS.AgentBlueprint{object: "agent_blueprint", id: "id"}} =
+             WorkOS.Agents.update_blueprint(client, "test_agent_blueprint_id")
+  end
+
+  test "delete_blueprint succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "DELETE"
+      assert conn.request_path == "/agents/blueprints/test_agent_blueprint_id"
+      Plug.Conn.send_resp(conn, 204, "")
+    end)
+
+    assert {:ok, _} = WorkOS.Agents.delete_blueprint(client, "test_agent_blueprint_id")
+  end
+
+  test "create_blueprint_token succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "POST"
+      assert conn.request_path == "/agents/blueprints/test_agent_blueprint_id/tokens"
+      Req.Test.json(conn, WorkOS.TestFixtures.fixture("agents/create_blueprint_token"))
+    end)
+
+    assert {:ok, %WorkOS.AgentToken{access_token: "access_token", token_type: "Bearer"}} =
+             WorkOS.Agents.create_blueprint_token(client, "test_agent_blueprint_id")
+  end
+
+  test "validate_blueprint_token succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "POST"
+      assert conn.request_path == "/agents/blueprints/test_agent_blueprint_id/tokens/validate"
+      Req.Test.json(conn, WorkOS.TestFixtures.fixture("agents/validate_blueprint_token"))
+    end)
+
+    assert {:ok,
+            %WorkOS.AgentTokenValidation{valid: true, agent_instance_id: "agent_instance_id"}} =
+             WorkOS.Agents.validate_blueprint_token(client, "test_agent_blueprint_id")
+  end
+
   test "update_attempts succeeds", %{client: client} do
     Req.Test.stub(WorkOS.Client, fn conn ->
       assert conn.method == "PATCH"
@@ -36,6 +124,29 @@ defmodule WorkOS.AgentsTest do
              WorkOS.Agents.create_validate(client)
   end
 
+  test "list_registrations succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "GET"
+      assert conn.request_path == "/agents/registrations"
+      Req.Test.json(conn, WorkOS.TestFixtures.fixture("agents/list_registrations"))
+    end)
+
+    assert {:ok,
+            %WorkOS.Page{
+              data: [%WorkOS.AgentRegistration{id: "id", organization_id: "organization_id"} | _]
+            }} = WorkOS.Agents.list_registrations(client)
+  end
+
+  test "list_registrations handles an empty page", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      Req.Test.json(conn, %{"data" => [], "list_metadata" => %{"after" => nil}})
+    end)
+
+    assert {:ok, %WorkOS.Page{data: []} = page} = WorkOS.Agents.list_registrations(client)
+    refute WorkOS.Page.has_more?(page)
+    assert page |> WorkOS.Page.stream() |> Enum.to_list() == []
+  end
+
   test "get_registration succeeds", %{client: client} do
     Req.Test.stub(WorkOS.Client, fn conn ->
       assert conn.method == "GET"
@@ -47,14 +158,124 @@ defmodule WorkOS.AgentsTest do
              WorkOS.Agents.get_registration(client, "test_id")
   end
 
-  test "update_attempts honors per-request options", %{client: client} do
+  test "revoke_registration succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "POST"
+      assert conn.request_path == "/agents/registrations/test_id/revoke"
+      Req.Test.json(conn, WorkOS.TestFixtures.fixture("agents/revoke_registration"))
+    end)
+
+    assert {:ok, %WorkOS.AgentRegistration{id: "id", organization_id: "organization_id"}} =
+             WorkOS.Agents.revoke_registration(client, "test_id")
+  end
+
+  test "list_instances succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "GET"
+      assert conn.request_path == "/agents/instances"
+      Req.Test.json(conn, WorkOS.TestFixtures.fixture("agents/list_instances"))
+    end)
+
+    assert {:ok,
+            %WorkOS.Page{data: [%WorkOS.AgentInstance{object: "agent_instance", id: "id"} | _]}} =
+             WorkOS.Agents.list_instances(client)
+  end
+
+  test "list_instances handles an empty page", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      Req.Test.json(conn, %{"data" => [], "list_metadata" => %{"after" => nil}})
+    end)
+
+    assert {:ok, %WorkOS.Page{data: []} = page} = WorkOS.Agents.list_instances(client)
+    refute WorkOS.Page.has_more?(page)
+    assert page |> WorkOS.Page.stream() |> Enum.to_list() == []
+  end
+
+  test "get_instance succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "GET"
+      assert conn.request_path == "/agents/instances/test_agent_instance_id"
+      Req.Test.json(conn, WorkOS.TestFixtures.fixture("agents/get_instance"))
+    end)
+
+    assert {:ok, %WorkOS.AgentInstance{object: "agent_instance", id: "id"}} =
+             WorkOS.Agents.get_instance(client, "test_agent_instance_id")
+  end
+
+  test "delete_instance succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "DELETE"
+      assert conn.request_path == "/agents/instances/test_agent_instance_id"
+      Plug.Conn.send_resp(conn, 204, "")
+    end)
+
+    assert {:ok, _} = WorkOS.Agents.delete_instance(client, "test_agent_instance_id")
+  end
+
+  test "list_sessions succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "GET"
+      assert conn.request_path == "/agents/sessions"
+      Req.Test.json(conn, WorkOS.TestFixtures.fixture("agents/list_sessions"))
+    end)
+
+    assert {:ok,
+            %WorkOS.Page{
+              data: [%WorkOS.AgentInstanceSession{object: "agent_instance_session", id: "id"} | _]
+            }} = WorkOS.Agents.list_sessions(client)
+  end
+
+  test "list_sessions handles an empty page", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      Req.Test.json(conn, %{"data" => [], "list_metadata" => %{"after" => nil}})
+    end)
+
+    assert {:ok, %WorkOS.Page{data: []} = page} = WorkOS.Agents.list_sessions(client)
+    refute WorkOS.Page.has_more?(page)
+    assert page |> WorkOS.Page.stream() |> Enum.to_list() == []
+  end
+
+  test "get_session succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "GET"
+      assert conn.request_path == "/agents/sessions/test_agent_instance_session_id"
+      Req.Test.json(conn, WorkOS.TestFixtures.fixture("agents/get_session"))
+    end)
+
+    assert {:ok, %WorkOS.AgentInstanceSession{object: "agent_instance_session", id: "id"}} =
+             WorkOS.Agents.get_session(client, "test_agent_instance_session_id")
+  end
+
+  test "revoke_session succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "POST"
+      assert conn.request_path == "/agents/sessions/test_agent_instance_session_id/revoke"
+      Req.Test.json(conn, WorkOS.TestFixtures.fixture("agents/revoke_session"))
+    end)
+
+    assert {:ok, %WorkOS.AgentInstanceSession{object: "agent_instance_session", id: "id"}} =
+             WorkOS.Agents.revoke_session(client, "test_agent_instance_session_id")
+  end
+
+  test "list_blueprints encodes query parameters", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      params = Plug.Conn.fetch_query_params(conn).query_params
+      assert params["before"] == "hello world&x"
+      refute Map.has_key?(params, "after")
+      Req.Test.json(conn, %{"data" => [], "list_metadata" => %{"after" => nil}})
+    end)
+
+    assert {:ok, _} = WorkOS.Agents.list_blueprints(client, %{before: "hello world&x"})
+  end
+
+  test "list_blueprints honors per-request options", %{client: client} do
     Req.Test.stub(WorkOS.Client, fn conn ->
       assert Plug.Conn.get_req_header(conn, "x-custom") == ["value"]
       assert conn.host == "override.example.com"
       Plug.Conn.send_resp(conn, 204, "")
     end)
 
-    WorkOS.Agents.update_attempts(client, %{},
+    WorkOS.Agents.list_blueprints(client, %{},
       headers: [{"x-custom", "value"}],
       base_url: "https://override.example.com"
     )
@@ -67,6 +288,6 @@ defmodule WorkOS.AgentsTest do
       |> Req.Test.json(%{"message" => "Unauthorized"})
     end)
 
-    assert {:error, %WorkOS.ApiError{status: 401}} = WorkOS.Agents.update_attempts(client)
+    assert {:error, %WorkOS.ApiError{status: 401}} = WorkOS.Agents.list_blueprints(client)
   end
 end

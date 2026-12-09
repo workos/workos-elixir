@@ -44,6 +44,19 @@ defmodule WorkOS.VaultRoundTripTest do
            |> WorkOS.DeleteObjectResponse.to_map() == serialized
   end
 
+  test "DeleteVaultKeyResponse round-trips between wire and struct" do
+    data = %{"scheduled_deletion" => "2024-01-01T00:00:00.000Z", "success" => true}
+
+    serialized =
+      data |> WorkOS.DeleteVaultKeyResponse.from_map() |> WorkOS.DeleteVaultKeyResponse.to_map()
+
+    assert serialized == data
+
+    assert serialized
+           |> WorkOS.DeleteVaultKeyResponse.from_map()
+           |> WorkOS.DeleteVaultKeyResponse.to_map() == serialized
+  end
+
   test "ObjectMetadata round-trips between wire and struct" do
     data = %{
       "context" => %{},
@@ -95,6 +108,94 @@ defmodule WorkOS.VaultRoundTripTest do
     assert serialized
            |> WorkOS.ObjectWithoutValue.from_map()
            |> WorkOS.ObjectWithoutValue.to_map() == serialized
+  end
+
+  test "UpdateVaultKeyResponse round-trips between wire and struct" do
+    data = %{"success" => true}
+
+    serialized =
+      data |> WorkOS.UpdateVaultKeyResponse.from_map() |> WorkOS.UpdateVaultKeyResponse.to_map()
+
+    assert serialized == data
+
+    assert serialized
+           |> WorkOS.UpdateVaultKeyResponse.from_map()
+           |> WorkOS.UpdateVaultKeyResponse.to_map() == serialized
+  end
+
+  test "VaultKey round-trips between wire and struct" do
+    data = %{
+      "context" => %{},
+      "created_at" => "2024-01-01T00:00:00.000Z",
+      "description" => "description",
+      "id" => "id",
+      "key_rotation" => %{
+        "enabled" => true,
+        "next_rotation" => "2024-01-01T00:00:00.000Z",
+        "rotation_period" => 1
+      },
+      "provider" => "wos_vault",
+      "ready" => true,
+      "rotations" => ["2024-01-01T00:00:00.000Z"],
+      "scheduled_deletion" => "2024-01-01T00:00:00.000Z",
+      "state" => "state",
+      "type" => "type"
+    }
+
+    serialized = data |> WorkOS.VaultKey.from_map() |> WorkOS.VaultKey.to_map()
+    assert serialized == data
+
+    assert serialized |> WorkOS.VaultKey.from_map() |> WorkOS.VaultKey.to_map() == serialized
+  end
+
+  test "VaultKeyMetadataResponse round-trips between wire and struct" do
+    data = %{
+      "key" => %{
+        "context" => %{},
+        "created_at" => "2024-01-01T00:00:00.000Z",
+        "description" => "description",
+        "id" => "id",
+        "key_rotation" => %{
+          "enabled" => true,
+          "next_rotation" => "2024-01-01T00:00:00.000Z",
+          "rotation_period" => 1
+        },
+        "provider" => "wos_vault",
+        "ready" => true,
+        "rotations" => ["2024-01-01T00:00:00.000Z"],
+        "scheduled_deletion" => "2024-01-01T00:00:00.000Z",
+        "state" => "state",
+        "type" => "type"
+      }
+    }
+
+    assert %{"key" => _} = WorkOS.VaultKeyMetadataResponse.from_map(data).additional_properties
+
+    serialized =
+      data
+      |> WorkOS.VaultKeyMetadataResponse.from_map()
+      |> WorkOS.VaultKeyMetadataResponse.to_map()
+
+    assert serialized == data
+
+    assert serialized
+           |> WorkOS.VaultKeyMetadataResponse.from_map()
+           |> WorkOS.VaultKeyMetadataResponse.to_map() == serialized
+  end
+
+  test "VaultKeySummary round-trips between wire and struct" do
+    data = %{
+      "context" => %{},
+      "created_at" => "2024-01-01T00:00:00.000Z",
+      "id" => "id",
+      "provider" => "wos_vault"
+    }
+
+    serialized = data |> WorkOS.VaultKeySummary.from_map() |> WorkOS.VaultKeySummary.to_map()
+    assert serialized == data
+
+    assert serialized |> WorkOS.VaultKeySummary.from_map() |> WorkOS.VaultKeySummary.to_map() ==
+             serialized
   end
 
   test "VaultObject round-trips between wire and struct" do

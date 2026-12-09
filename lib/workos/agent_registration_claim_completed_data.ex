@@ -13,7 +13,10 @@ defmodule WorkOS.AgentRegistrationClaimCompletedData do
     :claimed_by,
     :completed_at,
     :created_at,
-    :updated_at
+    :updated_at,
+    :organization_id,
+    :agent_identity_id,
+    :agent_identity_merged
   ]
 
   @type t :: %__MODULE__{
@@ -24,7 +27,10 @@ defmodule WorkOS.AgentRegistrationClaimCompletedData do
           claimed_by: WorkOS.AgentRegistrationClaimCompletedDataClaimedBy.t(),
           completed_at: String.t(),
           created_at: String.t(),
-          updated_at: String.t()
+          updated_at: String.t(),
+          organization_id: String.t() | nil,
+          agent_identity_id: String.t() | nil,
+          agent_identity_merged: boolean() | nil
         }
 
   @doc false
@@ -42,7 +48,10 @@ defmodule WorkOS.AgentRegistrationClaimCompletedData do
         ),
       completed_at: map["completed_at"],
       created_at: map["created_at"],
-      updated_at: map["updated_at"]
+      updated_at: map["updated_at"],
+      organization_id: map["organization_id"],
+      agent_identity_id: map["agent_identity_id"],
+      agent_identity_merged: map["agent_identity_merged"]
     }
   end
 
@@ -61,7 +70,10 @@ defmodule WorkOS.AgentRegistrationClaimCompletedData do
         ),
       "completed_at" => struct.completed_at,
       "created_at" => struct.created_at,
-      "updated_at" => struct.updated_at
+      "updated_at" => struct.updated_at,
+      "organization_id" => struct.organization_id,
+      "agent_identity_id" => struct.agent_identity_id,
+      "agent_identity_merged" => struct.agent_identity_merged
     })
   end
 end

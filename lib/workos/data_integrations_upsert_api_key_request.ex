@@ -8,13 +8,23 @@ defmodule WorkOS.DataIntegrationsUpsertApiKeyRequest do
   defstruct [
     :user_id,
     :secret,
-    :organization_id
+    :account_display_name,
+    :account_identifier,
+    :organization_id,
+    :connection_owner,
+    :connection_intent,
+    :connected_account_id
   ]
 
   @type t :: %__MODULE__{
           user_id: String.t(),
           secret: String.t(),
-          organization_id: String.t() | nil
+          account_display_name: String.t() | nil,
+          account_identifier: String.t() | nil,
+          organization_id: String.t() | nil,
+          connection_owner: WorkOS.DataIntegrationsUpsertApiKeyRequestConnectionOwner.t() | nil,
+          connection_intent: String.t() | nil,
+          connected_account_id: String.t() | nil
         }
 
   @doc false
@@ -23,7 +33,16 @@ defmodule WorkOS.DataIntegrationsUpsertApiKeyRequest do
     %__MODULE__{
       user_id: map["user_id"],
       secret: map["secret"],
-      organization_id: map["organization_id"]
+      account_display_name: map["account_display_name"],
+      account_identifier: map["account_identifier"],
+      organization_id: map["organization_id"],
+      connection_owner:
+        WorkOS.Cast.enum(
+          map["connection_owner"],
+          &WorkOS.DataIntegrationsUpsertApiKeyRequestConnectionOwner.cast/1
+        ),
+      connection_intent: map["connection_intent"],
+      connected_account_id: map["connected_account_id"]
     }
   end
 
@@ -33,7 +52,16 @@ defmodule WorkOS.DataIntegrationsUpsertApiKeyRequest do
     WorkOS.Cast.drop_nils(%{
       "user_id" => struct.user_id,
       "secret" => struct.secret,
-      "organization_id" => struct.organization_id
+      "account_display_name" => struct.account_display_name,
+      "account_identifier" => struct.account_identifier,
+      "organization_id" => struct.organization_id,
+      "connection_owner" =>
+        WorkOS.Cast.enum(
+          struct.connection_owner,
+          &WorkOS.DataIntegrationsUpsertApiKeyRequestConnectionOwner.dump/1
+        ),
+      "connection_intent" => struct.connection_intent,
+      "connected_account_id" => struct.connected_account_id
     })
   end
 end

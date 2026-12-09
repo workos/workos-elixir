@@ -34,6 +34,17 @@ defmodule WorkOS.RadarTest do
     assert {:ok, _} = WorkOS.Radar.update_attempt(client, "test_id")
   end
 
+  test "get_detection succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "GET"
+      assert conn.request_path == "/radar/detections/test_id"
+      Req.Test.json(conn, WorkOS.TestFixtures.fixture("radar/get_detection"))
+    end)
+
+    assert {:ok, %WorkOS.RadarDetection{object: "radar_detection", id: "id"}} =
+             WorkOS.Radar.get_detection(client, "test_id")
+  end
+
   test "add_list_entry succeeds", %{client: client} do
     Req.Test.stub(WorkOS.Client, fn conn ->
       assert conn.method == "POST"

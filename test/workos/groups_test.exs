@@ -155,6 +155,24 @@ defmodule WorkOS.GroupsTest do
              )
   end
 
+  test "update_group_organization_memberships succeeds", %{client: client} do
+    Req.Test.stub(WorkOS.Client, fn conn ->
+      assert conn.method == "PATCH"
+
+      assert conn.request_path ==
+               "/organizations/test_organization_id/groups/test_group_id/organization-memberships"
+
+      Plug.Conn.send_resp(conn, 204, "")
+    end)
+
+    assert {:ok, _} =
+             WorkOS.Groups.update_group_organization_memberships(
+               client,
+               "test_organization_id",
+               "test_group_id"
+             )
+  end
+
   test "delete_group_organization_membership succeeds", %{client: client} do
     Req.Test.stub(WorkOS.Client, fn conn ->
       assert conn.method == "DELETE"

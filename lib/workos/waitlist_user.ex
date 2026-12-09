@@ -6,36 +6,42 @@ defmodule WorkOS.WaitlistUser do
   """
 
   defstruct [
-    :object,
     :id,
     :email,
     :state,
     :approved_at,
     :created_at,
-    :updated_at
+    :updated_at,
+    :object,
+    :additional_fields,
+    :waitlist_id
   ]
 
   @type t :: %__MODULE__{
-          object: String.t(),
           id: String.t(),
           email: String.t(),
           state: WorkOS.WaitlistUserState.t(),
           approved_at: String.t() | nil,
           created_at: String.t(),
-          updated_at: String.t()
+          updated_at: String.t(),
+          object: String.t(),
+          additional_fields: %{optional(String.t()) => String.t()} | nil,
+          waitlist_id: String.t() | nil
         }
 
   @doc false
   @spec from_map(map()) :: t()
   def from_map(map) when is_map(map) do
     %__MODULE__{
-      object: map["object"],
       id: map["id"],
       email: map["email"],
       state: WorkOS.Cast.enum(map["state"], &WorkOS.WaitlistUserState.cast/1),
       approved_at: map["approved_at"],
       created_at: map["created_at"],
-      updated_at: map["updated_at"]
+      updated_at: map["updated_at"],
+      object: map["object"],
+      additional_fields: map["additional_fields"],
+      waitlist_id: map["waitlist_id"]
     }
   end
 
@@ -43,13 +49,15 @@ defmodule WorkOS.WaitlistUser do
   @spec to_map(t()) :: map()
   def to_map(%__MODULE__{} = struct) do
     WorkOS.Cast.drop_nils(%{
-      "object" => struct.object,
       "id" => struct.id,
       "email" => struct.email,
       "state" => WorkOS.Cast.enum(struct.state, &WorkOS.WaitlistUserState.dump/1),
       "approved_at" => struct.approved_at,
       "created_at" => struct.created_at,
-      "updated_at" => struct.updated_at
+      "updated_at" => struct.updated_at,
+      "object" => struct.object,
+      "additional_fields" => struct.additional_fields,
+      "waitlist_id" => struct.waitlist_id
     })
   end
 end

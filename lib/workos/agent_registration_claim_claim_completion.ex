@@ -2,7 +2,7 @@
 
 defmodule WorkOS.AgentRegistrationClaimClaimCompletion do
   @moduledoc """
-  AgentRegistrationClaimClaimCompletion model.
+  The completion record for the claim, or `null` if the claim has not been completed.
   """
 
   defstruct [
