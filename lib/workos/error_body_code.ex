@@ -42,6 +42,7 @@ defmodule WorkOS.ErrorBodyCode do
           | :connection_type_or_options_required
           | :daily_quota_exceeded
           | :default_redirect_uri_required
+          | :deprecated_events
           | :directory_sync_disabled
           | :directory_sync_in_progress
           | :directory_sync_rate_limited
@@ -241,6 +242,7 @@ defmodule WorkOS.ErrorBodyCode do
       :connection_type_or_options_required,
       :daily_quota_exceeded,
       :default_redirect_uri_required,
+      :deprecated_events,
       :directory_sync_disabled,
       :directory_sync_in_progress,
       :directory_sync_rate_limited,
@@ -448,6 +450,7 @@ defmodule WorkOS.ErrorBodyCode do
   def cast("connection_type_or_options_required"), do: :connection_type_or_options_required
   def cast("daily_quota_exceeded"), do: :daily_quota_exceeded
   def cast("default_redirect_uri_required"), do: :default_redirect_uri_required
+  def cast("deprecated_events"), do: :deprecated_events
   def cast("directory_sync_disabled"), do: :directory_sync_disabled
   def cast("directory_sync_in_progress"), do: :directory_sync_in_progress
   def cast("directory_sync_rate_limited"), do: :directory_sync_rate_limited
@@ -685,6 +688,7 @@ defmodule WorkOS.ErrorBodyCode do
   def dump(:connection_type_or_options_required), do: "connection_type_or_options_required"
   def dump(:daily_quota_exceeded), do: "daily_quota_exceeded"
   def dump(:default_redirect_uri_required), do: "default_redirect_uri_required"
+  def dump(:deprecated_events), do: "deprecated_events"
   def dump(:directory_sync_disabled), do: "directory_sync_disabled"
   def dump(:directory_sync_in_progress), do: "directory_sync_in_progress"
   def dump(:directory_sync_rate_limited), do: "directory_sync_rate_limited"
