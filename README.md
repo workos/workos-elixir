@@ -124,6 +124,11 @@ When the exchange fails, API functions return `{:error, %WorkOS.WorkloadIdentity
 
 For our SDKs WorkOS follows a Semantic Versioning process where all releases will have a version X.Y.Z (like 1.0.0) pattern wherein Z would be a bug fix (I.e. 1.0.1), Y would be a minor release (1.1.0) and X would be a major release (2.0.0). We permit any breaking changes to only be released in major versions and strongly recommend reading changelogs before making any major version upgrades.
 
+These guides show how to upgrade to a major version:
+
+- [V4 Migration Guide](docs/V4_MIGRATION_GUIDE.md)
+- [V3 Migration Guide](docs/V3_MIGRATION_GUIDE.md)
+
 ## More Information
 
 - [User Management Guide](https://workos.com/docs/user-management)
