@@ -1,7 +1,7 @@
 defmodule WorkOS.WorkloadIdentity.GCP.MixProject do
   use Mix.Project
 
-  @version "0.0.0"
+  @version "0.1.0"
   @source_url "https://github.com/workos/workos-elixir"
 
   def project do
