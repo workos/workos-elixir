@@ -1,5 +1,44 @@
 # Changelog
 
+## [4.0.0](https://github.com/workos/workos-elixir/compare/v3.1.0...v4.0.0) (2026-12-09)
+
+### ⚠ BREAKING CHANGES
+
+* The [v4 migration guide](https://github.com/workos/workos-elixir/blob/main/docs/V4_MIGRATION_GUIDE.md) shows how to update your code for each breaking change in 4.0.0. No function and no struct field has a new name. The compiler gives a warning, and not an error, for most of the changes, and it gives no message for some of them. To upgrade, run `mix compile --force --warnings-as-errors`, and then do the steps in the guide. ([#138](https://github.com/workos/workos-elixir/issues/138))
+* **generated:** This release removes `WorkOS.PipesProvider`, and `WorkOS.Pipes` now has its two functions. `WorkOS.UserManagement.send_verification_email` and `WorkOS.Pipes.list_organization_data_integration_configurations` have a new `params` argument before `opts`, and the compiler gives no warning for an old call. `WorkOS.DataIntegrationCredentialsResponseCredential` is now `WorkOS.DataIntegrationVendedCredential`, and its `auth_method` field is an atom. Eight enum modules, for example `WorkOS.ConnectionType`, do not have the value `:discord_oauth`. ([#130](https://github.com/workos/workos-elixir/issues/130))
+* **session:** `WorkOS.Session.authenticate/1` now verifies the signature of the access token when the session has a client. The client must have a `client_id`, and the function raises if the JWKS request fails. A token that does not verify gives the reason `"invalid_jwt"`. `WorkOS.Session.authenticate/2` is deprecated. ([#128](https://github.com/workos/workos-elixir/issues/128))
+
+### Features
+
+* **generated:** Regenerate the SDK from the OpenAPI spec ([#130](https://github.com/workos/workos-elixir/issues/130)) ([70cc28a](https://github.com/workos/workos-elixir/commit/70cc28ad2a58741a424c67dff5e6e6bf3627a88a))
+* **session:** accept each JWT algorithm that the JWKS key can verify ([#128](https://github.com/workos/workos-elixir/issues/128)) ([257ce8b](https://github.com/workos/workos-elixir/commit/257ce8b5ee446697bc2fa84d7933c0ff921ea421))
+* **workload-identity:** Add workload identity federation ([#122](https://github.com/workos/workos-elixir/issues/122)) ([58a1e31](https://github.com/workos/workos-elixir/commit/58a1e31cf49248897ac4d6c584d1f8b3bdfa5aad))
+
+
+### Bug Fixes
+
+* **pagination:** defer fetching the next page until needed ([#125](https://github.com/workos/workos-elixir/issues/125)) ([a44b2e9](https://github.com/workos/workos-elixir/commit/a44b2e934d22aba6926cf82ce0a77a8b17c9c041))
+* **session:** reject an access token that has no exp claim ([#127](https://github.com/workos/workos-elixir/issues/127)) ([c0f7086](https://github.com/workos/workos-elixir/commit/c0f7086d7a1bd8ee9eb22b197f37ec84405af9f9))
+* **session:** Verify access token signatures when authenticating with a client ([#120](https://github.com/workos/workos-elixir/issues/120)) ([7956969](https://github.com/workos/workos-elixir/commit/795696973c4ec5372e15c5ca15ad739a359ac30d))
+
+
+### Documentation
+
+* Add the v4 migration guide ([#138](https://github.com/workos/workos-elixir/issues/138)) ([0906bc7](https://github.com/workos/workos-elixir/commit/0906bc78085487c59e0f8b01d1548885cbb3dd9b))
+
+* [#136](https://github.com/workos/workos-elixir/pull/136) feat(generated)!: regenerate from spec (4 changes)
+
+  **Features**
+  * **[organizations](https://workos.com/docs/reference/organization)**:
+    * Added `deprecated_events` to `ErrorBodyCode`
+  * **[webhooks](https://workos.com/docs/reference/webhooks)**:
+    * Added model `DeprecatedEventsErrorBody`
+
+  **Fixes**
+  * **[webhooks](https://workos.com/docs/reference/webhooks)**:
+    * Changed errors for endpoint `POST /webhook_endpoints`
+    * Changed errors for endpoint `PATCH /webhook_endpoints/{id}`
+
 ## [3.1.0](https://github.com/workos/workos-elixir/compare/v3.0.1...v3.1.0) (2026-08-13)
 
 
