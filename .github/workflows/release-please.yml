@@ -40,6 +40,11 @@ jobs:
   # release-please gives such a commit to each provider and, because of
   # exclude-paths, not to the SDK. Set "release-as" on that one package in
   # release-please-config.json, and remove it after the release.
+  #
+  # Do not add a CHANGELOG.md file to a new provider package. release-please
+  # creates the file in the first release PR. If a file with only the line
+  # `# Changelog` is there, release-please moves that line to the end of the
+  # file as `## Changelog`.
   release-please:
     runs-on: ubuntu-latest
     # `release_created` and `tag_name` describe the SDK (the root package)
