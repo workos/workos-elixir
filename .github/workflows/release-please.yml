@@ -22,6 +22,24 @@ jobs:
   # the app token also fires the `release: published` event that release.yml
   # uses to publish to Hex. This job is kept minimal so nothing downstream
   # (changelog enrichment, release notes) can fail it.
+  #
+  # A package that has no release yet gets the last 500 commits of the history,
+  # not only the commits after a release. The history has one empty commit with
+  # a `Release-As` footer: fbe5139, for the SDK release 2.0.0. release-please
+  # gives a commit with no files to each provider, so without a limit the first
+  # release of each provider gets the version 2.0.0 from it. "bootstrap-sha" in
+  # release-please-config.json is that limit. It is the commit of the v3.1.0
+  # release, the last SDK release before the provider packages. For a package
+  # that has no release, release-please stops at that commit. The first version
+  # then comes from "initial-version" of the package. Keep "bootstrap-sha" after
+  # the first releases: a new provider needs it too. Do not move it to a commit
+  # that is newer than the last SDK release. While a package has no release, the
+  # SDK release PR then loses the older commits.
+  #
+  # Do not force a version with an empty `Release-As` commit in this repo.
+  # release-please gives such a commit to each provider and, because of
+  # exclude-paths, not to the SDK. Set "release-as" on that one package in
+  # release-please-config.json, and remove it after the release.
   release-please:
     runs-on: ubuntu-latest
     # `release_created` and `tag_name` describe the SDK (the root package)
