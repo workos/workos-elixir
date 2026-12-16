@@ -7,12 +7,12 @@ defmodule WorkOS.WaitlistListResponseListMetadata do
 
   defstruct [
     :before,
-    :after_
+    :after
   ]
 
   @type t :: %__MODULE__{
           before: String.t() | nil,
-          after_: String.t() | nil
+          after: String.t() | nil
         }
 
   @doc false
@@ -20,7 +20,7 @@ defmodule WorkOS.WaitlistListResponseListMetadata do
   def from_map(map) when is_map(map) do
     %__MODULE__{
       before: map["before"],
-      after_: map["after"]
+      after: map["after"]
     }
   end
 
@@ -29,7 +29,7 @@ defmodule WorkOS.WaitlistListResponseListMetadata do
   def to_map(%__MODULE__{} = struct) do
     WorkOS.Cast.drop_nils(%{
       "before" => struct.before,
-      "after" => struct.after_
+      "after" => struct.after
     })
   end
 end

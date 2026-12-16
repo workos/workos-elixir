@@ -6,12 +6,12 @@ defmodule WorkOS.ListMetadata do
   """
 
   defstruct [
-    :after_,
+    :after,
     :before
   ]
 
   @type t :: %__MODULE__{
-          after_: String.t() | nil,
+          after: String.t() | nil,
           before: String.t() | nil
         }
 
@@ -19,7 +19,7 @@ defmodule WorkOS.ListMetadata do
   @spec from_map(map()) :: t()
   def from_map(map) when is_map(map) do
     %__MODULE__{
-      after_: map["after"],
+      after: map["after"],
       before: map["before"]
     }
   end
@@ -28,7 +28,7 @@ defmodule WorkOS.ListMetadata do
   @spec to_map(t()) :: map()
   def to_map(%__MODULE__{} = struct) do
     WorkOS.Cast.drop_nils(%{
-      "after" => struct.after_,
+      "after" => struct.after,
       "before" => struct.before
     })
   end

@@ -8,7 +8,7 @@ defmodule WorkOS.JwksResponseKeys do
   defstruct [
     :alg,
     :kty,
-    :use_,
+    :use,
     :x_5_c,
     :n,
     :e,
@@ -19,7 +19,7 @@ defmodule WorkOS.JwksResponseKeys do
   @type t :: %__MODULE__{
           alg: String.t(),
           kty: String.t(),
-          use_: String.t(),
+          use: String.t(),
           x_5_c: [String.t()],
           n: String.t(),
           e: String.t(),
@@ -33,7 +33,7 @@ defmodule WorkOS.JwksResponseKeys do
     %__MODULE__{
       alg: map["alg"],
       kty: map["kty"],
-      use_: map["use"],
+      use: map["use"],
       x_5_c: map["x5c"],
       n: map["n"],
       e: map["e"],
@@ -48,7 +48,7 @@ defmodule WorkOS.JwksResponseKeys do
     WorkOS.Cast.drop_nils(%{
       "alg" => struct.alg,
       "kty" => struct.kty,
-      "use" => struct.use_,
+      "use" => struct.use,
       "x5c" => struct.x_5_c,
       "n" => struct.n,
       "e" => struct.e,
