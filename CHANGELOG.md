@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.0.1](https://github.com/workos/workos-elixir/compare/v4.0.0...v4.0.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **generated:** Rename the struct fields `after_` and `use_` to `after` and `use` ([#139](https://github.com/workos/workos-elixir/issues/139)) ([1e9adc0](https://github.com/workos/workos-elixir/commit/1e9adc0d68ad5534b73b0585cee6fda4b18d12ba))
+
 ## [4.0.0](https://github.com/workos/workos-elixir/compare/v3.1.0...v4.0.0) (2026-12-09)
 
 ### ⚠ BREAKING CHANGES
