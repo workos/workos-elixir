@@ -53,7 +53,8 @@ defmodule WorkOS.DataIntegrationsListResponseDataConnectedAccount do
           client_secret_last_4: String.t() | nil,
           config: %{optional(String.t()) => String.t()} | nil,
           established_by_user_id: String.t() | nil,
-          state_reason: String.t() | nil,
+          state_reason:
+            WorkOS.DataIntegrationsListResponseDataConnectedAccountStateReason.t() | nil,
           warnings: [WorkOS.DataIntegrationsListResponseDataConnectedAccountWarning.t()] | nil
         }
 
@@ -91,7 +92,11 @@ defmodule WorkOS.DataIntegrationsListResponseDataConnectedAccount do
       client_secret_last_4: map["client_secret_last_4"],
       config: map["config"],
       established_by_user_id: map["established_by_user_id"],
-      state_reason: map["state_reason"],
+      state_reason:
+        WorkOS.Cast.enum(
+          map["state_reason"],
+          &WorkOS.DataIntegrationsListResponseDataConnectedAccountStateReason.cast/1
+        ),
       warnings:
         WorkOS.Cast.list(
           map["warnings"],
@@ -134,7 +139,11 @@ defmodule WorkOS.DataIntegrationsListResponseDataConnectedAccount do
       "client_secret_last_4" => struct.client_secret_last_4,
       "config" => struct.config,
       "established_by_user_id" => struct.established_by_user_id,
-      "state_reason" => struct.state_reason,
+      "state_reason" =>
+        WorkOS.Cast.enum(
+          struct.state_reason,
+          &WorkOS.DataIntegrationsListResponseDataConnectedAccountStateReason.dump/1
+        ),
       "warnings" =>
         WorkOS.Cast.list(struct.warnings, fn item ->
           WorkOS.Cast.dump_struct(

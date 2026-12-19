@@ -45,7 +45,7 @@ defmodule WorkOS.ConnectedAccount do
           client_secret_last_4: String.t() | nil,
           config: %{optional(String.t()) => String.t()} | nil,
           established_by_user_id: String.t() | nil,
-          state_reason: String.t() | nil,
+          state_reason: WorkOS.ConnectedAccountStateReason.t() | nil,
           warnings: [WorkOS.ConnectedAccountWarning.t()] | nil
         }
 
@@ -72,7 +72,8 @@ defmodule WorkOS.ConnectedAccount do
       client_secret_last_4: map["client_secret_last_4"],
       config: map["config"],
       established_by_user_id: map["established_by_user_id"],
-      state_reason: map["state_reason"],
+      state_reason:
+        WorkOS.Cast.enum(map["state_reason"], &WorkOS.ConnectedAccountStateReason.cast/1),
       warnings: WorkOS.Cast.list(map["warnings"], &WorkOS.ConnectedAccountWarning.from_map/1)
     }
   end
@@ -100,7 +101,8 @@ defmodule WorkOS.ConnectedAccount do
       "client_secret_last_4" => struct.client_secret_last_4,
       "config" => struct.config,
       "established_by_user_id" => struct.established_by_user_id,
-      "state_reason" => struct.state_reason,
+      "state_reason" =>
+        WorkOS.Cast.enum(struct.state_reason, &WorkOS.ConnectedAccountStateReason.dump/1),
       "warnings" =>
         WorkOS.Cast.list(struct.warnings, fn item ->
           WorkOS.Cast.dump_struct(item, &WorkOS.ConnectedAccountWarning.to_map/1)
