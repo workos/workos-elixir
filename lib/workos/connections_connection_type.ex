@@ -24,10 +24,13 @@ defmodule WorkOS.ConnectionsConnectionType do
           | :github_oauth
           | :git_lab_oauth
           | :google_oauth
+          | :authentik_oidc
           | :google_oidc
           | :google_saml
           | :intuit_oauth
           | :jump_cloud_saml
+          | :authentik_saml
+          | :keycloak_oidc
           | :keycloak_saml
           | :last_pass_saml
           | :linked_in_oauth
@@ -76,10 +79,13 @@ defmodule WorkOS.ConnectionsConnectionType do
       :github_oauth,
       :git_lab_oauth,
       :google_oauth,
+      :authentik_oidc,
       :google_oidc,
       :google_saml,
       :intuit_oauth,
       :jump_cloud_saml,
+      :authentik_saml,
+      :keycloak_oidc,
       :keycloak_saml,
       :last_pass_saml,
       :linked_in_oauth,
@@ -127,10 +133,13 @@ defmodule WorkOS.ConnectionsConnectionType do
   def cast("GithubOAuth"), do: :github_oauth
   def cast("GitLabOAuth"), do: :git_lab_oauth
   def cast("GoogleOAuth"), do: :google_oauth
+  def cast("AuthentikOIDC"), do: :authentik_oidc
   def cast("GoogleOIDC"), do: :google_oidc
   def cast("GoogleSAML"), do: :google_saml
   def cast("IntuitOAuth"), do: :intuit_oauth
   def cast("JumpCloudSAML"), do: :jump_cloud_saml
+  def cast("AuthentikSAML"), do: :authentik_saml
+  def cast("KeycloakOIDC"), do: :keycloak_oidc
   def cast("KeycloakSAML"), do: :keycloak_saml
   def cast("LastPassSAML"), do: :last_pass_saml
   def cast("LinkedInOAuth"), do: :linked_in_oauth
@@ -178,10 +187,13 @@ defmodule WorkOS.ConnectionsConnectionType do
   def dump(:github_oauth), do: "GithubOAuth"
   def dump(:git_lab_oauth), do: "GitLabOAuth"
   def dump(:google_oauth), do: "GoogleOAuth"
+  def dump(:authentik_oidc), do: "AuthentikOIDC"
   def dump(:google_oidc), do: "GoogleOIDC"
   def dump(:google_saml), do: "GoogleSAML"
   def dump(:intuit_oauth), do: "IntuitOAuth"
   def dump(:jump_cloud_saml), do: "JumpCloudSAML"
+  def dump(:authentik_saml), do: "AuthentikSAML"
+  def dump(:keycloak_oidc), do: "KeycloakOIDC"
   def dump(:keycloak_saml), do: "KeycloakSAML"
   def dump(:last_pass_saml), do: "LastPassSAML"
   def dump(:linked_in_oauth), do: "LinkedInOAuth"
