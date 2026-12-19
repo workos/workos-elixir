@@ -136,6 +136,7 @@ defmodule WorkOS.ErrorBodyCode do
           | :name_already_in_use
           | :no_pending_email_change
           | :not_claude_issuer
+          | :not_openai_issuer
           | :oidc_options_required
           | :one_time_code_expired
           | :one_time_code_previously_used
@@ -336,6 +337,7 @@ defmodule WorkOS.ErrorBodyCode do
       :name_already_in_use,
       :no_pending_email_change,
       :not_claude_issuer,
+      :not_openai_issuer,
       :oidc_options_required,
       :one_time_code_expired,
       :one_time_code_previously_used,
@@ -556,6 +558,7 @@ defmodule WorkOS.ErrorBodyCode do
   def cast("name_already_in_use"), do: :name_already_in_use
   def cast("no_pending_email_change"), do: :no_pending_email_change
   def cast("not_claude_issuer"), do: :not_claude_issuer
+  def cast("not_openai_issuer"), do: :not_openai_issuer
   def cast("oidc_options_required"), do: :oidc_options_required
   def cast("one_time_code_expired"), do: :one_time_code_expired
   def cast("one_time_code_previously_used"), do: :one_time_code_previously_used
@@ -794,6 +797,7 @@ defmodule WorkOS.ErrorBodyCode do
   def dump(:name_already_in_use), do: "name_already_in_use"
   def dump(:no_pending_email_change), do: "no_pending_email_change"
   def dump(:not_claude_issuer), do: "not_claude_issuer"
+  def dump(:not_openai_issuer), do: "not_openai_issuer"
   def dump(:oidc_options_required), do: "oidc_options_required"
   def dump(:one_time_code_expired), do: "one_time_code_expired"
   def dump(:one_time_code_previously_used), do: "one_time_code_previously_used"
