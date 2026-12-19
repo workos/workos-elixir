@@ -1,5 +1,5 @@
 {
-  ".": "4.0.1",
+  ".": "4.1.0",
   "workload_identity_github_actions": "0.1.0",
   "workload_identity_gcp": "0.1.0",
   "workload_identity_aws": "0.1.0"

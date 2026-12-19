@@ -1,7 +1,7 @@
 defmodule WorkOS.MixProject do
   use Mix.Project
 
-  @version "4.0.1"
+  @version "4.1.0"
   @source_url "https://github.com/workos/workos-elixir"
 
   def project do

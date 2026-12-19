@@ -1,5 +1,28 @@
 # Changelog
 
+## [4.1.0](https://github.com/workos/workos-elixir/compare/v4.0.1...v4.1.0) (2026-12-19)
+
+
+### Features
+
+* **directory_sync:** Add directory sync API surface ([#142](https://github.com/workos/workos-elixir/issues/142)) ([97521b5](https://github.com/workos/workos-elixir/commit/97521b58c43f7d843225fb83699c7dcd95c2d28c))
+* **events:** Add enum `IssuerTrustType` ([#142](https://github.com/workos/workos-elixir/issues/142)) ([97521b5](https://github.com/workos/workos-elixir/commit/97521b58c43f7d843225fb83699c7dcd95c2d28c))
+* **multi_factor_auth:** Add MFA API surface ([#142](https://github.com/workos/workos-elixir/issues/142)) ([97521b5](https://github.com/workos/workos-elixir/commit/97521b58c43f7d843225fb83699c7dcd95c2d28c))
+* **organizations:** Add organization API surface ([#142](https://github.com/workos/workos-elixir/issues/142)) ([97521b5](https://github.com/workos/workos-elixir/commit/97521b58c43f7d843225fb83699c7dcd95c2d28c))
+* **pipes:** Add Pipes API surface ([#142](https://github.com/workos/workos-elixir/issues/142)) ([97521b5](https://github.com/workos/workos-elixir/commit/97521b58c43f7d843225fb83699c7dcd95c2d28c))
+* **sso:** Add SSO API surface ([#142](https://github.com/workos/workos-elixir/issues/142)) ([97521b5](https://github.com/workos/workos-elixir/commit/97521b58c43f7d843225fb83699c7dcd95c2d28c))
+* **user_management:** Update user management API surface ([#142](https://github.com/workos/workos-elixir/issues/142)) ([97521b5](https://github.com/workos/workos-elixir/commit/97521b58c43f7d843225fb83699c7dcd95c2d28c))
+* **webhooks:** Add webhook API surface ([#142](https://github.com/workos/workos-elixir/issues/142)) ([97521b5](https://github.com/workos/workos-elixir/commit/97521b58c43f7d843225fb83699c7dcd95c2d28c))
+
+
+### Bug Fixes
+
+* **events:** Update events API surface ([#142](https://github.com/workos/workos-elixir/issues/142)) ([97521b5](https://github.com/workos/workos-elixir/commit/97521b58c43f7d843225fb83699c7dcd95c2d28c))
+* **organizations:** Update organization API surface ([#142](https://github.com/workos/workos-elixir/issues/142)) ([97521b5](https://github.com/workos/workos-elixir/commit/97521b58c43f7d843225fb83699c7dcd95c2d28c))
+* **pipes:** Update Pipes API surface ([#142](https://github.com/workos/workos-elixir/issues/142)) ([97521b5](https://github.com/workos/workos-elixir/commit/97521b58c43f7d843225fb83699c7dcd95c2d28c))
+* **user_management:** Update user management documentation ([#142](https://github.com/workos/workos-elixir/issues/142)) ([97521b5](https://github.com/workos/workos-elixir/commit/97521b58c43f7d843225fb83699c7dcd95c2d28c))
+* **vault:** Update vault documentation ([#142](https://github.com/workos/workos-elixir/issues/142)) ([97521b5](https://github.com/workos/workos-elixir/commit/97521b58c43f7d843225fb83699c7dcd95c2d28c))
+
 ## [4.0.1](https://github.com/workos/workos-elixir/compare/v4.0.0...v4.0.1) (2026-12-16)
 
 
