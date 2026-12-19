@@ -9,7 +9,7 @@ defmodule WorkOS.DirectorySyncRoundTripTest do
       "id" => "id",
       "organization_id" => "organization_id",
       "external_key" => "external_key",
-      "type" => "azure scim v2.0",
+      "type" => "authentik scim v2.0",
       "state" => "linked",
       "name" => "name",
       "domain" => "domain",

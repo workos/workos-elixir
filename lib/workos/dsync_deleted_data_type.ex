@@ -6,7 +6,8 @@ defmodule WorkOS.DsyncDeletedDataType do
   """
 
   @type t ::
-          :azure_scim_v_2_0
+          :authentik_scim_v_2_0
+          | :azure_scim_v_2_0
           | :bamboohr
           | :breathe_hr
           | :cezanne_hr
@@ -34,6 +35,7 @@ defmodule WorkOS.DsyncDeletedDataType do
   @spec values() :: [t()]
   def values,
     do: [
+      :authentik_scim_v_2_0,
       :azure_scim_v_2_0,
       :bamboohr,
       :breathe_hr,
@@ -61,6 +63,7 @@ defmodule WorkOS.DsyncDeletedDataType do
 
   @doc "Casts a wire string to its atom; unknown values pass through unchanged."
   @spec cast(String.t() | nil) :: t() | String.t() | nil
+  def cast("authentik scim v2.0"), do: :authentik_scim_v_2_0
   def cast("azure scim v2.0"), do: :azure_scim_v_2_0
   def cast("bamboohr"), do: :bamboohr
   def cast("breathe hr"), do: :breathe_hr
@@ -88,6 +91,7 @@ defmodule WorkOS.DsyncDeletedDataType do
 
   @doc "Dumps an atom back to its wire string."
   @spec dump(t() | String.t()) :: String.t()
+  def dump(:authentik_scim_v_2_0), do: "authentik scim v2.0"
   def dump(:azure_scim_v_2_0), do: "azure scim v2.0"
   def dump(:bamboohr), do: "bamboohr"
   def dump(:breathe_hr), do: "breathe hr"
