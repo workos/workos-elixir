@@ -57,6 +57,7 @@ defmodule WorkOS.MultiFactorAuthRoundTripTest do
       "type" => "generic_otp",
       "user_id" => "user_id",
       "sms" => %{"phone_number" => "phone_number"},
+      "last_verified_at" => "2024-01-01T00:00:00.000Z",
       "totp" => %{"issuer" => "issuer", "user" => "user"},
       "created_at" => "2024-01-01T00:00:00.000Z",
       "updated_at" => "2024-01-01T00:00:00.000Z"
@@ -79,6 +80,7 @@ defmodule WorkOS.MultiFactorAuthRoundTripTest do
       "type" => "generic_otp",
       "user_id" => "user_id",
       "sms" => %{"phone_number" => "phone_number"},
+      "last_verified_at" => "2024-01-01T00:00:00.000Z",
       "totp" => %{
         "issuer" => "issuer",
         "user" => "user",
@@ -110,6 +112,7 @@ defmodule WorkOS.MultiFactorAuthRoundTripTest do
         "type" => "generic_otp",
         "user_id" => "user_id",
         "sms" => %{"phone_number" => "phone_number"},
+        "last_verified_at" => "2024-01-01T00:00:00.000Z",
         "totp" => %{
           "issuer" => "issuer",
           "user" => "user",
