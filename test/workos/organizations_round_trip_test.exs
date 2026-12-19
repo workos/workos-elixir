@@ -104,6 +104,7 @@ defmodule WorkOS.OrganizationsRoundTripTest do
       "id" => "id",
       "granted_scopes" => ["granted_scopes"],
       "oauth_resource" => "oauth_resource",
+      "organization_id" => "organization_id",
       "application" => %{
         "object" => "connect_application",
         "id" => "id",

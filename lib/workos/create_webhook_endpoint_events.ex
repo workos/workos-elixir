@@ -41,6 +41,9 @@ defmodule WorkOS.CreateWebhookEndpointEvents do
           | :radar_challenge_created
           | :authentication_radar_risk_detected
           | :authentication_reauthentication_succeeded
+          | :authentication_factor_created
+          | :authentication_factor_deleted
+          | :authentication_factor_verified
           | :api_key_created
           | :api_key_revoked
           | :api_key_updated
@@ -170,6 +173,9 @@ defmodule WorkOS.CreateWebhookEndpointEvents do
       :radar_challenge_created,
       :authentication_radar_risk_detected,
       :authentication_reauthentication_succeeded,
+      :authentication_factor_created,
+      :authentication_factor_deleted,
+      :authentication_factor_verified,
       :api_key_created,
       :api_key_revoked,
       :api_key_updated,
@@ -310,6 +316,9 @@ defmodule WorkOS.CreateWebhookEndpointEvents do
   def cast("authentication.reauthentication_succeeded"),
     do: :authentication_reauthentication_succeeded
 
+  def cast("authentication_factor.created"), do: :authentication_factor_created
+  def cast("authentication_factor.deleted"), do: :authentication_factor_deleted
+  def cast("authentication_factor.verified"), do: :authentication_factor_verified
   def cast("api_key.created"), do: :api_key_created
   def cast("api_key.revoked"), do: :api_key_revoked
   def cast("api_key.updated"), do: :api_key_updated
@@ -468,6 +477,9 @@ defmodule WorkOS.CreateWebhookEndpointEvents do
   def dump(:authentication_reauthentication_succeeded),
     do: "authentication.reauthentication_succeeded"
 
+  def dump(:authentication_factor_created), do: "authentication_factor.created"
+  def dump(:authentication_factor_deleted), do: "authentication_factor.deleted"
+  def dump(:authentication_factor_verified), do: "authentication_factor.verified"
   def dump(:api_key_created), do: "api_key.created"
   def dump(:api_key_revoked), do: "api_key.revoked"
   def dump(:api_key_updated), do: "api_key.updated"

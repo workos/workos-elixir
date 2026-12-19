@@ -11,7 +11,7 @@ defmodule WorkOS.IssuerTrustsCreateRequest do
   ]
 
   @type t :: %__MODULE__{
-          type: String.t(),
+          type: WorkOS.IssuerTrustsCreateRequestType.t(),
           issuer: String.t()
         }
 
@@ -19,7 +19,7 @@ defmodule WorkOS.IssuerTrustsCreateRequest do
   @spec from_map(map()) :: t()
   def from_map(map) when is_map(map) do
     %__MODULE__{
-      type: map["type"],
+      type: WorkOS.Cast.enum(map["type"], &WorkOS.IssuerTrustsCreateRequestType.cast/1),
       issuer: map["issuer"]
     }
   end
@@ -28,7 +28,7 @@ defmodule WorkOS.IssuerTrustsCreateRequest do
   @spec to_map(t()) :: map()
   def to_map(%__MODULE__{} = struct) do
     WorkOS.Cast.drop_nils(%{
-      "type" => struct.type,
+      "type" => WorkOS.Cast.enum(struct.type, &WorkOS.IssuerTrustsCreateRequestType.dump/1),
       "issuer" => struct.issuer
     })
   end

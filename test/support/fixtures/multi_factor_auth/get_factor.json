@@ -6,6 +6,7 @@
   "sms": {
     "phone_number": "phone_number"
   },
+  "last_verified_at": "2024-01-01T00:00:00.000Z",
   "totp": {
     "issuer": "issuer",
     "user": "user"

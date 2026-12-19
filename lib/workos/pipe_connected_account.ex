@@ -42,7 +42,7 @@ defmodule WorkOS.PipeConnectedAccount do
           auth_method: WorkOS.PipeConnectedAccountAuthMethod.t() | nil,
           api_key_last_4: String.t() | nil,
           established_by_user_id: String.t() | nil,
-          state_reason: String.t() | nil
+          state_reason: WorkOS.PipeConnectedAccountStateReason.t() | nil
         }
 
   @doc false
@@ -70,7 +70,8 @@ defmodule WorkOS.PipeConnectedAccount do
         WorkOS.Cast.enum(map["auth_method"], &WorkOS.PipeConnectedAccountAuthMethod.cast/1),
       api_key_last_4: map["api_key_last_4"],
       established_by_user_id: map["established_by_user_id"],
-      state_reason: map["state_reason"]
+      state_reason:
+        WorkOS.Cast.enum(map["state_reason"], &WorkOS.PipeConnectedAccountStateReason.cast/1)
     }
   end
 
@@ -99,7 +100,8 @@ defmodule WorkOS.PipeConnectedAccount do
         WorkOS.Cast.enum(struct.auth_method, &WorkOS.PipeConnectedAccountAuthMethod.dump/1),
       "api_key_last_4" => struct.api_key_last_4,
       "established_by_user_id" => struct.established_by_user_id,
-      "state_reason" => struct.state_reason
+      "state_reason" =>
+        WorkOS.Cast.enum(struct.state_reason, &WorkOS.PipeConnectedAccountStateReason.dump/1)
     })
   end
 end

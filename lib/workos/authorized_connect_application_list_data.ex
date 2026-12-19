@@ -9,6 +9,7 @@ defmodule WorkOS.AuthorizedConnectApplicationListData do
     :object,
     :id,
     :granted_scopes,
+    :organization_id,
     :application,
     :oauth_resource
   ]
@@ -17,6 +18,7 @@ defmodule WorkOS.AuthorizedConnectApplicationListData do
           object: String.t(),
           id: String.t(),
           granted_scopes: [String.t()],
+          organization_id: String.t() | nil,
           application: WorkOS.ConnectApplication.t(),
           oauth_resource: String.t() | nil
         }
@@ -28,6 +30,7 @@ defmodule WorkOS.AuthorizedConnectApplicationListData do
       object: map["object"],
       id: map["id"],
       granted_scopes: map["granted_scopes"],
+      organization_id: map["organization_id"],
       application: WorkOS.Cast.nested(map["application"], &WorkOS.ConnectApplication.from_map/1),
       oauth_resource: map["oauth_resource"]
     }
@@ -40,6 +43,7 @@ defmodule WorkOS.AuthorizedConnectApplicationListData do
       "object" => struct.object,
       "id" => struct.id,
       "granted_scopes" => struct.granted_scopes,
+      "organization_id" => struct.organization_id,
       "application" =>
         WorkOS.Cast.dump_struct(struct.application, &WorkOS.ConnectApplication.to_map/1),
       "oauth_resource" => struct.oauth_resource
