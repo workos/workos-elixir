@@ -1499,7 +1499,7 @@ defmodule WorkOS.UserManagement do
   ## Parameters
 
     * `user_id` — The ID of the user.
-    * `params` — query parameters: `:before`, `:after`, `:limit`, `:order`
+    * `params` — query parameters: `:before`, `:after`, `:limit`, `:order`, `:organization_id`
     * `opts` — per-request options (see `WorkOS.Client.request/5`)
   """
   @spec list_user_authorized_applications(WorkOS.Client.t(), String.t(), map(), keyword()) ::
@@ -1536,12 +1536,12 @@ defmodule WorkOS.UserManagement do
   @doc """
   Delete an authorized application
 
-  Delete an existing Authorized Connect Application.
+  Revoke an authorized Connect application for a user. Passing an authorized application ID (`authorized_connect_app_...`) revokes that authorization (along with any sibling authorizations sharing consent through the same OAuth resource template); passing an application ID or client ID revokes all authorizations for the user and application.
 
   ## Parameters
 
     * `user_id` — The ID of the user.
-    * `application_id` — The ID or client ID of the application.
+    * `application_id` — The ID of the authorized application, or the ID or client ID of the application.
     * `opts` — per-request options (see `WorkOS.Client.request/5`)
   """
   @spec delete_user_authorized_application(WorkOS.Client.t(), String.t(), String.t(), keyword()) ::
