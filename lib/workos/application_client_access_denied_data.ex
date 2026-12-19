@@ -20,7 +20,7 @@ defmodule WorkOS.ApplicationClientAccessDeniedData do
           client_id: String.t(),
           client_name: String.t(),
           client_kind: String.t(),
-          protected_resource_id: String.t(),
+          protected_resource_id: String.t() | nil,
           point: String.t(),
           allowed_clients: String.t(),
           reason: String.t(),
